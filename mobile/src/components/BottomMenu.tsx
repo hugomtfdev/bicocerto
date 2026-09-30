@@ -1,0 +1,83 @@
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../navigation/types";
+import { supabase } from "../lib/supabase";
+
+type NavProp = NativeStackNavigationProp<RootStackParamList>;
+
+interface MenuItem {
+  screen: keyof RootStackParamList;
+  label: string;
+}
+
+interface Props {
+  items: MenuItem[];
+  activeScreen: keyof RootStackParamList;
+}
+
+// Menu fixo na parte de baixo das telas autenticadas. Mostra os links
+// de navegação e um botão "Sair" pra fazer logout.
+export default function BottomMenu({ items, activeScreen }: Props) {
+  const navigation = useNavigation<NavProp>();
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    // Volta pra tela de login limpando toda a pilha de navegação.
+    navigation.reset({ index: 0, routes: [{ name: "Login" }] });
+  }
+
+  return (
+    <View style={styles.container}>
+      {items.map((item) => (
+        <Pressable
+          key={item.screen}
+          onPress={() => {
+            if (item.screen !== activeScreen) {
+              // reset (em vez de navigate) evita empilhar telas —
+              // cada toque troca a tela atual sem acumular histórico.
+              navigation.reset({ index: 0, routes: [{ name: item.screen as any }] });
+            }
+          }}
+          style={styles.item}
+        >
+          <Text style={item.screen === activeScreen ? styles.labelActive : styles.label}>
+            {item.label}
+          </Text>
+        </Pressable>
+      ))}
+      <Pressable onPress={handleLogout} style={styles.item}>
+        <Text style={styles.labelLogout}>Sair</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: "row",
+    borderTopWidth: 1,
+    borderTopColor: "#e4e4e7",
+    backgroundColor: "#fff",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  item: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 4,
+  },
+  label: {
+    fontSize: 13,
+    color: "#71717a",
+  },
+  labelActive: {
+    fontSize: 13,
+    color: "#18181b",
+    fontWeight: "700",
+  },
+  labelLogout: {
+    fontSize: 13,
+    color: "#dc2626",
+  },
+});

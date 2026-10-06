@@ -102,14 +102,15 @@ export async function createServiceRequest(req: Request, res: Response, next: Ne
 }
 
 // RF02 (parte do contratante) — acompanhar as próprias solicitações.
-// Já traz o nome do trabalhador (trabalhador:workers(nome)) pra tela mostrar.
+// Já traz o nome do trabalhador (trabalhador:workers(nome)) e a avaliação,
+// se existir (avaliacao:reviews(nota, comentario)), pra tela mostrar.
 export async function listMyRequestsAsContractor(req: Request, res: Response, next: NextFunction) {
   try {
     const user = (req as AuthenticatedRequest).user;
 
     const { data, error } = await supabase
       .from("service_requests")
-      .select("*, trabalhador:workers(nome)")
+      .select("*, trabalhador:workers(nome), avaliacao:reviews(nota, comentario)")
       .eq("contratante_id", user.id)
       .order("criado_em", { ascending: false });
 

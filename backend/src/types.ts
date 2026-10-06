@@ -36,6 +36,7 @@ export interface ContractorRow {
 export type ServiceRequestStatus =
   | "pendente"
   | "aceito"
+  | "recusado"
   | "em_andamento"
   | "concluido"
   | "cancelado";
@@ -44,10 +45,42 @@ export interface ServiceRequestRow {
   id: string;
   contratante_id: string;
   trabalhador_id: string | null;
+  servico_id: string | null; // serviço do cardápio do trabalhador (null = descrição livre)
   categoria: ServiceCategory;
   subcategoria: string;
   descricao: string;
   status: ServiceRequestStatus;
   criado_em: string;
   atualizado_em: string;
+}
+
+// "Cardápio" do trabalhador: cada linha é um serviço que ele faz.
+export interface WorkerServiceRow {
+  id: string;
+  trabalhador_id: string;
+  categoria: ServiceCategory;
+  subcategoria: string;
+  titulo: string;
+  descricao: string | null;
+  criado_em: string;
+}
+
+// Chat: uma mensagem de uma solicitação.
+export interface MessageRow {
+  id: string;
+  solicitacao_id: string;
+  autor_id: string;
+  texto: string;
+  criado_em: string;
+}
+
+// Avaliação (nota de 1 a 5) feita pelo contratante depois do serviço concluído.
+export interface ReviewRow {
+  id: string;
+  solicitacao_id: string;
+  trabalhador_id: string;
+  contratante_id: string;
+  nota: number;
+  comentario: string | null;
+  criado_em: string;
 }

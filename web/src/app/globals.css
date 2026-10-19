@@ -1,11 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf7f2;
+  --foreground: #1f2937;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  /* Cores do BicoCerto: usadas como bg-petroleo, text-ambar etc. */
+  --color-petroleo: #0f4c5c;
+  --color-petroleo-escuro: #0b3844;
+  --color-ambar: #f59e0b;
+  --color-ambar-escuro: #d97706;
+}
+
+/* Acessibilidade: letra base maior (18px). Como o Tailwind usa "rem",
+   todos os tamanhos da tela crescem juntos. */
+html {
+  font-size: 18px;
+}
+
+/* Acessibilidade: quem navega pelo teclado (Tab) precisa ver onde está. */
+:focus-visible {
+  outline: 3px solid var(--color-ambar);
+  outline-offset: 2px;
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
 import { apiFetch } from "@/lib/api";
@@ -42,37 +43,62 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-16">
-      <h1 className="text-2xl font-semibold">Entrar</h1>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
+      <h1 className="text-3xl font-bold text-petroleo">Entrar</h1>
+      <p className="mt-2 text-zinc-700">Use o e-mail e a senha que você cadastrou.</p>
 
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-        <input
-          className="rounded-lg border border-zinc-300 px-4 py-2"
-          type="email"
-          placeholder="E-mail"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          className="rounded-lg border border-zinc-300 px-4 py-2"
-          type="password"
-          placeholder="Senha"
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-          required
-        />
+      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="email" className="font-semibold">
+            E-mail
+          </label>
+          <input
+            id="email"
+            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
 
-        {erro && <p className="text-sm text-red-600">{erro}</p>}
+        <div className="flex flex-col gap-2">
+          <label htmlFor="senha" className="font-semibold">
+            Senha
+          </label>
+          <input
+            id="senha"
+            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            type="password"
+            autoComplete="current-password"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            required
+          />
+        </div>
+
+        {erro && (
+          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
+            {erro}
+          </p>
+        )}
 
         <button
           type="submit"
           disabled={carregando}
-          className="mt-2 rounded-full bg-zinc-900 py-3 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+          className="min-h-12 rounded-full bg-ambar text-lg font-bold text-zinc-900 hover:bg-ambar-escuro disabled:opacity-50"
         >
           {carregando ? "Entrando..." : "Entrar"}
         </button>
       </form>
+
+      <p className="mt-6 text-center">
+        Ainda não tem conta?{" "}
+        <Link href="/cadastro" className="font-bold text-petroleo underline">
+          Criar conta
+        </Link>
+      </p>
     </main>
   );
 }

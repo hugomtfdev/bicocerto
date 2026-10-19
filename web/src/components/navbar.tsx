@@ -36,18 +36,24 @@ export default function Navbar() {
         : [];
 
   return (
-    <nav className="flex items-center justify-between border-b border-zinc-200 bg-white px-6 py-3">
-      <span className="text-lg font-bold tracking-tight">BicoCerto</span>
+    <nav
+      aria-label="Menu principal"
+      className="flex flex-wrap items-center justify-between gap-3 bg-petroleo px-6 py-3 text-white"
+    >
+      <Link href="/" className="text-xl font-bold tracking-tight">
+        Bico<span className="text-ambar">Certo</span>
+      </Link>
 
-      <div className="flex items-center gap-5">
+      <div className="flex flex-wrap items-center gap-2">
         {links.map((link) => (
           <Link
             key={link.href}
             href={link.href}
-            className={`text-sm transition ${
+            aria-current={pathname === link.href ? "page" : undefined}
+            className={`rounded-full px-4 py-2 transition ${
               pathname === link.href
-                ? "font-semibold text-zinc-900"
-                : "text-zinc-500 hover:text-zinc-700"
+                ? "bg-petroleo-escuro font-semibold"
+                : "text-white/80 hover:bg-petroleo-escuro hover:text-white"
             }`}
           >
             {link.label}
@@ -57,7 +63,7 @@ export default function Navbar() {
         {role && (
           <button
             onClick={handleLogout}
-            className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm text-zinc-600 hover:bg-zinc-100"
+            className="min-h-11 rounded-full bg-white px-5 font-semibold text-petroleo hover:bg-zinc-100"
           >
             Sair
           </button>

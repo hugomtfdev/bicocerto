@@ -23,5 +23,10 @@ export async function apiFetch<T = unknown>(path: string, options: RequestInit =
     throw new Error(body.error ?? `Erro ${res.status} ao chamar ${path}`);
   }
 
+  // Respostas 204 (como apagar um serviço) vêm sem corpo JSON.
+  if (res.status === 204) {
+    return undefined as T;
+  }
+
   return res.json() as Promise<T>;
 }

@@ -2,14 +2,23 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { apiFetch } from "@/lib/api";
 
 type Role = "trabalhador" | "contratante";
 
 const CATEGORIAS = [
-  { value: "manutencao_residencial", label: "Manutenção residencial" },
-  { value: "servicos_domesticos", label: "Serviços domésticos" },
+  {
+    value: "manutencao_residencial",
+    label: "Manutenção residencial",
+    exemplos: "Elétrica, hidráulica, pequenos reparos",
+  },
+  {
+    value: "servicos_domesticos",
+    label: "Serviços domésticos",
+    exemplos: "Faxina, jardinagem",
+  },
 ] as const;
 
 export default function CadastroPage() {
@@ -20,6 +29,7 @@ export default function CadastroPage() {
   const [senha, setSenha] = useState("");
   const [telefone, setTelefone] = useState("");
   const [categorias, setCategorias] = useState<string[]>([]);
+  const [bio, setBio] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
 
@@ -32,6 +42,12 @@ export default function CadastroPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErro(null);
+
+    if (role === "trabalhador" && categorias.length === 0) {
+      setErro("Marque pelo menos uma categoria que você atende.");
+      return;
+    }
+
     setCarregando(true);
 
     try {
@@ -44,12 +60,19 @@ export default function CadastroPage() {
         method: "POST",
         body: JSON.stringify(
           role === "trabalhador"
-            ? { role, nome, telefone, cidade: "Morro Agudo - SP", categorias }
+            ? {
+                role,
+                nome,
+                telefone,
+                cidade: "Morro Agudo - SP",
+                categorias,
+                bio: bio.trim() || null,
+              }
             : { role, nome, telefone, cidade: "Morro Agudo - SP" }
         ),
       });
 
-      router.push(role === "trabalhador" ? "/painel" : "/solicitar");
+      router.push(role === "trabalhador" ? "/painel" : "/trabalhadores");
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Erro ao criar conta.");
     } finally {
@@ -58,83 +81,165 @@ export default function CadastroPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-16">
-      <h1 className="text-2xl font-semibold">Criar conta</h1>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
+      <h1 className="text-3xl font-bold text-petroleo">Criar conta</h1>
+      <p className="mt-2 text-zinc-700">Escolha como você quer usar o BicoCerto.</p>
 
-      <div className="mt-6 flex rounded-full bg-zinc-100 p-1 text-sm">
-        {(["contratante", "trabalhador"] as const).map((r) => (
-          <button
-            key={r}
-            type="button"
-            onClick={() => setRole(r)}
-            className={`flex-1 rounded-full py-2 transition ${
-              role === r ? "bg-white shadow font-medium" : "text-zinc-500"
-            }`}
-          >
-            {r === "contratante" ? "Sou contratante" : "Sou trabalhador"}
-          </button>
-        ))}
+      <div
+        role="group"
+        aria-label="Tipo de conta"
+        className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-white p-2 shadow-sm"
+      >
+        {(["contratante", "trabalhador"] as const).map((r) => {
+          const ativo = role === r;
+          return (
+            <button
+              key={r}
+              type="button"
+              aria-pressed={ativo}
+              onClick={() => setRole(r)}
+              className={`min-h-12 rounded-xl px-3 font-bold transition ${
+                ativo
+                  ? "bg-petroleo text-white"
+                  : "bg-transparent text-zinc-700 hover:bg-zinc-100"
+              }`}
+            >
+              {r === "contratante" ? "Sou morador" : "Sou trabalhador"}
+            </button>
+          );
+        })}
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-        <input
-          className="rounded-lg border border-zinc-300 px-4 py-2"
-          placeholder="Nome completo"
-          value={nome}
-          onChange={(e) => setNome(e.target.value)}
-          required
-        />
-        <input
-          className="rounded-lg border border-zinc-300 px-4 py-2"
-          placeholder="Telefone"
-          value={telefone}
-          onChange={(e) => setTelefone(e.target.value)}
-          required
-        />
-        <input
-          className="rounded-lg border border-zinc-300 px-4 py-2"
-          type="email"
-          placeholder="E-mail"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          className="rounded-lg border border-zinc-300 px-4 py-2"
-          type="password"
-          placeholder="Senha"
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-          minLength={6}
-          required
-        />
+      <form
+        onSubmit={handleSubmit}
+        className="mt-6 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm"
+      >
+        <div className="flex flex-col gap-2">
+          <label htmlFor="nome" className="font-semibold">
+            Nome completo
+          </label>
+          <input
+            id="nome"
+            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+            required
+          />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <label htmlFor="telefone" className="font-semibold">
+            Telefone ou WhatsApp
+          </label>
+          <input
+            id="telefone"
+            type="tel"
+            placeholder="Ex.: (16) 99999-9999"
+            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            value={telefone}
+            onChange={(e) => setTelefone(e.target.value)}
+            required
+          />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <label htmlFor="email" className="font-semibold">
+            E-mail
+          </label>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <label htmlFor="senha" className="font-semibold">
+            Senha (mínimo de 6 caracteres)
+          </label>
+          <input
+            id="senha"
+            type="password"
+            autoComplete="new-password"
+            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            minLength={6}
+            required
+          />
+        </div>
 
         {role === "trabalhador" && (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="text-sm text-zinc-600">Categorias que você atende</legend>
-            {CATEGORIAS.map((c) => (
-              <label key={c.value} className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={categorias.includes(c.value)}
-                  onChange={() => toggleCategoria(c.value)}
-                />
-                {c.label}
+          <>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 font-semibold">Categorias que você atende</legend>
+              {CATEGORIAS.map((c) => {
+                const marcada = categorias.includes(c.value);
+                return (
+                  <label
+                    key={c.value}
+                    className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 p-3 transition ${
+                      marcada
+                        ? "border-petroleo bg-petroleo/5"
+                        : "border-zinc-300 bg-white hover:border-zinc-400"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={marcada}
+                      onChange={() => toggleCategoria(c.value)}
+                      className="h-5 w-5 accent-petroleo"
+                    />
+                    <div>
+                      <span className="block font-semibold text-zinc-900">{c.label}</span>
+                      <span className="text-sm text-zinc-600">{c.exemplos}</span>
+                    </div>
+                  </label>
+                );
+              })}
+            </fieldset>
+
+            <div className="flex flex-col gap-2">
+              <label htmlFor="bio" className="font-semibold">
+                Sobre seu trabalho (opcional)
               </label>
-            ))}
-          </fieldset>
+              <textarea
+                id="bio"
+                rows={3}
+                placeholder="Ex.: Faço serviços elétricos e reparos em geral há 5 anos."
+                className="rounded-xl border-2 border-zinc-300 px-4 py-3 focus:border-petroleo"
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+              />
+            </div>
+          </>
         )}
 
-        {erro && <p className="text-sm text-red-600">{erro}</p>}
+        {erro && (
+          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
+            {erro}
+          </p>
+        )}
 
         <button
           type="submit"
           disabled={carregando}
-          className="mt-2 rounded-full bg-zinc-900 py-3 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+          className="min-h-12 rounded-full bg-ambar text-lg font-bold text-zinc-900 hover:bg-ambar-escuro disabled:opacity-50"
         >
           {carregando ? "Criando conta..." : "Criar conta"}
         </button>
       </form>
+
+      <p className="mt-6 text-center">
+        Já tem conta?{" "}
+        <Link href="/login" className="font-bold text-petroleo underline">
+          Entrar
+        </Link>
+      </p>
     </main>
   );
 }

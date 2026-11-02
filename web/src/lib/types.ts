@@ -26,7 +26,18 @@ export interface ServiceRequest {
   // A API junta o nome da outra pessoa e a avaliação, quando existem:
   trabalhador?: { nome: string } | null; // lista do contratante
   contratante?: { nome: string } | null; // painel do trabalhador
-  avaliacao?: { nota: number; comentario: string | null } | null;
+  avaliacao?:
+    | { nota: number; comentario: string | null }
+    | { nota: number; comentario: string | null }[]
+    | null;
+}
+
+export interface Message {
+  id: string;
+  solicitacao_id: string;
+  autor_id: string;
+  texto: string;
+  criado_em: string;
 }
 
 // Trabalhador como aparece na busca (sem e-mail nem telefone).

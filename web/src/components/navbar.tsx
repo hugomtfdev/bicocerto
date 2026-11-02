@@ -32,7 +32,10 @@ export default function Navbar() {
           { href: "/minhas-solicitacoes", label: "Meus pedidos" },
         ]
       : role === "trabalhador"
-        ? [{ href: "/painel", label: "Painel" }]
+        ? [
+            { href: "/painel", label: "Painel de pedidos" },
+            { href: "/meu-perfil", label: "Meu perfil" },
+          ]
         : [];
 
   return (

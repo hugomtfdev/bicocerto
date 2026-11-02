@@ -33,10 +33,10 @@ export default function LoginPage() {
       if (perfil.role === "trabalhador") {
         router.push("/painel");
       } else {
-        router.push("/solicitar");
+        router.push("/trabalhadores");
       }
     } catch {
-      router.push("/solicitar");
+      router.push("/trabalhadores");
     } finally {
       setCarregando(false);
     }

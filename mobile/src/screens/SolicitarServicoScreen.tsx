@@ -1,147 +1,90 @@
-import { useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet, ScrollView } from "react-native";
+import { useCallback, useState } from "react";
+import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { ServiceCategory } from "../lib/types";
 import type { RootStackParamList } from "../navigation/types";
+import type { ServiceCategory, WorkerSummary } from "../lib/types";
 import { apiFetch } from "../lib/api";
 import BottomMenu from "../components/BottomMenu";
+import { ui } from "../lib/ui";
 
-type Props = NativeStackScreenProps<RootStackParamList, "SolicitarServico">;
-
-// Menu do contratante: Solicitar e Histórico.
-const MENU_CONTRATANTE = [
-  { screen: "SolicitarServico" as const, label: "Solicitar" },
-  { screen: "MinhasSolicitacoes" as const, label: "Histórico" },
-];
-
-const CATEGORIAS: Record<ServiceCategory, { label: string; subcategorias: { value: string; label: string }[] }> = {
-  manutencao_residencial: {
-    label: "Manutenção residencial",
-    subcategorias: [
-      { value: "eletrica", label: "Elétrica" },
-      { value: "hidraulica", label: "Hidráulica" },
-      { value: "pequenos_reparos", label: "Pequenos reparos" },
-    ],
-  },
-  servicos_domesticos: {
-    label: "Serviços domésticos",
-    subcategorias: [
-      { value: "faxina", label: "Faxina" },
-      { value: "jardinagem", label: "Jardinagem" },
-    ],
-  },
+const CATEGORIAS = {
+  manutencao_residencial: { nome: "Manutenção residencial", tipos: ["eletrica", "hidraulica", "pequenos_reparos"] },
+  servicos_domesticos: { nome: "Serviços domésticos", tipos: ["faxina", "jardinagem"] },
 };
 
-export default function SolicitarServicoScreen(_props: Props) {
+export default function SolicitarServicoScreen({ navigation }: NativeStackScreenProps<RootStackParamList, "SolicitarServico">) {
   const [categoria, setCategoria] = useState<ServiceCategory>("manutencao_residencial");
-  const [subcategoria, setSubcategoria] = useState(CATEGORIAS.manutencao_residencial.subcategorias[0].value);
+  const [subcategoria, setSubcategoria] = useState("eletrica");
+  const [trabalhadores, setTrabalhadores] = useState<WorkerSummary[]>([]);
+  const [selecionado, setSelecionado] = useState<string | null>(null);
   const [descricao, setDescricao] = useState("");
-  const [status, setStatus] = useState<"idle" | "enviando" | "enviado" | "erro">("idle");
+  const [carregando, setCarregando] = useState(true);
+  const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [tentativa, setTentativa] = useState(0);
 
-  function selecionarCategoria(value: ServiceCategory) {
-    setCategoria(value);
-    setSubcategoria(CATEGORIAS[value].subcategorias[0].value);
-  }
+  useFocusEffect(useCallback(() => {
+    let ativo = true;
+    setCarregando(true); setErro(null);
+    apiFetch<WorkerSummary[]>("/api/workers").then(data => {
+      if (ativo) { setTrabalhadores(data); setSelecionado(null); }
+    }).catch(err => { if (ativo) setErro(err.message); })
+      .finally(() => { if (ativo) setCarregando(false); });
+    return () => { ativo = false; };
+  }, [tentativa]));
 
-  async function handleEnviar() {
-    if (descricao.trim().length < 10) {
-      setErro("Descreva a demanda com pelo menos 10 caracteres.");
-      return;
-    }
-
-    setStatus("enviando");
-    setErro(null);
+  async function enviar() {
+    if (!selecionado) { setErro("Escolha um trabalhador."); return; }
+    if (descricao.trim().length < 10) { setErro("Descreva a demanda com pelo menos 10 caracteres."); return; }
+    setEnviando(true); setErro(null);
     try {
-      await apiFetch("/api/service-requests", {
-        method: "POST",
-        body: JSON.stringify({ categoria, subcategoria, descricao }),
-      });
-      setStatus("enviado");
+      await apiFetch("/api/service-requests", { method: "POST", body: JSON.stringify({
+        trabalhador_id: selecionado, categoria, subcategoria, descricao: descricao.trim(),
+      }) });
       setDescricao("");
-    } catch (err) {
-      setStatus("erro");
-      setErro(err instanceof Error ? err.message : "Erro ao enviar solicitação.");
-    }
+      navigation.reset({ index: 0, routes: [{ name: "MinhasSolicitacoes" }] });
+    } catch (err) { setErro(err instanceof Error ? err.message : "Erro ao enviar pedido."); }
+    finally { setEnviando(false); }
   }
 
-  return (
-    <View style={styles.wrapper}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <Text style={styles.title}>Solicitar serviço</Text>
-      <Text style={styles.subtitle}>RF02 — descreva o que você precisa.</Text>
-
-      <Text style={styles.legend}>Categoria</Text>
-      <View style={styles.chipRow}>
-        {(Object.keys(CATEGORIAS) as ServiceCategory[]).map((c) => (
-          <Pressable
-            key={c}
-            onPress={() => selecionarCategoria(c)}
-            style={[styles.chip, categoria === c && styles.chipActive]}
-          >
-            <Text style={categoria === c ? styles.chipTextActive : styles.chipText}>
-              {CATEGORIAS[c].label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-
-      <Text style={styles.legend}>Tipo de serviço</Text>
-      <View style={styles.chipRow}>
-        {CATEGORIAS[categoria].subcategorias.map((s) => (
-          <Pressable
-            key={s.value}
-            onPress={() => setSubcategoria(s.value)}
-            style={[styles.chip, subcategoria === s.value && styles.chipActive]}
-          >
-            <Text style={subcategoria === s.value ? styles.chipTextActive : styles.chipText}>{s.label}</Text>
-          </Pressable>
-        ))}
-      </View>
-
-      <Text style={styles.legend}>Descreva a demanda</Text>
-      <TextInput
-        style={styles.textarea}
-        value={descricao}
-        onChangeText={setDescricao}
-        multiline
-        numberOfLines={4}
-        placeholder="Ex.: torneira da cozinha vazando, preciso trocar o registro."
-      />
-
-      {erro && <Text style={styles.erro}>{erro}</Text>}
-      {status === "enviado" && <Text style={styles.sucesso}>Solicitação enviada com sucesso!</Text>}
-
-        <Pressable style={styles.button} onPress={handleEnviar} disabled={status === "enviando"}>
-          <Text style={styles.buttonText}>{status === "enviando" ? "Enviando..." : "Enviar solicitação"}</Text>
-        </Pressable>
-      </ScrollView>
-      <BottomMenu items={MENU_CONTRATANTE} activeScreen="SolicitarServico" />
-    </View>
-  );
+  const disponiveis = trabalhadores.filter(t => t.categorias.includes(categoria));
+  return <View style={ui.tela}>
+    <ScrollView contentContainerStyle={ui.conteudo} keyboardShouldPersistTaps="handled">
+      <Text style={ui.titulo}>Solicitar serviço</Text>
+      <Text>Escolha o tipo de serviço e para quem deseja enviar o pedido.</Text>
+      <Text style={ui.rotulo}>Categoria</Text>
+      {(Object.keys(CATEGORIAS) as ServiceCategory[]).map(c => <Pressable key={c} accessibilityRole="radio"
+        accessibilityState={{ checked: categoria === c }} disabled={enviando}
+        style={[ui.card, categoria === c && ui.selecionado]} onPress={() => {
+          setCategoria(c); setSubcategoria(CATEGORIAS[c].tipos[0]); setSelecionado(null); setErro(null);
+        }}><Text>{CATEGORIAS[c].nome}</Text></Pressable>)}
+      <Text style={ui.rotulo}>Tipo de serviço</Text>
+      {CATEGORIAS[categoria].tipos.map(s => <Pressable key={s} accessibilityRole="radio"
+        accessibilityState={{ checked: subcategoria === s }} disabled={enviando}
+        style={[ui.card, subcategoria === s && ui.selecionado]} onPress={() => setSubcategoria(s)}>
+        <Text>{s.replaceAll("_", " ")}</Text></Pressable>)}
+      <Text style={ui.rotulo}>Trabalhador</Text>
+      {carregando && <ActivityIndicator accessibilityLabel="Buscando trabalhadores" />}
+      {!carregando && disponiveis.length === 0 && <Text>Nenhum trabalhador nesta categoria.</Text>}
+      <Pressable accessibilityRole="button" disabled={carregando || enviando} onPress={() => setTentativa(t => t + 1)}><Text>Atualizar trabalhadores</Text></Pressable>
+      {disponiveis.map(t => <Pressable key={t.id} accessibilityRole="radio" disabled={enviando}
+        accessibilityState={{ checked: selecionado === t.id }} onPress={() => setSelecionado(t.id)}
+        style={[ui.card, selecionado === t.id && ui.selecionado]}>
+        <Text style={ui.rotulo}>{t.nome}</Text><Text>{t.cidade}</Text>
+        {!!t.bio && <Text>{t.bio}</Text>}
+        <Text>{t.nota_media === null ? "Sem avaliações" : `Nota ${t.nota_media} • ${t.total_avaliacoes} avaliações`}</Text>
+      </Pressable>)}
+      <Text style={ui.rotulo}>Descreva o que precisa</Text>
+      <TextInput accessibilityLabel="Descrição da demanda" style={[ui.campo, { minHeight: 100, textAlignVertical: "top" }]}
+        value={descricao} onChangeText={setDescricao} multiline editable={!enviando} maxLength={3000}
+        placeholder="Ex.: preciso trocar a torneira da cozinha que está vazando." />
+      {erro && <Text accessibilityRole="alert" style={ui.erro}>{erro}</Text>}
+      <Pressable accessibilityRole="button" style={ui.botao} disabled={enviando || carregando || !selecionado} onPress={enviar}>
+        <Text style={ui.textoBotao}>{enviando ? "Enviando..." : "Enviar pedido"}</Text></Pressable>
+    </ScrollView>
+    <BottomMenu activeScreen="SolicitarServico" items={[
+      { screen: "SolicitarServico", label: "Solicitar" }, { screen: "MinhasSolicitacoes", label: "Meus pedidos" },
+    ]} />
+  </View>;
 }
-
-const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#fafafa" },
-  container: { flexGrow: 1, padding: 24, gap: 10, backgroundColor: "#fafafa" },
-  title: { fontSize: 26, fontWeight: "600" },
-  subtitle: { color: "#71717a", marginBottom: 8 },
-  legend: { fontSize: 13, color: "#52525b", marginTop: 8 },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1, borderColor: "#d4d4d8", borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14 },
-  chipActive: { backgroundColor: "#18181b", borderColor: "#18181b" },
-  chipText: { color: "#3f3f46", fontSize: 13 },
-  chipTextActive: { color: "#fff", fontSize: 13, fontWeight: "600" },
-  textarea: {
-    borderWidth: 1,
-    borderColor: "#d4d4d8",
-    borderRadius: 10,
-    padding: 12,
-    minHeight: 100,
-    textAlignVertical: "top",
-  },
-  button: { backgroundColor: "#18181b", borderRadius: 999, padding: 14, alignItems: "center", marginTop: 12 },
-  buttonText: { color: "#fff", fontWeight: "600" },
-  erro: { color: "#dc2626", fontSize: 13 },
-  sucesso: { color: "#15803d", fontSize: 13 },
-});

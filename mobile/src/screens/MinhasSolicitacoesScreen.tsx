@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { View, Text, FlatList, StyleSheet, RefreshControl } from "react-native";
+import { Alert, Pressable, View, Text, FlatList, StyleSheet, RefreshControl } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
@@ -19,8 +19,10 @@ export default function MinhasSolicitacoesScreen(_props: Props) {
   const [pedidos, setPedidos] = useState<ServiceRequest[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
+  const [atualizando, setAtualizando] = useState<string | null>(null);
 
   async function carregar() {
+    setCarregando(true);
     try {
       const data = await apiFetch<ServiceRequest[]>("/api/service-requests/mine");
       setPedidos(data);
@@ -30,6 +32,16 @@ export default function MinhasSolicitacoesScreen(_props: Props) {
     } finally {
       setCarregando(false);
     }
+  }
+
+  async function cancelar(id: string) {
+    if (atualizando) return;
+    setAtualizando(id); setErro(null);
+    try {
+      await apiFetch(`/api/service-requests/${id}/status`, { method: "PATCH", body: JSON.stringify({ status: "cancelado" }) });
+      await carregar();
+    } catch (err) { setErro(err instanceof Error ? err.message : "Erro ao cancelar."); }
+    finally { setAtualizando(null); }
   }
 
   useFocusEffect(
@@ -76,6 +88,12 @@ export default function MinhasSolicitacoesScreen(_props: Props) {
                 {item.subcategoria.replaceAll("_", " ")}
               </Text>
               <Text style={styles.descricao}>{item.descricao}</Text>
+              <Text>Trabalhador: {item.trabalhador?.nome ?? "Não informado"}</Text>
+              {(item.status === "pendente" || item.status === "aceito") && <Pressable accessibilityRole="button"
+                disabled={!!atualizando} style={{ paddingVertical: 14 }} onPress={() => Alert.alert("Cancelar pedido?",
+                  "Essa ação encerra a solicitação.", [{ text: "Voltar", style: "cancel" },
+                    { text: "Cancelar pedido", style: "destructive", onPress: () => cancelar(item.id) }])}>
+                <Text>{atualizando === item.id ? "Cancelando..." : "Cancelar pedido"}</Text></Pressable>}
             </View>
           )}
         />

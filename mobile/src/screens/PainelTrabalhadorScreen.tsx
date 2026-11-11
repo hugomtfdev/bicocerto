@@ -24,8 +24,10 @@ export default function PainelTrabalhadorScreen(_props: Props) {
   const [pedidos, setPedidos] = useState<ServiceRequest[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
+  const [atualizando, setAtualizando] = useState<string | null>(null);
 
   async function carregar() {
+    setCarregando(true);
     try {
       const data = await apiFetch<ServiceRequest[]>("/api/service-requests/worker-panel");
       setPedidos(data);
@@ -46,14 +48,18 @@ export default function PainelTrabalhadorScreen(_props: Props) {
   );
 
   async function avancarStatus(id: string, next: ServiceRequestStatus) {
+    if (atualizando) return;
+    setAtualizando(id); setErro(null);
     try {
       await apiFetch(`/api/service-requests/${id}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status: next }),
       });
-      carregar();
+      await carregar();
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Erro ao atualizar status.");
+    } finally {
+      setAtualizando(null);
     }
   }
 
@@ -61,12 +67,13 @@ export default function PainelTrabalhadorScreen(_props: Props) {
     <View style={styles.wrapper}>
       <View style={styles.content}>
         <Text style={styles.title}>Painel do trabalhador</Text>
-      <Text style={styles.subtitle}>RF03 — suas solicitações e as disponíveis na sua categoria.</Text>
+      <Text style={styles.subtitle}>Pedidos enviados para você. Puxe a lista para atualizar.</Text>
 
       {erro && <Text style={styles.erro}>{erro}</Text>}
 
       <FlatList
         data={pedidos}
+        style={{ flex: 1 }}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={carregando} onRefresh={carregar} />}
@@ -85,12 +92,16 @@ export default function PainelTrabalhadorScreen(_props: Props) {
                 {item.categoria.replaceAll("_", " ")} · {item.subcategoria.replaceAll("_", " ")}
               </Text>
               <Text style={styles.descricao}>{item.descricao}</Text>
+              <Text>Contratante: {item.contratante?.nome ?? "Não informado"}</Text>
 
               {acao && (
-                <Pressable style={styles.button} onPress={() => avancarStatus(item.id, acao.next)}>
-                  <Text style={styles.buttonText}>{acao.label}</Text>
+                <Pressable accessibilityRole="button" disabled={!!atualizando} style={styles.button} onPress={() => avancarStatus(item.id, acao.next)}>
+                  <Text style={styles.buttonText}>{atualizando === item.id ? "Salvando..." : acao.label}</Text>
                 </Pressable>
               )}
+              {item.status === "pendente" && <Pressable accessibilityRole="button" disabled={!!atualizando}
+                style={styles.button} onPress={() => avancarStatus(item.id, "recusado")}>
+                <Text style={styles.buttonText}>Recusar</Text></Pressable>}
             </View>
           );
         }}

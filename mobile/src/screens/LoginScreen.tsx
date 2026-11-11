@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { supabase } from "../lib/supabase";
-import { apiFetch } from "../lib/api";
+import { apiFetch, ApiError } from "../lib/api";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Login">;
 
@@ -13,27 +13,37 @@ export default function LoginScreen({ navigation }: Props) {
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
 
+  async function abrirPerfil() {
+    try {
+      const perfil = await apiFetch<{ role: "trabalhador" | "contratante" }>("/api/users/me");
+      navigation.reset({ index: 0, routes: [{ name: perfil.role === "trabalhador" ? "PainelTrabalhador" : "SolicitarServico" }] });
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) navigation.replace("Cadastro");
+      else setErro(err instanceof Error ? err.message : "Erro ao carregar perfil.");
+    }
+  }
+
+  useEffect(() => {
+    let ativo = true;
+    setCarregando(true);
+    supabase.auth.getSession().then(async ({ data, error }) => {
+      if (!ativo) return;
+      if (error) throw error;
+      if (data.session) await abrirPerfil();
+    }).catch(err => { if (ativo) setErro(err.message); })
+      .finally(() => { if (ativo) setCarregando(false); });
+    return () => { ativo = false; };
+  }, []);
+
   async function handleLogin() {
     setErro(null);
     setCarregando(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
-
-    if (error) {
-      setCarregando(false);
-      setErro("E-mail ou senha inválidos.");
-      return;
-    }
-
-    // Identifica o papel do usuário logado e redireciona pra tela correspondente
     try {
-      const perfil = await apiFetch<{ role: "trabalhador" | "contratante" }>("/api/users/me");
-      if (perfil.role === "trabalhador") {
-        navigation.reset({ index: 0, routes: [{ name: "PainelTrabalhador" }] });
-      } else {
-        navigation.reset({ index: 0, routes: [{ name: "SolicitarServico" }] });
-      }
-    } catch {
-      navigation.reset({ index: 0, routes: [{ name: "SolicitarServico" }] });
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
+      if (error) throw error;
+      await abrirPerfil();
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : "Erro ao entrar.");
     } finally {
       setCarregando(false);
     }

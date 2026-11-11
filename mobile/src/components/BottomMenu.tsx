@@ -1,4 +1,5 @@
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { Alert, View, Text, Pressable, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
@@ -20,15 +21,17 @@ interface Props {
 // de navegação e um botão "Sair" pra fazer logout.
 export default function BottomMenu({ items, activeScreen }: Props) {
   const navigation = useNavigation<NavProp>();
+  const insets = useSafeAreaInsets();
 
   async function handleLogout() {
-    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) { Alert.alert("Não foi possível sair", error.message); return; }
     // Volta pra tela de login limpando toda a pilha de navegação.
     navigation.reset({ index: 0, routes: [{ name: "Login" }] });
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingBottom: Math.max(12, insets.bottom) }]}>
       {items.map((item) => (
         <Pressable
           key={item.screen}

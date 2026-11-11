@@ -21,16 +21,16 @@ bicocerto/
 
 ## Pré-requisitos
 
-- Node.js 20+
+- Node.js 22.13 ou mais recente (recomendado Node 24 LTS para o aplicativo)
 - Conta no [Supabase](https://supabase.com)
-- Para testar no celular: app [Expo Go](https://expo.dev/go) (Android ou iOS)
+- Para testar nos Androids: [Expo Go compatível com SDK 57](https://expo.dev/go?sdkVersion=57&platform=android&device=true)
 
 ## Setup
 
 ### 1. Supabase
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. Em **SQL Editor**, rode o script de `docs/DER.md` (cria as 3 tabelas).
+2. Se o banco ainda não existir, em **SQL Editor**, rode o script de `docs/DER.md` (cria seis tabelas). Para usar um projeto já configurado, preserve o banco existente.
 3. Em **Settings**, anote:
    - **API Keys → Publishable and secret API keys**: `Publishable key`
      (`sb_publishable_...`) e `Secret key` (`sb_secret_...`)
@@ -45,7 +45,7 @@ bicocerto/
 ```bash
 cd backend
 cp .env.example .env    # preencher com Project URL e Secret key
-npm install
+npm ci
 npm run dev
 ```
 
@@ -56,7 +56,7 @@ API em `http://localhost:3333`. Healthcheck: `GET /health` → `{"status":"ok"}`
 ```bash
 cd web
 cp .env.local.example .env.local    # preencher com Project URL e Publishable key
-npm install
+npm ci
 npm run dev
 ```
 
@@ -67,7 +67,8 @@ Site em `http://localhost:3000`.
 ```bash
 cd mobile
 cp .env.example .env    # preencher com Project URL e Publishable key
-npm install
+npm ci
+npm run check
 npx expo start
 ```
 
@@ -84,11 +85,15 @@ Escaneie o QR code com o Expo Go.
 
 ## Fluxo de teste
 
-1. Criar conta como contratante
-2. Login → solicitar serviço (RF02)
-3. Criar conta como trabalhador, mesma categoria
-4. Login → painel do trabalhador (RF03), solicitação deve aparecer
-5. Aceitar → Iniciar → Concluir
+1. Criar uma conta de trabalhador, selecionando a categoria atendida.
+2. Em outra sessão, entrar como contratante, escolher categoria, tipo e trabalhador e enviar uma descrição (RF02).
+3. No painel do trabalhador escolhido (RF03), puxar a lista para atualizar e conferir o pedido recebido.
+4. Aceitar → Iniciar → Concluir. O trabalhador também pode recusar pedido pendente.
+5. Como contratante, atualizar o histórico para acompanhar. Pedidos pendentes ou aceitos podem ser cancelados pelo contratante.
+
+Web e aplicativo compartilham a mesma API e banco. O site já inclui conversa, avaliações e edição do perfil/catálogo; esses complementos ainda não estão implementados no aplicativo. No celular, o cadastro trata confirmação de e-mail quando exigida e permite completar um perfil ausente após login.
+
+Se o Turbopack apresentar erro neste Windows, usar `npm run dev -- --webpack` ou `npm run build -- --webpack` na pasta web. Depois de alterar dependências mobile, reiniciar o Expo com `npm start -- --lan --clear`. A versão do Expo Go precisa corresponder ao SDK 57.
 
 ## Comandos
 
@@ -96,6 +101,9 @@ Escaneie o QR code com o Expo Go.
 |---|---|---|
 | `backend/` | `npm run dev` | API com reload automático |
 | `backend/` | `npx tsc --noEmit` | checagem de tipos |
+| `backend/` | `npm test` | compila e testa regras de status com banco simulado |
 | `web/` | `npm run dev` | site em modo desenvolvimento |
 | `web/` | `npm run build` | build de produção |
 | `mobile/` | `npx expo start` | Metro bundler (QR code) |
+| `mobile/` | `npm run check` | compatibilidade de dependências e TypeScript |
+| `mobile/` | `npx expo export --platform android` | gera bundle Android com Hermes |

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet, ScrollView } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert, View, Text, TextInput, Pressable, StyleSheet, ScrollView } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { ServiceCategory } from "../lib/types";
 import type { RootStackParamList } from "../navigation/types";
@@ -24,6 +24,13 @@ export default function CadastroScreen({ navigation }: Props) {
   const [categorias, setCategorias] = useState<ServiceCategory[]>([]);
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
+  const [completar, setCompletar] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) { setCompletar(true); setEmail(data.session.user.email ?? ""); }
+    });
+  }, []);
 
   function toggleCategoria(value: ServiceCategory) {
     setCategorias((prev) =>
@@ -34,6 +41,10 @@ export default function CadastroScreen({ navigation }: Props) {
   async function handleCadastro() {
     setErro(null);
 
+    if (nome.trim().length < 2 || telefone.trim().length < 8) {
+      setErro("Informe nome e telefone válidos."); return;
+    }
+
     if (role === "trabalhador" && categorias.length === 0) {
       setErro("Selecione ao menos uma categoria de atendimento.");
       return;
@@ -41,8 +52,19 @@ export default function CadastroScreen({ navigation }: Props) {
 
     setCarregando(true);
     try {
-      const { error: signUpError } = await supabase.auth.signUp({ email, password: senha });
-      if (signUpError) throw signUpError;
+      // A conta pode existir sem perfil se a API falhou ou exigiu confirmação de e-mail.
+      const { data: sessao } = await supabase.auth.getSession();
+      if (!sessao.session) {
+        if (senha.length < 6) throw new Error("Use uma senha com pelo menos 6 caracteres.");
+        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password: senha });
+        if (error) throw error;
+        if (!data.session) {
+          Alert.alert("Confirme seu e-mail", "Abra o link enviado ao seu e-mail e depois entre no aplicativo para completar o perfil.");
+          navigation.reset({ index: 0, routes: [{ name: "Login" }] });
+          return;
+        }
+        setCompletar(true);
+      }
 
       await apiFetch("/api/users/profile", {
         method: "POST",
@@ -66,7 +88,13 @@ export default function CadastroScreen({ navigation }: Props) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Criar conta</Text>
+      <Text style={styles.title}>{completar ? "Completar perfil" : "Criar conta"}</Text>
+      {completar && <Text>Sua conta já existe. Complete os dados abaixo para continuar.</Text>}
+      {completar && <Pressable disabled={carregando} onPress={async () => {
+        const { error } = await supabase.auth.signOut({ scope: "local" });
+        if (error) { setErro(error.message); return; }
+        navigation.reset({ index: 0, routes: [{ name: "Login" }] });
+      }}><Text>Sair desta conta</Text></Pressable>}
 
       <View style={styles.roleSwitch}>
         {(["contratante", "trabalhador"] as const).map((r) => (
@@ -97,6 +125,7 @@ export default function CadastroScreen({ navigation }: Props) {
         keyboardType="email-address"
         value={email}
         onChangeText={setEmail}
+        editable={!completar}
       />
       <TextInput
         style={styles.input}
@@ -104,6 +133,7 @@ export default function CadastroScreen({ navigation }: Props) {
         secureTextEntry
         value={senha}
         onChangeText={setSenha}
+        editable={!completar}
       />
 
       {role === "trabalhador" && (
@@ -121,7 +151,7 @@ export default function CadastroScreen({ navigation }: Props) {
       {erro && <Text style={styles.erro}>{erro}</Text>}
 
       <Pressable style={styles.button} onPress={handleCadastro} disabled={carregando}>
-        <Text style={styles.buttonText}>{carregando ? "Criando conta..." : "Criar conta"}</Text>
+        <Text style={styles.buttonText}>{carregando ? "Salvando..." : completar ? "Salvar perfil" : "Criar conta"}</Text>
       </Pressable>
     </ScrollView>
   );

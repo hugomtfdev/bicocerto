@@ -52,6 +52,13 @@ export async function createProfile(req: Request, res: Response, next: NextFunct
     const cidade = req.body.cidade || "Morro Agudo - SP";
     const table = role === "trabalhador" ? "workers" : "contractors";
 
+    const perfis = await Promise.all([
+      supabase.from("workers").select("id").eq("id", user.id).maybeSingle(),
+      supabase.from("contractors").select("id").eq("id", user.id).maybeSingle(),
+    ]);
+    if (perfis.some(p => p.error)) throw new HttpError(503, "Não foi possível consultar seu perfil.");
+    if (perfis.some(p => p.data)) throw new HttpError(409, "Você já possui um perfil. Entre novamente para continuar.");
+
     const { data, error } = await supabase
       .from(table)
       .insert({
@@ -82,6 +89,7 @@ export async function getMyProfile(req: Request, res: Response, next: NextFuncti
       supabase.from("contractors").select("*").eq("id", user.id).maybeSingle(),
     ]);
 
+    if (worker.error || contractor.error) throw new HttpError(503, "Não foi possível consultar seu perfil. Tente novamente.");
     if (worker.data) return res.json({ ...worker.data, role: "trabalhador" });
     if (contractor.data) return res.json({ ...contractor.data, role: "contratante" });
 

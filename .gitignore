@@ -5,6 +5,13 @@ node_modules/
 .env
 .env.local
 .env.*.local
+.env.*
+!.env.example
+!.env.local.example
+
+# Instruções geradas automaticamente pelo Next.js
+web/AGENTS.md
+web/CLAUDE.md
 
 # Builds de produção
 dist/

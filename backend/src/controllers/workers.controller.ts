@@ -104,10 +104,10 @@ export async function updateMyWorkerProfile(req: Request, res: Response, next: N
     const mudancas: { bio?: string | null; categorias?: ServiceCategory[] } = {};
 
     if (bio !== undefined) {
-      if (typeof bio !== "string" || bio.length > 500) {
+      if (bio !== null && (typeof bio !== "string" || bio.length > 500)) {
         throw new HttpError(400, "A descrição pode ter no máximo 500 caracteres.");
       }
-      mudancas.bio = bio.trim() === "" ? null : bio.trim();
+      mudancas.bio = bio === null || bio.trim() === "" ? null : bio.trim();
     }
 
     if (categorias !== undefined) {

@@ -5,6 +5,10 @@ import { supabase } from "./supabase";
 // `expo start --tunnel`. Configure em EXPO_PUBLIC_API_URL.
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3333";
 
+export class ApiError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
 async function authHeaders(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -19,12 +23,13 @@ export async function apiFetch<T = unknown>(path: string, options: RequestInit =
       ...(await authHeaders()),
       ...options.headers,
     },
-  });
+  }).catch(() => { throw new Error("Não foi possível acessar a API. Confira a conexão e o IP em EXPO_PUBLIC_API_URL."); });
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error(body.error ?? `Erro ${res.status} ao chamar ${path}`);
+    throw new ApiError(res.status, body.error ?? `Erro ${res.status} ao chamar ${path}`);
   }
 
+  if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }

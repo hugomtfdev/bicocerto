@@ -177,12 +177,13 @@ export async function updateServiceRequestStatus(req: Request, res: Response, ne
     }
 
     const { id } = req.params;
-    const { data: existing } = await supabase
+    const { data: existing, error: readError } = await supabase
       .from("service_requests")
       .select("*")
       .eq("id", id)
       .maybeSingle();
 
+    if (readError) throw new HttpError(503, "Não foi possível consultar a solicitação.");
     if (!existing) throw new HttpError(404, "Solicitação não encontrada.");
 
     // Quem está tentando mudar? Só as duas pessoas da solicitação podem.
@@ -213,10 +214,13 @@ export async function updateServiceRequestStatus(req: Request, res: Response, ne
         atualizado_em: new Date().toISOString(),
       })
       .eq("id", id)
+      // Só grava se ninguém mudou o estado desde a leitura acima.
+      .eq("status", existing.status)
       .select()
-      .single();
+      .maybeSingle();
 
     if (error) throw new HttpError(400, error.message);
+    if (!data) throw new HttpError(409, "O pedido foi atualizado por outra pessoa. Atualize a lista e tente novamente.");
     return res.json(data);
   } catch (err) {
     next(err);

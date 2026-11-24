@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --background: #faf7f2;
+  --foreground: #1f2937;
+
+  /* Paleta determinística dos avatares; conserva as cores originais. */
+  --avatar-cobre: #9a3412;
+  --avatar-verde: #115e59;
+  --avatar-azul: #1e3a8a;
+  --avatar-roxo: #6b21a8;
+  --avatar-vinho: #9f1239;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  /* Alias utilizado pelos cartões e chat; antes a classe bg-creme não era gerada. */
+  --color-creme: var(--background);
+  --color-foreground: var(--foreground);
+
+  /* Cores do BicoCerto: usadas como bg-petroleo, text-ambar etc. */
+  --color-petroleo: #0f4c5c;
+  --color-petroleo-escuro: #0b3844;
+  --color-ambar: #f59e0b;
+  --color-ambar-escuro: #d97706;
+}
+
+/* Acessibilidade: letra base maior (18px). Como o Tailwind usa "rem",
+   todos os tamanhos da tela crescem juntos. */
+html {
+  font-size: 18px;
+}
+
+/* Acessibilidade: quem navega pelo teclado (Tab) precisa ver onde está. */
+:focus-visible {
+  /* Duas cores mantêm o indicador visível em superfícies claras e escuras. */
+  outline: 3px solid var(--color-petroleo-escuro);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+/* Base compartilhada de inputs/textareas. Dimensões e layout continuam na tela. */
+@layer components {
+  .campo-formulario {
+    @apply rounded-xl border-2 border-zinc-300 px-4;
+  }
+  .campo-formulario:focus {
+    border-color: var(--color-petroleo);
+  }
+}

@@ -1,0 +1,1997 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-15T13:40:21.192Z",
+  "sourceSha256": "c819080f2953c255cd1d443572012c743926ccc958690c419bc8eb75cd081d57",
+  "methodSha256": "3619b4a43e5011e379779427b42072e68f561e9d5617da06099a8ab53b8a4442",
+  "buildId": "UV1xzjETb9OBHUIAbX6aZ",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "next": "16.3.1",
+    "envFiles": [],
+    "supabaseInParentEnv": false
+  },
+  "methodology": {
+    "loopback": true,
+    "buildCommand": "next build",
+    "serverCommand": "next start --hostname 127.0.0.1",
+    "samplesPerRoute": 20,
+    "warmupsPerRoute": 2,
+    "concurrency": 1,
+    "newTcpConnectionPerRequest": true,
+    "responseEncoding": "identity",
+    "gzipEstimateLevel": 9,
+    "percentile": "nearest-rank",
+    "notes": [
+      "Sem sessão/cookies; rotas privadas medem somente a barreira SSR.",
+      "gzip é estimativa por arquivo, não transferência medida no navegador.",
+      "Não mede LCP/FCP/CLS/INP, hidratação, rede móvel ou banco.",
+      "Tempos locais não são comparáveis a latência de produção hospedada."
+    ]
+  },
+  "build": {
+    "command": "next build",
+    "stdout": "▲ Next.js 16.3.1 (Turbopack)\n✓ Running next.config.ts took 98ms\n\n  Creating an optimized production build ...\n✓ Compiled successfully in 3.9s\n  Running TypeScript ...\n  Finished TypeScript in 5.2s ...\n  Collecting page data using 3 workers ...\n  Generating static pages using 3 workers (0/11) ...\n  Generating static pages using 3 workers (2/11) \r\n  Generating static pages using 3 workers (5/11) \r\n  Generating static pages using 3 workers (8/11) \r\n✓ Generating static pages using 3 workers (11/11) in 1208ms\n  Finalizing page optimization ...\n\nRoute (app)\n┌ ○ /\n├ ○ /_not-found\n├ ○ /cadastro\n├ ○ /login\n├ ○ /meu-perfil\n├ ○ /minhas-solicitacoes\n├ ○ /painel\n├ ƒ /pedidos/[id]\n├ ○ /solicitar\n├ ○ /trabalhadores\n├ ƒ /trabalhadores/[id]\n└ ƒ /trabalhadores/[id]/pedido\n\n\n○  (Static)   prerendered as static content\nƒ  (Dynamic)  server-rendered on demand\n\n",
+    "stderr": "NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY não configurados. Veja web/.env.local.example\n",
+    "exitCode": 0,
+    "wallMs": 16233
+  },
+  "startupReadyMs": 3240,
+  "routes": [
+    {
+      "path": "/",
+      "kind": "public",
+      "status": 200,
+      "location": null,
+      "cacheControl": "s-maxage=31536000",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 3.097,
+        "medianMs": 4.022,
+        "p95Ms": 6.711,
+        "maxMs": 6.718
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 3.299,
+        "medianMs": 4.241,
+        "p95Ms": 7.024,
+        "maxMs": 7.059
+      },
+      "samples": [
+        {
+          "ttfbMs": 6.4011999999966065,
+          "totalMs": 6.662499999998545
+        },
+        {
+          "ttfbMs": 4.937099999999191,
+          "totalMs": 5.176899999998568
+        },
+        {
+          "ttfbMs": 4.465400000000955,
+          "totalMs": 4.712500000001455
+        },
+        {
+          "ttfbMs": 6.718300000000454,
+          "totalMs": 7.023699999997916
+        },
+        {
+          "ttfbMs": 4.3937000000005355,
+          "totalMs": 4.708300000002055
+        },
+        {
+          "ttfbMs": 6.710899999998219,
+          "totalMs": 7.059499999999389
+        },
+        {
+          "ttfbMs": 6.236799999998766,
+          "totalMs": 6.622899999998481
+        },
+        {
+          "ttfbMs": 4.352699999999459,
+          "totalMs": 4.593600000000151
+        },
+        {
+          "ttfbMs": 3.674200000001292,
+          "totalMs": 3.888200000001234
+        },
+        {
+          "ttfbMs": 3.7281999999977415,
+          "totalMs": 3.9439999999995052
+        },
+        {
+          "ttfbMs": 3.497799999997369,
+          "totalMs": 3.731899999998859
+        },
+        {
+          "ttfbMs": 3.411600000003091,
+          "totalMs": 3.605999999999767
+        },
+        {
+          "ttfbMs": 3.211699999999837,
+          "totalMs": 3.399199999999837
+        },
+        {
+          "ttfbMs": 4.8659999999981665,
+          "totalMs": 5.083199999997305
+        },
+        {
+          "ttfbMs": 3.1137000000016997,
+          "totalMs": 3.298800000000483
+        },
+        {
+          "ttfbMs": 3.2621999999973923,
+          "totalMs": 3.461699999999837
+        },
+        {
+          "ttfbMs": 3.33100000000195,
+          "totalMs": 3.6054000000003725
+        },
+        {
+          "ttfbMs": 4.1436999999968975,
+          "totalMs": 4.370299999998679
+        },
+        {
+          "ttfbMs": 3.8999000000003434,
+          "totalMs": 4.1120000000009895
+        },
+        {
+          "ttfbMs": 3.0966000000007625,
+          "totalMs": 3.3620999999984633
+        }
+      ],
+      "htmlBytes": 12396,
+      "htmlGzipEstimateBytes": 3089,
+      "modernJsBytes": 706106,
+      "modernJsGzipEstimateBytes": 201333,
+      "cssBytes": 20746,
+      "cssGzipEstimateBytes": 5424,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/13nrkevysj9q6.js",
+          "bytes": 15142,
+          "gzipEstimateBytes": 4027
+        },
+        {
+          "url": "/_next/static/chunks/35699ycama-f8.js",
+          "bytes": 243118,
+          "gzipEstimateBytes": 63861
+        },
+        {
+          "url": "/_next/static/chunks/22i43cg4l4-dq.js",
+          "bytes": 8868,
+          "gzipEstimateBytes": 3606
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": [
+        {
+          "url": "/_next/static/chunks/0l1_zfvmrc-q6.css",
+          "bytes": 20746,
+          "gzipEstimateBytes": 5424
+        }
+      ]
+    },
+    {
+      "path": "/login",
+      "kind": "public-auth-form",
+      "status": 200,
+      "location": null,
+      "cacheControl": "s-maxage=31536000",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 3.002,
+        "medianMs": 3.617,
+        "p95Ms": 5.065,
+        "maxMs": 5.159
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 3.167,
+        "medianMs": 3.9,
+        "p95Ms": 5.267,
+        "maxMs": 5.363
+      },
+      "samples": [
+        {
+          "ttfbMs": 3.5084999999999127,
+          "totalMs": 3.6880999999993946
+        },
+        {
+          "ttfbMs": 3.0465000000003783,
+          "totalMs": 3.2150000000001455
+        },
+        {
+          "ttfbMs": 3.239900000000489,
+          "totalMs": 3.4245000000009895
+        },
+        {
+          "ttfbMs": 4.489799999999377,
+          "totalMs": 4.677700000000186
+        },
+        {
+          "ttfbMs": 3.452100000002247,
+          "totalMs": 3.634200000000419
+        },
+        {
+          "ttfbMs": 3.741699999998673,
+          "totalMs": 4.029200000000856
+        },
+        {
+          "ttfbMs": 3.7914999999993597,
+          "totalMs": 3.983700000000681
+        },
+        {
+          "ttfbMs": 4.17410000000018,
+          "totalMs": 4.375400000000809
+        },
+        {
+          "ttfbMs": 3.270199999999022,
+          "totalMs": 3.4560999999994237
+        },
+        {
+          "ttfbMs": 3.0015999999995984,
+          "totalMs": 3.166900000000169
+        },
+        {
+          "ttfbMs": 3.889900000001944,
+          "totalMs": 4.080700000002253
+        },
+        {
+          "ttfbMs": 5.158999999999651,
+          "totalMs": 5.363400000002002
+        },
+        {
+          "ttfbMs": 3.5588000000025204,
+          "totalMs": 3.7590999999993073
+        },
+        {
+          "ttfbMs": 5.065299999998388,
+          "totalMs": 5.266799999997602
+        },
+        {
+          "ttfbMs": 3.2518999999992957,
+          "totalMs": 3.4900999999990745
+        },
+        {
+          "ttfbMs": 4.034899999998743,
+          "totalMs": 4.230899999998655
+        },
+        {
+          "ttfbMs": 3.829699999998411,
+          "totalMs": 4.023400000001857
+        },
+        {
+          "ttfbMs": 3.5675999999984924,
+          "totalMs": 3.816899999997986
+        },
+        {
+          "ttfbMs": 3.0798000000031607,
+          "totalMs": 3.247800000001007
+        },
+        {
+          "ttfbMs": 3.6664999999993597,
+          "totalMs": 4.003099999998085
+        }
+      ],
+      "htmlBytes": 10774,
+      "htmlGzipEstimateBytes": 2753,
+      "modernJsBytes": 710267,
+      "modernJsGzipEstimateBytes": 203097,
+      "cssBytes": 20746,
+      "cssGzipEstimateBytes": 5424,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/13nrkevysj9q6.js",
+          "bytes": 15142,
+          "gzipEstimateBytes": 4027
+        },
+        {
+          "url": "/_next/static/chunks/35699ycama-f8.js",
+          "bytes": 243118,
+          "gzipEstimateBytes": 63861
+        },
+        {
+          "url": "/_next/static/chunks/0_j-paj_79j6p.js",
+          "bytes": 13029,
+          "gzipEstimateBytes": 5370
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": [
+        {
+          "url": "/_next/static/chunks/0l1_zfvmrc-q6.css",
+          "bytes": 20746,
+          "gzipEstimateBytes": 5424
+        }
+      ]
+    },
+    {
+      "path": "/cadastro",
+      "kind": "public-auth-form",
+      "status": 200,
+      "location": null,
+      "cacheControl": "s-maxage=31536000",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 2.933,
+        "medianMs": 3.179,
+        "p95Ms": 4.184,
+        "maxMs": 4.852
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 3.106,
+        "medianMs": 3.485,
+        "p95Ms": 4.388,
+        "maxMs": 5.119
+      },
+      "samples": [
+        {
+          "ttfbMs": 2.933499999999185,
+          "totalMs": 3.123700000000099
+        },
+        {
+          "ttfbMs": 2.963399999996909,
+          "totalMs": 3.1211999999977706
+        },
+        {
+          "ttfbMs": 2.944500000001426,
+          "totalMs": 3.105999999999767
+        },
+        {
+          "ttfbMs": 4.851999999998952,
+          "totalMs": 5.119399999999587
+        },
+        {
+          "ttfbMs": 3.6097000000008848,
+          "totalMs": 3.8096000000005006
+        },
+        {
+          "ttfbMs": 3.2113999999965017,
+          "totalMs": 3.409399999996822
+        },
+        {
+          "ttfbMs": 2.973099999999249,
+          "totalMs": 3.141799999997602
+        },
+        {
+          "ttfbMs": 3.000400000000809,
+          "totalMs": 3.5767000000014377
+        },
+        {
+          "ttfbMs": 3.9451999999982945,
+          "totalMs": 4.142499999998108
+        },
+        {
+          "ttfbMs": 3.4315999999998894,
+          "totalMs": 3.694100000000617
+        },
+        {
+          "ttfbMs": 3.1260999999976775,
+          "totalMs": 3.3112999999975727
+        },
+        {
+          "ttfbMs": 3.1460000000006403,
+          "totalMs": 3.3329000000012456
+        },
+        {
+          "ttfbMs": 4.052500000001601,
+          "totalMs": 4.283900000002177
+        },
+        {
+          "ttfbMs": 3.4998999999988882,
+          "totalMs": 3.696699999996781
+        },
+        {
+          "ttfbMs": 3.359199999998964,
+          "totalMs": 3.560300000001007
+        },
+        {
+          "ttfbMs": 3.11620000000039,
+          "totalMs": 3.313399999999092
+        },
+        {
+          "ttfbMs": 3.963900000002468,
+          "totalMs": 4.199800000002142
+        },
+        {
+          "ttfbMs": 4.183899999999994,
+          "totalMs": 4.388300000002346
+        },
+        {
+          "ttfbMs": 3.025000000001455,
+          "totalMs": 3.2039000000004307
+        },
+        {
+          "ttfbMs": 2.990799999999581,
+          "totalMs": 3.1820000000006985
+        }
+      ],
+      "htmlBytes": 11753,
+      "htmlGzipEstimateBytes": 3004,
+      "modernJsBytes": 715652,
+      "modernJsGzipEstimateBytes": 204915,
+      "cssBytes": 20746,
+      "cssGzipEstimateBytes": 5424,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/13nrkevysj9q6.js",
+          "bytes": 15142,
+          "gzipEstimateBytes": 4027
+        },
+        {
+          "url": "/_next/static/chunks/35699ycama-f8.js",
+          "bytes": 243118,
+          "gzipEstimateBytes": 63861
+        },
+        {
+          "url": "/_next/static/chunks/1putvcdi-_49r.js",
+          "bytes": 18414,
+          "gzipEstimateBytes": 7188
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": [
+        {
+          "url": "/_next/static/chunks/0l1_zfvmrc-q6.css",
+          "bytes": 20746,
+          "gzipEstimateBytes": 5424
+        }
+      ]
+    },
+    {
+      "path": "/trabalhadores",
+      "kind": "protected-shell-without-session",
+      "status": 200,
+      "location": null,
+      "cacheControl": "s-maxage=31536000",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 2.982,
+        "medianMs": 3.645,
+        "p95Ms": 4.912,
+        "maxMs": 5.885
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 3.169,
+        "medianMs": 3.834,
+        "p95Ms": 5.132,
+        "maxMs": 6.104
+      },
+      "samples": [
+        {
+          "ttfbMs": 5.884999999998399,
+          "totalMs": 6.103799999997136
+        },
+        {
+          "ttfbMs": 3.2609000000011292,
+          "totalMs": 3.4461000000010245
+        },
+        {
+          "ttfbMs": 2.981999999999971,
+          "totalMs": 3.168599999997241
+        },
+        {
+          "ttfbMs": 3.0769000000000233,
+          "totalMs": 3.243000000002212
+        },
+        {
+          "ttfbMs": 4.91189999999915,
+          "totalMs": 5.132399999998597
+        },
+        {
+          "ttfbMs": 3.4178000000028987,
+          "totalMs": 3.628500000002532
+        },
+        {
+          "ttfbMs": 3.8395999999993364,
+          "totalMs": 4.028599999997823
+        },
+        {
+          "ttfbMs": 3.6370999999999185,
+          "totalMs": 3.822199999998702
+        },
+        {
+          "ttfbMs": 4.545599999997648,
+          "totalMs": 4.735499999998865
+        },
+        {
+          "ttfbMs": 3.567800000000716,
+          "totalMs": 3.789700000001176
+        },
+        {
+          "ttfbMs": 3.743399999999383,
+          "totalMs": 3.967400000001362
+        },
+        {
+          "ttfbMs": 3.2652000000016415,
+          "totalMs": 3.42699999999968
+        },
+        {
+          "ttfbMs": 4.694800000001123,
+          "totalMs": 4.882499999999709
+        },
+        {
+          "ttfbMs": 3.854399999996531,
+          "totalMs": 4.125899999999092
+        },
+        {
+          "ttfbMs": 3.532500000001164,
+          "totalMs": 3.726699999999255
+        },
+        {
+          "ttfbMs": 3.43829999999798,
+          "totalMs": 3.601699999999255
+        },
+        {
+          "ttfbMs": 4.074800000002142,
+          "totalMs": 4.357700000000477
+        },
+        {
+          "ttfbMs": 3.6532999999981257,
+          "totalMs": 3.845099999998638
+        },
+        {
+          "ttfbMs": 3.6991000000016356,
+          "totalMs": 3.8883999999998196
+        },
+        {
+          "ttfbMs": 3.4068999999981315,
+          "totalMs": 3.6617000000005646
+        }
+      ],
+      "htmlBytes": 8133,
+      "htmlGzipEstimateBytes": 2296,
+      "modernJsBytes": 716486,
+      "modernJsGzipEstimateBytes": 205121,
+      "cssBytes": 20746,
+      "cssGzipEstimateBytes": 5424,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/13nrkevysj9q6.js",
+          "bytes": 15142,
+          "gzipEstimateBytes": 4027
+        },
+        {
+          "url": "/_next/static/chunks/35699ycama-f8.js",
+          "bytes": 243118,
+          "gzipEstimateBytes": 63861
+        },
+        {
+          "url": "/_next/static/chunks/29m70wn7fwje9.js",
+          "bytes": 19248,
+          "gzipEstimateBytes": 7394
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": [
+        {
+          "url": "/_next/static/chunks/0l1_zfvmrc-q6.css",
+          "bytes": 20746,
+          "gzipEstimateBytes": 5424
+        }
+      ]
+    },
+    {
+      "path": "/painel",
+      "kind": "protected-shell-without-session",
+      "status": 200,
+      "location": null,
+      "cacheControl": "s-maxage=31536000",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 2.889,
+        "medianMs": 3.226,
+        "p95Ms": 5.031,
+        "maxMs": 5.094
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 3.05,
+        "medianMs": 3.513,
+        "p95Ms": 5.262,
+        "maxMs": 5.279
+      },
+      "samples": [
+        {
+          "ttfbMs": 3.845900000000256,
+          "totalMs": 4.032299999998941
+        },
+        {
+          "ttfbMs": 3.027699999998731,
+          "totalMs": 3.3237000000008265
+        },
+        {
+          "ttfbMs": 3.1242999999994936,
+          "totalMs": 3.2907999999988533
+        },
+        {
+          "ttfbMs": 3.0499000000017986,
+          "totalMs": 3.2185000000026776
+        },
+        {
+          "ttfbMs": 4.876899999999296,
+          "totalMs": 5.2620999999999185
+        },
+        {
+          "ttfbMs": 3.1736000000018976,
+          "totalMs": 3.3922999999995227
+        },
+        {
+          "ttfbMs": 5.03099999999904,
+          "totalMs": 5.21639999999752
+        },
+        {
+          "ttfbMs": 3.074799999998504,
+          "totalMs": 3.6221999999979744
+        },
+        {
+          "ttfbMs": 5.094099999998434,
+          "totalMs": 5.279299999998329
+        },
+        {
+          "ttfbMs": 2.8889000000017404,
+          "totalMs": 3.0499000000017986
+        },
+        {
+          "ttfbMs": 2.9020000000018626,
+          "totalMs": 3.075300000000425
+        },
+        {
+          "ttfbMs": 3.013599999998405,
+          "totalMs": 3.1831999999994878
+        },
+        {
+          "ttfbMs": 3.9144999999989523,
+          "totalMs": 4.102699999999459
+        },
+        {
+          "ttfbMs": 3.0151999999980035,
+          "totalMs": 3.1906999999991967
+        },
+        {
+          "ttfbMs": 3.328400000002148,
+          "totalMs": 3.5518000000010943
+        },
+        {
+          "ttfbMs": 3.637699999999313,
+          "totalMs": 3.8461000000024796
+        },
+        {
+          "ttfbMs": 3.877599999999802,
+          "totalMs": 4.194999999999709
+        },
+        {
+          "ttfbMs": 3.645599999999831,
+          "totalMs": 3.8299000000006345
+        },
+        {
+          "ttfbMs": 3.279099999999744,
+          "totalMs": 3.4742000000005646
+        },
+        {
+          "ttfbMs": 3.1018000000003667,
+          "totalMs": 3.2806999999993423
+        }
+      ],
+      "htmlBytes": 8120,
+      "htmlGzipEstimateBytes": 2294,
+      "modernJsBytes": 720930,
+      "modernJsGzipEstimateBytes": 206480,
+      "cssBytes": 20746,
+      "cssGzipEstimateBytes": 5424,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/13nrkevysj9q6.js",
+          "bytes": 15142,
+          "gzipEstimateBytes": 4027
+        },
+        {
+          "url": "/_next/static/chunks/35699ycama-f8.js",
+          "bytes": 243118,
+          "gzipEstimateBytes": 63861
+        },
+        {
+          "url": "/_next/static/chunks/14gzejtoq6ec5.js",
+          "bytes": 23692,
+          "gzipEstimateBytes": 8753
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": [
+        {
+          "url": "/_next/static/chunks/0l1_zfvmrc-q6.css",
+          "bytes": 20746,
+          "gzipEstimateBytes": 5424
+        }
+      ]
+    },
+    {
+      "path": "/minhas-solicitacoes",
+      "kind": "protected-shell-without-session",
+      "status": 200,
+      "location": null,
+      "cacheControl": "s-maxage=31536000",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 2.825,
+        "medianMs": 3.645,
+        "p95Ms": 4.827,
+        "maxMs": 5.094
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 2.986,
+        "medianMs": 3.844,
+        "p95Ms": 5.011,
+        "maxMs": 5.366
+      },
+      "samples": [
+        {
+          "ttfbMs": 3.8214999999981956,
+          "totalMs": 4.069899999998597
+        },
+        {
+          "ttfbMs": 4.8268000000025495,
+          "totalMs": 5.011099999999715
+        },
+        {
+          "ttfbMs": 3.220099999998638,
+          "totalMs": 3.397899999999936
+        },
+        {
+          "ttfbMs": 3.1696000000010827,
+          "totalMs": 3.3505999999979394
+        },
+        {
+          "ttfbMs": 4.504500000002736,
+          "totalMs": 4.691600000001927
+        },
+        {
+          "ttfbMs": 3.8901999999980035,
+          "totalMs": 4.091199999998935
+        },
+        {
+          "ttfbMs": 3.638699999999517,
+          "totalMs": 3.829200000000128
+        },
+        {
+          "ttfbMs": 3.69720000000234,
+          "totalMs": 3.8872000000010303
+        },
+        {
+          "ttfbMs": 3.650599999997212,
+          "totalMs": 3.859099999997852
+        },
+        {
+          "ttfbMs": 3.61620000000039,
+          "totalMs": 3.8104000000021188
+        },
+        {
+          "ttfbMs": 3.010099999999511,
+          "totalMs": 3.1762000000016997
+        },
+        {
+          "ttfbMs": 2.825199999999313,
+          "totalMs": 2.9855999999999767
+        },
+        {
+          "ttfbMs": 3.1489000000001397,
+          "totalMs": 3.32300000000032
+        },
+        {
+          "ttfbMs": 4.009199999996781,
+          "totalMs": 4.272599999996601
+        },
+        {
+          "ttfbMs": 3.8674000000028173,
+          "totalMs": 4.053800000001502
+        },
+        {
+          "ttfbMs": 3.2439999999987776,
+          "totalMs": 3.416300000000774
+        },
+        {
+          "ttfbMs": 2.8906999999999243,
+          "totalMs": 3.055100000001403
+        },
+        {
+          "ttfbMs": 2.942399999999907,
+          "totalMs": 3.1199999999989814
+        },
+        {
+          "ttfbMs": 5.093899999999849,
+          "totalMs": 5.366300000001502
+        },
+        {
+          "ttfbMs": 4.025700000001962,
+          "totalMs": 4.2053000000014435
+        }
+      ],
+      "htmlBytes": 8146,
+      "htmlGzipEstimateBytes": 2305,
+      "modernJsBytes": 725894,
+      "modernJsGzipEstimateBytes": 208010,
+      "cssBytes": 20746,
+      "cssGzipEstimateBytes": 5424,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/13nrkevysj9q6.js",
+          "bytes": 15142,
+          "gzipEstimateBytes": 4027
+        },
+        {
+          "url": "/_next/static/chunks/35699ycama-f8.js",
+          "bytes": 243118,
+          "gzipEstimateBytes": 63861
+        },
+        {
+          "url": "/_next/static/chunks/2xdl9rryas9b4.js",
+          "bytes": 28656,
+          "gzipEstimateBytes": 10283
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": [
+        {
+          "url": "/_next/static/chunks/0l1_zfvmrc-q6.css",
+          "bytes": 20746,
+          "gzipEstimateBytes": 5424
+        }
+      ]
+    },
+    {
+      "path": "/meu-perfil",
+      "kind": "protected-shell-without-session",
+      "status": 200,
+      "location": null,
+      "cacheControl": "s-maxage=31536000",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 3.011,
+        "medianMs": 3.507,
+        "p95Ms": 4.718,
+        "maxMs": 6.108
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 3.189,
+        "medianMs": 3.829,
+        "p95Ms": 4.983,
+        "maxMs": 6.306
+      },
+      "samples": [
+        {
+          "ttfbMs": 4.148400000001857,
+          "totalMs": 4.37670000000071
+        },
+        {
+          "ttfbMs": 4.664100000001781,
+          "totalMs": 4.8725999999987835
+        },
+        {
+          "ttfbMs": 3.616699999998673,
+          "totalMs": 3.8083000000005995
+        },
+        {
+          "ttfbMs": 3.5292000000008557,
+          "totalMs": 3.731100000000879
+        },
+        {
+          "ttfbMs": 6.108099999997648,
+          "totalMs": 6.3060999999979686
+        },
+        {
+          "ttfbMs": 3.3700000000026193,
+          "totalMs": 3.565200000000914
+        },
+        {
+          "ttfbMs": 3.4450999999971827,
+          "totalMs": 3.64259999999922
+        },
+        {
+          "ttfbMs": 3.378499999998894,
+          "totalMs": 4.01929999999993
+        },
+        {
+          "ttfbMs": 4.08259999999791,
+          "totalMs": 4.281699999999546
+        },
+        {
+          "ttfbMs": 3.72530000000188,
+          "totalMs": 3.9243999999998778
+        },
+        {
+          "ttfbMs": 3.4857000000010885,
+          "totalMs": 3.8505000000004657
+        },
+        {
+          "ttfbMs": 3.423399999999674,
+          "totalMs": 3.608699999997043
+        },
+        {
+          "ttfbMs": 4.71849999999904,
+          "totalMs": 4.982500000001892
+        },
+        {
+          "ttfbMs": 3.3549999999995634,
+          "totalMs": 3.5443000000013853
+        },
+        {
+          "ttfbMs": 3.710899999998219,
+          "totalMs": 3.9038000000000466
+        },
+        {
+          "ttfbMs": 3.28440000000046,
+          "totalMs": 3.4724999999998545
+        },
+        {
+          "ttfbMs": 3.9063999999998487,
+          "totalMs": 4.101399999999558
+        },
+        {
+          "ttfbMs": 3.011399999999412,
+          "totalMs": 3.1890999999995984
+        },
+        {
+          "ttfbMs": 3.045400000002701,
+          "totalMs": 3.228000000002794
+        },
+        {
+          "ttfbMs": 3.2471999999979744,
+          "totalMs": 3.440999999998894
+        }
+      ],
+      "htmlBytes": 8128,
+      "htmlGzipEstimateBytes": 2297,
+      "modernJsBytes": 727817,
+      "modernJsGzipEstimateBytes": 208304,
+      "cssBytes": 20746,
+      "cssGzipEstimateBytes": 5424,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/13nrkevysj9q6.js",
+          "bytes": 15142,
+          "gzipEstimateBytes": 4027
+        },
+        {
+          "url": "/_next/static/chunks/35699ycama-f8.js",
+          "bytes": 243118,
+          "gzipEstimateBytes": 63861
+        },
+        {
+          "url": "/_next/static/chunks/1ein614trm4c_.js",
+          "bytes": 30579,
+          "gzipEstimateBytes": 10577
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": [
+        {
+          "url": "/_next/static/chunks/0l1_zfvmrc-q6.css",
+          "bytes": 20746,
+          "gzipEstimateBytes": 5424
+        }
+      ]
+    },
+    {
+      "path": "/pedidos/medicao",
+      "kind": "protected-shell-without-session",
+      "status": 200,
+      "location": null,
+      "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 9.46,
+        "medianMs": 12.324,
+        "p95Ms": 17.111,
+        "maxMs": 17.544
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 9.774,
+        "medianMs": 12.69,
+        "p95Ms": 17.57,
+        "maxMs": 17.936
+      },
+      "samples": [
+        {
+          "ttfbMs": 17.543799999999464,
+          "totalMs": 17.935600000000704
+        },
+        {
+          "ttfbMs": 17.110999999997148,
+          "totalMs": 17.57039999999688
+        },
+        {
+          "ttfbMs": 15.006599999996979,
+          "totalMs": 15.350899999997637
+        },
+        {
+          "ttfbMs": 14.183700000001409,
+          "totalMs": 14.80750000000262
+        },
+        {
+          "ttfbMs": 12.669099999999162,
+          "totalMs": 12.999899999998888
+        },
+        {
+          "ttfbMs": 15.562600000001112,
+          "totalMs": 15.899700000001758
+        },
+        {
+          "ttfbMs": 15.404399999999441,
+          "totalMs": 15.725699999999051
+        },
+        {
+          "ttfbMs": 15.427299999999377,
+          "totalMs": 15.772899999999936
+        },
+        {
+          "ttfbMs": 12.331300000001647,
+          "totalMs": 12.632799999999406
+        },
+        {
+          "ttfbMs": 11.842500000002474,
+          "totalMs": 12.362199999999575
+        },
+        {
+          "ttfbMs": 10.163000000000466,
+          "totalMs": 10.466599999999744
+        },
+        {
+          "ttfbMs": 11.079699999998411,
+          "totalMs": 11.42949999999837
+        },
+        {
+          "ttfbMs": 11.965899999999237,
+          "totalMs": 12.359099999997852
+        },
+        {
+          "ttfbMs": 14.98530000000028,
+          "totalMs": 15.315899999997782
+        },
+        {
+          "ttfbMs": 9.861400000001595,
+          "totalMs": 10.1804000000011
+        },
+        {
+          "ttfbMs": 12.078499999999622,
+          "totalMs": 12.510200000000623
+        },
+        {
+          "ttfbMs": 12.317299999998795,
+          "totalMs": 12.7471000000005
+        },
+        {
+          "ttfbMs": 9.460199999997712,
+          "totalMs": 9.774399999998423
+        },
+        {
+          "ttfbMs": 10.40429999999833,
+          "totalMs": 10.865599999997357
+        },
+        {
+          "ttfbMs": 10.53150000000096,
+          "totalMs": 10.888200000001234
+        }
+      ],
+      "htmlBytes": 8540,
+      "htmlGzipEstimateBytes": 2290,
+      "modernJsBytes": 719293,
+      "modernJsGzipEstimateBytes": 206173,
+      "cssBytes": 20746,
+      "cssGzipEstimateBytes": 5424,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/13nrkevysj9q6.js",
+          "bytes": 15142,
+          "gzipEstimateBytes": 4027
+        },
+        {
+          "url": "/_next/static/chunks/35699ycama-f8.js",
+          "bytes": 243118,
+          "gzipEstimateBytes": 63861
+        },
+        {
+          "url": "/_next/static/chunks/3j6yiz3nvuqnb.js",
+          "bytes": 22055,
+          "gzipEstimateBytes": 8446
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": [
+        {
+          "url": "/_next/static/chunks/0l1_zfvmrc-q6.css",
+          "bytes": 20746,
+          "gzipEstimateBytes": 5424
+        }
+      ]
+    },
+    {
+      "path": "/trabalhadores/medicao",
+      "kind": "protected-shell-without-session",
+      "status": 200,
+      "location": null,
+      "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 8.371,
+        "medianMs": 9.749,
+        "p95Ms": 11.219,
+        "maxMs": 13.141
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 8.675,
+        "medianMs": 10.046,
+        "p95Ms": 11.514,
+        "maxMs": 13.477
+      },
+      "samples": [
+        {
+          "ttfbMs": 8.371399999999994,
+          "totalMs": 8.690999999998894
+        },
+        {
+          "ttfbMs": 10.462100000000646,
+          "totalMs": 10.778200000000652
+        },
+        {
+          "ttfbMs": 9.301500000001397,
+          "totalMs": 9.696700000000419
+        },
+        {
+          "ttfbMs": 8.791500000002998,
+          "totalMs": 9.065000000002328
+        },
+        {
+          "ttfbMs": 10.237700000001496,
+          "totalMs": 10.500299999999697
+        },
+        {
+          "ttfbMs": 8.37449999999808,
+          "totalMs": 8.774399999998423
+        },
+        {
+          "ttfbMs": 13.141299999999319,
+          "totalMs": 13.476800000000367
+        },
+        {
+          "ttfbMs": 9.867299999998068,
+          "totalMs": 10.121999999999389
+        },
+        {
+          "ttfbMs": 9.112600000000384,
+          "totalMs": 9.375100000001112
+        },
+        {
+          "ttfbMs": 11.218600000000151,
+          "totalMs": 11.513999999999214
+        },
+        {
+          "ttfbMs": 9.752800000002026,
+          "totalMs": 9.969100000002072
+        },
+        {
+          "ttfbMs": 10.112700000001496,
+          "totalMs": 10.383900000000722
+        },
+        {
+          "ttfbMs": 10.644100000001345,
+          "totalMs": 11.055700000000797
+        },
+        {
+          "ttfbMs": 8.778299999998126,
+          "totalMs": 9.129799999998795
+        },
+        {
+          "ttfbMs": 9.744400000003225,
+          "totalMs": 10.14940000000206
+        },
+        {
+          "ttfbMs": 9.990499999999884,
+          "totalMs": 10.358299999999872
+        },
+        {
+          "ttfbMs": 8.414100000001781,
+          "totalMs": 8.674800000000687
+        },
+        {
+          "ttfbMs": 10.301699999999983,
+          "totalMs": 10.741599999997561
+        },
+        {
+          "ttfbMs": 8.432700000001205,
+          "totalMs": 8.754700000001321
+        },
+        {
+          "ttfbMs": 9.250700000000506,
+          "totalMs": 9.520899999999529
+        }
+      ],
+      "htmlBytes": 8551,
+      "htmlGzipEstimateBytes": 2289,
+      "modernJsBytes": 717397,
+      "modernJsGzipEstimateBytes": 205203,
+      "cssBytes": 20746,
+      "cssGzipEstimateBytes": 5424,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/13nrkevysj9q6.js",
+          "bytes": 15142,
+          "gzipEstimateBytes": 4027
+        },
+        {
+          "url": "/_next/static/chunks/35699ycama-f8.js",
+          "bytes": 243118,
+          "gzipEstimateBytes": 63861
+        },
+        {
+          "url": "/_next/static/chunks/1hm-2li69_nio.js",
+          "bytes": 20159,
+          "gzipEstimateBytes": 7476
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": [
+        {
+          "url": "/_next/static/chunks/0l1_zfvmrc-q6.css",
+          "bytes": 20746,
+          "gzipEstimateBytes": 5424
+        }
+      ]
+    },
+    {
+      "path": "/trabalhadores/medicao/pedido",
+      "kind": "protected-shell-without-session",
+      "status": 200,
+      "location": null,
+      "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 8.195,
+        "medianMs": 9.739,
+        "p95Ms": 10.91,
+        "maxMs": 10.928
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 8.454,
+        "medianMs": 10.074,
+        "p95Ms": 11.214,
+        "maxMs": 11.542
+      },
+      "samples": [
+        {
+          "ttfbMs": 10.927999999999884,
+          "totalMs": 11.21389999999883
+        },
+        {
+          "ttfbMs": 8.194600000002538,
+          "totalMs": 8.454000000001543
+        },
+        {
+          "ttfbMs": 9.863799999999173,
+          "totalMs": 10.15429999999833
+        },
+        {
+          "ttfbMs": 8.825600000000122,
+          "totalMs": 9.081399999999121
+        },
+        {
+          "ttfbMs": 10.909999999999854,
+          "totalMs": 11.542300000000978
+        },
+        {
+          "ttfbMs": 10.135299999998097,
+          "totalMs": 10.347099999999045
+        },
+        {
+          "ttfbMs": 8.593900000003487,
+          "totalMs": 8.847700000002078
+        },
+        {
+          "ttfbMs": 10.100999999998749,
+          "totalMs": 10.391299999999319
+        },
+        {
+          "ttfbMs": 8.659499999997934,
+          "totalMs": 8.933399999998073
+        },
+        {
+          "ttfbMs": 10.178799999997864,
+          "totalMs": 10.453199999999924
+        },
+        {
+          "ttfbMs": 9.497400000000198,
+          "totalMs": 9.748200000001816
+        },
+        {
+          "ttfbMs": 9.473300000001473,
+          "totalMs": 9.739900000000489
+        },
+        {
+          "ttfbMs": 9.047299999998359,
+          "totalMs": 9.299299999998766
+        },
+        {
+          "ttfbMs": 8.359599999999773,
+          "totalMs": 8.628399999997782
+        },
+        {
+          "ttfbMs": 10.482199999998556,
+          "totalMs": 10.721099999998842
+        },
+        {
+          "ttfbMs": 8.601300000002084,
+          "totalMs": 8.91280000000188
+        },
+        {
+          "ttfbMs": 10.742700000002515,
+          "totalMs": 11.011700000002747
+        },
+        {
+          "ttfbMs": 9.987900000000081,
+          "totalMs": 10.403399999999237
+        },
+        {
+          "ttfbMs": 9.665899999999965,
+          "totalMs": 10.064899999997579
+        },
+        {
+          "ttfbMs": 9.812400000002526,
+          "totalMs": 10.08270000000266
+        }
+      ],
+      "htmlBytes": 9044,
+      "htmlGzipEstimateBytes": 2305,
+      "modernJsBytes": 722643,
+      "modernJsGzipEstimateBytes": 206912,
+      "cssBytes": 20746,
+      "cssGzipEstimateBytes": 5424,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/13nrkevysj9q6.js",
+          "bytes": 15142,
+          "gzipEstimateBytes": 4027
+        },
+        {
+          "url": "/_next/static/chunks/35699ycama-f8.js",
+          "bytes": 243118,
+          "gzipEstimateBytes": 63861
+        },
+        {
+          "url": "/_next/static/chunks/00hl2abt14p2n.js",
+          "bytes": 25405,
+          "gzipEstimateBytes": 9185
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": [
+        {
+          "url": "/_next/static/chunks/0l1_zfvmrc-q6.css",
+          "bytes": 20746,
+          "gzipEstimateBytes": 5424
+        }
+      ]
+    },
+    {
+      "path": "/solicitar",
+      "kind": "redirect",
+      "status": 307,
+      "location": "/trabalhadores",
+      "cacheControl": "s-maxage=31536000",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 2.631,
+        "medianMs": 2.99,
+        "p95Ms": 4.078,
+        "maxMs": 5.656
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 2.778,
+        "medianMs": 3.173,
+        "p95Ms": 4.258,
+        "maxMs": 5.814
+      },
+      "samples": [
+        {
+          "ttfbMs": 2.751400000001013,
+          "totalMs": 2.896199999999226
+        },
+        {
+          "ttfbMs": 3.964700000000448,
+          "totalMs": 4.211700000003475
+        },
+        {
+          "ttfbMs": 3.0490000000027067,
+          "totalMs": 3.3404000000009546
+        },
+        {
+          "ttfbMs": 2.6314999999995052,
+          "totalMs": 2.821800000001531
+        },
+        {
+          "ttfbMs": 2.8906999999999243,
+          "totalMs": 3.034799999997631
+        },
+        {
+          "ttfbMs": 2.6604000000006636,
+          "totalMs": 2.7955000000001746
+        },
+        {
+          "ttfbMs": 4.078000000001339,
+          "totalMs": 4.258100000002742
+        },
+        {
+          "ttfbMs": 3.7017999999989115,
+          "totalMs": 3.881599999996979
+        },
+        {
+          "ttfbMs": 3.0434000000022934,
+          "totalMs": 3.2903000000005704
+        },
+        {
+          "ttfbMs": 2.935700000001816,
+          "totalMs": 3.0821000000032654
+        },
+        {
+          "ttfbMs": 2.759699999998702,
+          "totalMs": 2.922900000001391
+        },
+        {
+          "ttfbMs": 3.8541000000004715,
+          "totalMs": 4.0310000000026776
+        },
+        {
+          "ttfbMs": 3.1918000000005122,
+          "totalMs": 3.4108000000014727
+        },
+        {
+          "ttfbMs": 3.102900000001682,
+          "totalMs": 3.260200000000623
+        },
+        {
+          "ttfbMs": 4.0142999999989115,
+          "totalMs": 4.174699999999575
+        },
+        {
+          "ttfbMs": 2.806300000000192,
+          "totalMs": 3.0064000000020314
+        },
+        {
+          "ttfbMs": 5.656100000000151,
+          "totalMs": 5.8135999999976775
+        },
+        {
+          "ttfbMs": 2.6948000000011234,
+          "totalMs": 2.8382999999994354
+        },
+        {
+          "ttfbMs": 2.631599999996979,
+          "totalMs": 2.77809999999954
+        },
+        {
+          "ttfbMs": 2.894399999997404,
+          "totalMs": 3.0864999999976135
+        }
+      ],
+      "htmlBytes": 6816,
+      "htmlGzipEstimateBytes": 2032,
+      "modernJsBytes": 438978,
+      "modernJsGzipEstimateBytes": 129839,
+      "cssBytes": 0,
+      "cssGzipEstimateBytes": 0,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": []
+    },
+    {
+      "path": "/rota-inexistente-medicao",
+      "kind": "not-found",
+      "status": 404,
+      "location": null,
+      "cacheControl": "private, no-cache, no-store, max-age=0, must-revalidate",
+      "ttfb": {
+        "samples": 20,
+        "minMs": 2.759,
+        "medianMs": 3.744,
+        "p95Ms": 6.922,
+        "maxMs": 15.245
+      },
+      "response": {
+        "samples": 20,
+        "minMs": 2.954,
+        "medianMs": 3.947,
+        "p95Ms": 7.138,
+        "maxMs": 15.465
+      },
+      "samples": [
+        {
+          "ttfbMs": 4.211800000000949,
+          "totalMs": 4.413399999997637
+        },
+        {
+          "ttfbMs": 3.5247999999992317,
+          "totalMs": 3.736799999998766
+        },
+        {
+          "ttfbMs": 3.556700000001001,
+          "totalMs": 3.826099999998405
+        },
+        {
+          "ttfbMs": 3.0139000000017404,
+          "totalMs": 3.158400000000256
+        },
+        {
+          "ttfbMs": 3.823899999999412,
+          "totalMs": 4.010599999997794
+        },
+        {
+          "ttfbMs": 3.0665999999982887,
+          "totalMs": 3.2223999999987427
+        },
+        {
+          "ttfbMs": 3.130700000001525,
+          "totalMs": 3.3018000000010943
+        },
+        {
+          "ttfbMs": 3.0944999999992433,
+          "totalMs": 3.2511000000013155
+        },
+        {
+          "ttfbMs": 2.7586999999984982,
+          "totalMs": 2.9540999999990163
+        },
+        {
+          "ttfbMs": 5.304700000000594,
+          "totalMs": 5.577800000002753
+        },
+        {
+          "ttfbMs": 4.300200000001496,
+          "totalMs": 4.482100000001083
+        },
+        {
+          "ttfbMs": 3.442299999998795,
+          "totalMs": 3.6574000000000524
+        },
+        {
+          "ttfbMs": 3.819999999999709,
+          "totalMs": 4.080500000000029
+        },
+        {
+          "ttfbMs": 3.899299999997311,
+          "totalMs": 4.2026999999980035
+        },
+        {
+          "ttfbMs": 6.921599999997852,
+          "totalMs": 7.138299999998708
+        },
+        {
+          "ttfbMs": 15.24539999999979,
+          "totalMs": 15.465200000002369
+        },
+        {
+          "ttfbMs": 4.429500000002008,
+          "totalMs": 4.612300000000687
+        },
+        {
+          "ttfbMs": 4.076700000001438,
+          "totalMs": 4.298800000000483
+        },
+        {
+          "ttfbMs": 3.667200000003504,
+          "totalMs": 3.882400000002235
+        },
+        {
+          "ttfbMs": 2.8388000000013562,
+          "totalMs": 3.1696999999985565
+        }
+      ],
+      "htmlBytes": 9489,
+      "htmlGzipEstimateBytes": 2415,
+      "modernJsBytes": 697238,
+      "modernJsGzipEstimateBytes": 197727,
+      "cssBytes": 20746,
+      "cssGzipEstimateBytes": 5424,
+      "modernJs": [
+        {
+          "url": "/_next/static/chunks/19mx3mg6lkumu.js",
+          "bytes": 28907,
+          "gzipEstimateBytes": 7591
+        },
+        {
+          "url": "/_next/static/chunks/3e4keds9ktjdu.js",
+          "bytes": 229156,
+          "gzipEstimateBytes": 71470
+        },
+        {
+          "url": "/_next/static/chunks/3wdcmuk2hzjwu.js",
+          "bytes": 165899,
+          "gzipEstimateBytes": 44980
+        },
+        {
+          "url": "/_next/static/chunks/turbopack-20w3d9xj57fdp.js",
+          "bytes": 9652,
+          "gzipEstimateBytes": 3829
+        },
+        {
+          "url": "/_next/static/chunks/13nrkevysj9q6.js",
+          "bytes": 15142,
+          "gzipEstimateBytes": 4027
+        },
+        {
+          "url": "/_next/static/chunks/35699ycama-f8.js",
+          "bytes": 243118,
+          "gzipEstimateBytes": 63861
+        },
+        {
+          "url": "/_next/static/chunks/310vm2bl3xxpt.js",
+          "bytes": 5364,
+          "gzipEstimateBytes": 1969
+        }
+      ],
+      "legacyJs": [
+        {
+          "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+          "bytes": 112594,
+          "gzipEstimateBytes": 39520
+        }
+      ],
+      "css": [
+        {
+          "url": "/_next/static/chunks/0l1_zfvmrc-q6.css",
+          "bytes": 20746,
+          "gzipEstimateBytes": 5424
+        }
+      ]
+    }
+  ]
+}

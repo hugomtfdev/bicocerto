@@ -1,0 +1,642 @@
+{
+  "baseCommit": "670932b167542297abaf4b4b96562ac8c3a53633",
+  "scope": "Additive snapshot of web, backend and documentation; existing repository paths are unchanged.",
+  "validation": {
+    "tests": 49,
+    "passed": 49,
+    "lint": "passed",
+    "typescript": "passed"
+  },
+  "excluded": [
+    "Real .env credentials",
+    "node_modules",
+    ".next",
+    "dist"
+  ],
+  "files": [
+    {
+      "source": ".gitignore",
+      "destination": "contrib/codex-frontend/.gitignore",
+      "sha256": "025077b452128bcfa2cdb94855fc3bb8af34895b2aa1bf34cd56b846f83dc695",
+      "bytes": 509
+    },
+    {
+      "source": "README.md",
+      "destination": "contrib/codex-frontend/README.md",
+      "sha256": "db845654cbd708b9784b2c5a7213a293fd22bfba552583acdbaadb09c220cab0",
+      "bytes": 5621
+    },
+    {
+      "source": "backend/.env.example",
+      "destination": "contrib/codex-frontend/backend/.env.example",
+      "sha256": "9e69addb8c14f355c4a45675b183883ea67ca0b01a72d8798e8200b16f9806c6",
+      "bytes": 255
+    },
+    {
+      "source": "backend/package-lock.json",
+      "destination": "contrib/codex-frontend/backend/package-lock.json",
+      "sha256": "4abba9a9b616585ac6db9e3ff836a9cec34f54aec714ed75a008dfb2880e92b5",
+      "bytes": 57592
+    },
+    {
+      "source": "backend/package.json",
+      "destination": "contrib/codex-frontend/backend/package.json",
+      "sha256": "1c88ce7796b556cb521fe922f493e1a7c3583649519a965446291323b24490b7",
+      "bytes": 655
+    },
+    {
+      "source": "backend/src/config/env.ts",
+      "destination": "contrib/codex-frontend/backend/src/config/env.ts",
+      "sha256": "c9bb5c77c5ac208a357c9d4f03df1fe8469dfa6b1ad3fbf79001c1090a3d5919",
+      "bytes": 551
+    },
+    {
+      "source": "backend/src/config/supabase.ts",
+      "destination": "contrib/codex-frontend/backend/src/config/supabase.ts",
+      "sha256": "6db007a949413837114cf3da15dc2832e9c8858147721ae9d103b4d7156ecc65",
+      "bytes": 509
+    },
+    {
+      "source": "backend/src/controllers/messages.controller.ts",
+      "destination": "contrib/codex-frontend/backend/src/controllers/messages.controller.ts",
+      "sha256": "2be3c5206a3f642a08d6d41907bbf90ef34550bad6398baddf9a38b77d1fce4c",
+      "bytes": 3379
+    },
+    {
+      "source": "backend/src/controllers/reviews.controller.ts",
+      "destination": "contrib/codex-frontend/backend/src/controllers/reviews.controller.ts",
+      "sha256": "b866cf02add0d7b0d27ccac03597ff4a4cd21db2162e0323e5e3b6c47085f8f2",
+      "bytes": 2510
+    },
+    {
+      "source": "backend/src/controllers/service-requests.controller.ts",
+      "destination": "contrib/codex-frontend/backend/src/controllers/service-requests.controller.ts",
+      "sha256": "b5ba6efb37d9883e74561a116f8ff53eace04d8db3119c1c9c71a7316d47c68f",
+      "bytes": 8488
+    },
+    {
+      "source": "backend/src/controllers/users.controller.ts",
+      "destination": "contrib/codex-frontend/backend/src/controllers/users.controller.ts",
+      "sha256": "9c1b00e0f92a47e75f24e0f4465cd986e4f3a70992db1a9bac74aa792264c101",
+      "bytes": 4093
+    },
+    {
+      "source": "backend/src/controllers/workers.controller.ts",
+      "destination": "contrib/codex-frontend/backend/src/controllers/workers.controller.ts",
+      "sha256": "5d986be096f232a5a32e58cee63aadfe6422de111d23eb03ea90bc77f0786305",
+      "bytes": 7889
+    },
+    {
+      "source": "backend/src/index.ts",
+      "destination": "contrib/codex-frontend/backend/src/index.ts",
+      "sha256": "af1b73d2535e15dcd295e649373e5d92c21dce56353d200d611120fb36883ad4",
+      "bytes": 526
+    },
+    {
+      "source": "backend/src/middlewares/auth.middleware.ts",
+      "destination": "contrib/codex-frontend/backend/src/middlewares/auth.middleware.ts",
+      "sha256": "084284d36df00ac4536579a8ebd6de6e6b64adf27e9f4275bd604e94d163a636",
+      "bytes": 1306
+    },
+    {
+      "source": "backend/src/middlewares/error.middleware.ts",
+      "destination": "contrib/codex-frontend/backend/src/middlewares/error.middleware.ts",
+      "sha256": "fce7e5e0c5d3443eebcc4d2b36c14c02ab7c70aeccf977f8bec399ee28d92fff",
+      "bytes": 558
+    },
+    {
+      "source": "backend/src/routes/index.ts",
+      "destination": "contrib/codex-frontend/backend/src/routes/index.ts",
+      "sha256": "48f0fd349bf5d6314d4280adee9892b1c1c6be3a710a8408268b1dfd49850e90",
+      "bytes": 383
+    },
+    {
+      "source": "backend/src/routes/service-requests.routes.ts",
+      "destination": "contrib/codex-frontend/backend/src/routes/service-requests.routes.ts",
+      "sha256": "e5813bbb7e346711d912e803f7618e0daf3756a7a6fe937bf57789d4d609626e",
+      "bytes": 1145
+    },
+    {
+      "source": "backend/src/routes/users.routes.ts",
+      "destination": "contrib/codex-frontend/backend/src/routes/users.routes.ts",
+      "sha256": "35cc418589432b6d16e93d20814fcf4139b47d29edbd37969585f1127db129b3",
+      "bytes": 331
+    },
+    {
+      "source": "backend/src/routes/workers.routes.ts",
+      "destination": "contrib/codex-frontend/backend/src/routes/workers.routes.ts",
+      "sha256": "e5b28dacbfa2c2a7f40c8dabffbdffcca7d18d5a15d71c5dc764cf4b3ad1d2fd",
+      "bytes": 862
+    },
+    {
+      "source": "backend/src/types.ts",
+      "destination": "contrib/codex-frontend/backend/src/types.ts",
+      "sha256": "c944a2daf117643c825723b0cf602dc40f19b7a58654c4553642bdbb48025044",
+      "bytes": 2338
+    },
+    {
+      "source": "backend/tests/status.test.cjs",
+      "destination": "contrib/codex-frontend/backend/tests/status.test.cjs",
+      "sha256": "d491b2cd0b0b7895a231a31d359c44c01aa27ba6f321a493dd78cb40900855af",
+      "bytes": 3072
+    },
+    {
+      "source": "backend/tsconfig.json",
+      "destination": "contrib/codex-frontend/backend/tsconfig.json",
+      "sha256": "a41409db7de854a3d9fece3c09cca3711befa97a94d35f11d7803b1330a75d5e",
+      "bytes": 373
+    },
+    {
+      "source": "docs/CADASTRO-SUPABASE.md",
+      "destination": "contrib/codex-frontend/docs/CADASTRO-SUPABASE.md",
+      "sha256": "2ffd76ef3ffb15d897511f53bc10e0e85ae9e75d0d8d4553da697eea32a024ac",
+      "bytes": 5285
+    },
+    {
+      "source": "docs/DER.md",
+      "destination": "contrib/codex-frontend/docs/DER.md",
+      "sha256": "a919376230ef9d70d25571ce8f3247799237fd709c79616eecf393570e4ad931",
+      "bytes": 6611
+    },
+    {
+      "source": "docs/FRONTEND-ETAPA-1.md",
+      "destination": "contrib/codex-frontend/docs/FRONTEND-ETAPA-1.md",
+      "sha256": "5e89c4a7e3399af0a6aac198d994fa7b128b5e2710789dc7690ed8f904c1ca1e",
+      "bytes": 5260
+    },
+    {
+      "source": "docs/FRONTEND-ETAPA-2.md",
+      "destination": "contrib/codex-frontend/docs/FRONTEND-ETAPA-2.md",
+      "sha256": "73b7f52cd953d89c33f03ff0be22a09cd4048dba95d0744f6e030f2faddcc530",
+      "bytes": 8156
+    },
+    {
+      "source": "docs/FRONTEND-ETAPA-3.md",
+      "destination": "contrib/codex-frontend/docs/FRONTEND-ETAPA-3.md",
+      "sha256": "41f497cae62400927d5daade319837cab2a02f7ed93c7f8e6ee6c2c59859d6ad",
+      "bytes": 12036
+    },
+    {
+      "source": "docs/FRONTEND-ETAPA-4.md",
+      "destination": "contrib/codex-frontend/docs/FRONTEND-ETAPA-4.md",
+      "sha256": "0bc2e5577e20e417b798d199100fe05a20da6a5c99c179d25df3192ed1e9283e",
+      "bytes": 14051
+    },
+    {
+      "source": "docs/FRONTEND-ETAPA-5.md",
+      "destination": "contrib/codex-frontend/docs/FRONTEND-ETAPA-5.md",
+      "sha256": "26e49bb30e46c83906dcd19d3a55119438730defb111ec28722bdf2533bc0d2b",
+      "bytes": 11924
+    },
+    {
+      "source": "docs/FRONTEND-ETAPA-6.md",
+      "destination": "contrib/codex-frontend/docs/FRONTEND-ETAPA-6.md",
+      "sha256": "abd12014b4bcb04f4c082d532a14a0b3648ceb81ab23959f9f40ac6c90c4e5b1",
+      "bytes": 10055
+    },
+    {
+      "source": "docs/performance/browser-qa.json",
+      "destination": "contrib/codex-frontend/docs/performance/browser-qa.json",
+      "sha256": "48513787dd7dd8a2c7d48538de65b556a55589be9152b393abf54dc6b62244f7",
+      "bytes": 1314
+    },
+    {
+      "source": "docs/performance/cadastro-mobile.jpg",
+      "destination": "contrib/codex-frontend/docs/performance/cadastro-mobile.jpg",
+      "sha256": "7cfa70da6dae12d156f96989923a7346eaf1f52f1c05443e2572632a1b476b63",
+      "bytes": 52017
+    },
+    {
+      "source": "docs/performance/production.json",
+      "destination": "contrib/codex-frontend/docs/performance/production.json",
+      "sha256": "0fe8336696859d98941bff9f374029e83eabe1e9be49b955facbf3785c82c449",
+      "bytes": 52124
+    },
+    {
+      "source": "web/.env.local.example",
+      "destination": "contrib/codex-frontend/web/.env.local.example",
+      "sha256": "e5100b2658db0113f4bbeaa8525737718601961541a97574d0acc119ca49d417",
+      "bytes": 373
+    },
+    {
+      "source": "web/.gitignore",
+      "destination": "contrib/codex-frontend/web/.gitignore",
+      "sha256": "9d3153c8c51ff20665538720edb361bc844e036f9fda8985dfd4438a22ab2356",
+      "bytes": 542
+    },
+    {
+      "source": "web/README.md",
+      "destination": "contrib/codex-frontend/web/README.md",
+      "sha256": "3b3ed71ebf50e973209bc634f6849e8ecf235a6c0686c285e1f36af5caa1c2cc",
+      "bytes": 1486
+    },
+    {
+      "source": "web/eslint.config.mjs",
+      "destination": "contrib/codex-frontend/web/eslint.config.mjs",
+      "sha256": "98c17f120216e00a9057bffbf4b2f7bdd9b1c9437de26b2f2e85798ce3291acf",
+      "bytes": 672
+    },
+    {
+      "source": "web/next.config.ts",
+      "destination": "contrib/codex-frontend/web/next.config.ts",
+      "sha256": "f5097d93ed9cd6d76e9c80de1c362d12c9e93dfe81b937101a8d12532d171503",
+      "bytes": 282
+    },
+    {
+      "source": "web/package-lock.json",
+      "destination": "contrib/codex-frontend/web/package-lock.json",
+      "sha256": "5cb5e79d551c564253ee973ef4a4bfec25a2cfe8b09b31e6780ced3a1ac401fc",
+      "bytes": 245622
+    },
+    {
+      "source": "web/package.json",
+      "destination": "contrib/codex-frontend/web/package.json",
+      "sha256": "c844ac501df19cdcc0a3c0a3364b2a8aa9054718894df6d33f7c4dd67603d984",
+      "bytes": 942
+    },
+    {
+      "source": "web/postcss.config.mjs",
+      "destination": "contrib/codex-frontend/web/postcss.config.mjs",
+      "sha256": "7b299d3d3b16699ddda397c0b2373b3af4f25f8fc9ccc9b3d9e64ef083bc1c21",
+      "bytes": 101
+    },
+    {
+      "source": "web/public/file.svg",
+      "destination": "contrib/codex-frontend/web/public/file.svg",
+      "sha256": "2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4",
+      "bytes": 391
+    },
+    {
+      "source": "web/public/globe.svg",
+      "destination": "contrib/codex-frontend/web/public/globe.svg",
+      "sha256": "b614b9bf183925957661ac851498fe1d8029fd43a62fbfed86f9e2624a57e7cf",
+      "bytes": 1035
+    },
+    {
+      "source": "web/public/window.svg",
+      "destination": "contrib/codex-frontend/web/public/window.svg",
+      "sha256": "644768c4aaeb4767bce293344eeb0c125fb804a94d801440424072202d85e3a1",
+      "bytes": 385
+    },
+    {
+      "source": "web/scripts/measure-production.cjs",
+      "destination": "contrib/codex-frontend/web/scripts/measure-production.cjs",
+      "sha256": "3619b4a43e5011e379779427b42072e68f561e9d5617da06099a8ab53b8a4442",
+      "bytes": 11366
+    },
+    {
+      "source": "web/src/app/(auth)/cadastro/page.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/(auth)/cadastro/page.tsx",
+      "sha256": "13dbd34399f3507acff6a2f00a2fdaf78f1eefef85886d0a4c3bcb17ddaf24a6",
+      "bytes": 10327
+    },
+    {
+      "source": "web/src/app/(auth)/login/page.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/(auth)/login/page.tsx",
+      "sha256": "abe591ef291a4d8f9af8f840b63aade27174248373151ded6f1f4999fad35e6c",
+      "bytes": 4247
+    },
+    {
+      "source": "web/src/app/favicon.ico",
+      "destination": "contrib/codex-frontend/web/src/app/favicon.ico",
+      "sha256": "2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932",
+      "bytes": 25931
+    },
+    {
+      "source": "web/src/app/globals.css",
+      "destination": "contrib/codex-frontend/web/src/app/globals.css",
+      "sha256": "643965e6c0c62f1464696cf28f8345ba997900bd5f97dfe7f8d42d5ae0d6fadf",
+      "bytes": 1402
+    },
+    {
+      "source": "web/src/app/layout.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/layout.tsx",
+      "sha256": "7153ffc5bbdeaf67233b42182f2131010f4dc3d31c962f50bfe657b275f5dfd5",
+      "bytes": 793
+    },
+    {
+      "source": "web/src/app/meu-perfil/page.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/meu-perfil/page.tsx",
+      "sha256": "363bb2a4c2b6781761d000610a88d620fa5c451754f8bea02afd7e8cdba35de8",
+      "bytes": 17845
+    },
+    {
+      "source": "web/src/app/minhas-solicitacoes/page.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/minhas-solicitacoes/page.tsx",
+      "sha256": "25f5f964785194f172dae73a5c2c1050639e6fba907c4611aa4100a93838094c",
+      "bytes": 12785
+    },
+    {
+      "source": "web/src/app/page.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/page.tsx",
+      "sha256": "693856113c3b2bc1366241979e502c035757ef45cfa889d2595ba56179e52f0b",
+      "bytes": 2440
+    },
+    {
+      "source": "web/src/app/painel/page.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/painel/page.tsx",
+      "sha256": "4027371bb63002ce1094445153dffcc92adfe4ef8a689faf8961cc0acbe7c3fe",
+      "bytes": 5313
+    },
+    {
+      "source": "web/src/app/pedidos/[id]/page.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/pedidos/[id]/page.tsx",
+      "sha256": "3149c125f5dac9eb0ba1a109614db4216bdfabd29a4bd27cd1943547f3c372f8",
+      "bytes": 9704
+    },
+    {
+      "source": "web/src/app/solicitar/page.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/solicitar/page.tsx",
+      "sha256": "2a95086dbf83899bcbc9568a532d93c6a06c4112e348888875db0047672cf3d2",
+      "bytes": 321
+    },
+    {
+      "source": "web/src/app/trabalhadores/[id]/page.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/trabalhadores/[id]/page.tsx",
+      "sha256": "3c52c2e43dcd65c833da9c359375f5309cb7b7356b9759f479cd53e9ef619cc6",
+      "bytes": 4878
+    },
+    {
+      "source": "web/src/app/trabalhadores/[id]/pedido/page.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/trabalhadores/[id]/pedido/page.tsx",
+      "sha256": "25adfef49455f2836739e7bf24343e8b03965e15a9a760ccc5c0081d75ed3528",
+      "bytes": 12650
+    },
+    {
+      "source": "web/src/app/trabalhadores/page.tsx",
+      "destination": "contrib/codex-frontend/web/src/app/trabalhadores/page.tsx",
+      "sha256": "152a4fddc1eeac87a2a2a4e965afc13f51555f25f14dae47756e2adbf9e2abdc",
+      "bytes": 3779
+    },
+    {
+      "source": "web/src/components/acoes-trabalhador.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/acoes-trabalhador.tsx",
+      "sha256": "b16dbf08de62d42e847dd0a5be165858eb9d2d296c86565d6ab5caae3172e561",
+      "bytes": 1640
+    },
+    {
+      "source": "web/src/components/avatar.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/avatar.tsx",
+      "sha256": "81d6370a54071b65373a4f1de6c62e34b7b18f18a0beac1a15bdb1162222a697",
+      "bytes": 1240
+    },
+    {
+      "source": "web/src/components/draft-status.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/draft-status.tsx",
+      "sha256": "8682913838095f2e5f260b6c09e85e2dec6122494592af3c1e7b6274f6fb1fce",
+      "bytes": 571
+    },
+    {
+      "source": "web/src/components/etiqueta-status.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/etiqueta-status.tsx",
+      "sha256": "24d19e91ca48f28f2783581e7cc435e5588d24929b3e07065e2c00ecbd9ce949",
+      "bytes": 1460
+    },
+    {
+      "source": "web/src/components/exigir-login.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/exigir-login.tsx",
+      "sha256": "750fe1be7d9eba5adcba1cfcccd577a9135f4b633624b684989bbcc9b31dda91",
+      "bytes": 849
+    },
+    {
+      "source": "web/src/components/form-error.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/form-error.tsx",
+      "sha256": "79111c8ba17356af506f79d81eee47185c11b02bbd34f8194d2e63bbd92f3c0b",
+      "bytes": 524
+    },
+    {
+      "source": "web/src/components/navbar.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/navbar.tsx",
+      "sha256": "683b80ab7a3c18688c79e33c25ab5a5eacb685bc90e437b2dc486a14a70c6520",
+      "bytes": 3025
+    },
+    {
+      "source": "web/src/components/network-status.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/network-status.tsx",
+      "sha256": "faf215a69ccce2df492e1f084ab6d8189b63fd458bedfa9004248d9a0eadb1ed",
+      "bytes": 709
+    },
+    {
+      "source": "web/src/components/nota.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/nota.tsx",
+      "sha256": "1f00fb59776699eb98d9bd0646d824a77ff8575b013892d2dd2702e98b7f15c6",
+      "bytes": 663
+    },
+    {
+      "source": "web/src/components/pedido-card.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/pedido-card.tsx",
+      "sha256": "264dea8a38cf62cdddeaf3c60f3abf83134f01a5390e8a3dcb345956b042320a",
+      "bytes": 1733
+    },
+    {
+      "source": "web/src/components/resource-feedback.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/resource-feedback.tsx",
+      "sha256": "398bd877d0c195cbd5cb81eb678faf61bb4aff53dd847bd4f2ba19bbfef4d9d5",
+      "bytes": 1113
+    },
+    {
+      "source": "web/src/components/seletor-categorias.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/seletor-categorias.tsx",
+      "sha256": "ec4e1ec3a6511babd7b48b4ef91f9570818b687f142dc1477b1d12608215a5fd",
+      "bytes": 1368
+    },
+    {
+      "source": "web/src/components/session-provider.tsx",
+      "destination": "contrib/codex-frontend/web/src/components/session-provider.tsx",
+      "sha256": "64be27733650b6f53f2251f58a90497aebd39dd6112132b84b1693d96b47473b",
+      "bytes": 2437
+    },
+    {
+      "source": "web/src/lib/api.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/api.ts",
+      "sha256": "bac6a9dc3687de0b9651b767d57390f258776e368e0ff2b7a20c26eff2cbadad",
+      "bytes": 2028
+    },
+    {
+      "source": "web/src/lib/async-requests.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/async-requests.ts",
+      "sha256": "03577b70caf6fd4096805b7b95431890e7227f2c964056561b0f8a56ed8fcf65",
+      "bytes": 3150
+    },
+    {
+      "source": "web/src/lib/categorias.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/categorias.ts",
+      "sha256": "6e9e8a61c7b1a06a3a63315c5c2e86d43669eae97de8d21ec695057931bceafe",
+      "bytes": 1537
+    },
+    {
+      "source": "web/src/lib/chat-messages.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/chat-messages.ts",
+      "sha256": "9e020e0a449789967e5f2af1554e8b7e838013d2115ee1cd7611db6af296374b",
+      "bytes": 1431
+    },
+    {
+      "source": "web/src/lib/collection-updates.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/collection-updates.ts",
+      "sha256": "2ed1ba4f5ea866eff320c740f1f268b1b103630643f6bdda6439d22b57be2c16",
+      "bytes": 352
+    },
+    {
+      "source": "web/src/lib/form-drafts.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/form-drafts.ts",
+      "sha256": "3c1fd0b6e99e1dc70a8f56aa546472059844482fd48aa9d4112c1bc5e57b4a53",
+      "bytes": 2074
+    },
+    {
+      "source": "web/src/lib/keyed-mutations.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/keyed-mutations.ts",
+      "sha256": "ee9d723348e2877ab8217a0ec37d656b4946b371571c0d227ba8cef88b07d6ee",
+      "bytes": 1291
+    },
+    {
+      "source": "web/src/lib/navigation.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/navigation.ts",
+      "sha256": "f7a15dc27e276afc1a5dc5094da0ac72279192b7a28aa940bc77e45f6c748401",
+      "bytes": 227
+    },
+    {
+      "source": "web/src/lib/network.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/network.ts",
+      "sha256": "e534b591aaf92309b3073cbe49eab2a5d81485066b1951996609f63eb6876a9f",
+      "bytes": 2941
+    },
+    {
+      "source": "web/src/lib/policies.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/policies.ts",
+      "sha256": "e9a2c0798687ba47403a641354612fae724178efb845a51f19fa0bcee3e46225",
+      "bytes": 773
+    },
+    {
+      "source": "web/src/lib/registration.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/registration.ts",
+      "sha256": "213b679b83f2f54ebd63bf9a8df7c09b32ff9efa1818bfb263b69ab8da4a367a",
+      "bytes": 558
+    },
+    {
+      "source": "web/src/lib/service-requests.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/service-requests.ts",
+      "sha256": "679e467a4a4250918118c08d7dddfab57b46c2488b69555e9acdf710e4e4e726",
+      "bytes": 768
+    },
+    {
+      "source": "web/src/lib/session-drafts.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/session-drafts.ts",
+      "sha256": "459eabab2a035193ab3e119deee9b03c931e1f82aae98ace3fed8972708eaa1e",
+      "bytes": 1966
+    },
+    {
+      "source": "web/src/lib/session-events.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/session-events.ts",
+      "sha256": "e9f6392da6a6c08e46efaeac2148763d3d0164c4657522dab4611c623b815d65",
+      "bytes": 447
+    },
+    {
+      "source": "web/src/lib/session-state.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/session-state.ts",
+      "sha256": "8db425090aa4787a01c1e012ac7a1ea992128af668cab6b1b25f0abd58d5cea8",
+      "bytes": 3321
+    },
+    {
+      "source": "web/src/lib/supabase-config.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/supabase-config.ts",
+      "sha256": "9b62f42368ff35af2e07b44c78a671f8a26cbc6642e14ac7b8b07195ac3d3b28",
+      "bytes": 1937
+    },
+    {
+      "source": "web/src/lib/supabase.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/supabase.ts",
+      "sha256": "8a1810f4eac4ef9fb4bc08bf1d93d69fdf7cc4ba97abc788eb99663a945c81f5",
+      "bytes": 928
+    },
+    {
+      "source": "web/src/lib/types.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/types.ts",
+      "sha256": "9ac8f88f0633cef17454f7847a3b20f2f3d26a130e470b3256d4f9ba766004e5",
+      "bytes": 2773
+    },
+    {
+      "source": "web/src/lib/use-api-resource.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/use-api-resource.ts",
+      "sha256": "b84d8c670244e11b6ca11b74a770fa838160f68d51f720420bbe14267218ef01",
+      "bytes": 2334
+    },
+    {
+      "source": "web/src/lib/use-exigir-login.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/use-exigir-login.ts",
+      "sha256": "f6596f042423e1e4668fc3395e88daffc08d7bff818e27016f9fdc427570d540",
+      "bytes": 863
+    },
+    {
+      "source": "web/src/lib/use-keyed-mutations.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/use-keyed-mutations.ts",
+      "sha256": "94ac8cf79397b8c3297430a293cb3db8a9a44bebd710c250a1b9ae41c4e81d2d",
+      "bytes": 1035
+    },
+    {
+      "source": "web/src/lib/use-network-status.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/use-network-status.ts",
+      "sha256": "7b0db12f320f5c4a340422c8caeea49749d37369026e87592bb449d2b0aa2eeb",
+      "bytes": 240
+    },
+    {
+      "source": "web/src/lib/use-session-draft.ts",
+      "destination": "contrib/codex-frontend/web/src/lib/use-session-draft.ts",
+      "sha256": "2234ecce68abed72fee8fc5fbf79b6286875f3dc15b60cf4a864dfe2c20ccde6",
+      "bytes": 1719
+    },
+    {
+      "source": "web/tests/load-typescript.cjs",
+      "destination": "contrib/codex-frontend/web/tests/load-typescript.cjs",
+      "sha256": "f5579f9c42eb6c534dd6ed3459bb1c172432725945ea788b870500976402f7df",
+      "bytes": 1388
+    },
+    {
+      "source": "web/tests/step1.test.cjs",
+      "destination": "contrib/codex-frontend/web/tests/step1.test.cjs",
+      "sha256": "31c227d138b365033c946b927a56836d7fd2b0cb241d53179038c27d3b5ed26b",
+      "bytes": 2570
+    },
+    {
+      "source": "web/tests/step2.test.cjs",
+      "destination": "contrib/codex-frontend/web/tests/step2.test.cjs",
+      "sha256": "b1fb113e81525685f15e82c56809a7753341c6af883db0e187944b5184e002b1",
+      "bytes": 5699
+    },
+    {
+      "source": "web/tests/step3.test.cjs",
+      "destination": "contrib/codex-frontend/web/tests/step3.test.cjs",
+      "sha256": "516cec0ba8dd65068ac2be2851029f91b302039bcebc30d00bbd5bf109cefda9",
+      "bytes": 9953
+    },
+    {
+      "source": "web/tests/step4.test.cjs",
+      "destination": "contrib/codex-frontend/web/tests/step4.test.cjs",
+      "sha256": "3dee92015a6c896f88de1e0de2ff1789c8243f5cf4523ee58621d9daa9b4417c",
+      "bytes": 11820
+    },
+    {
+      "source": "web/tests/step5.test.cjs",
+      "destination": "contrib/codex-frontend/web/tests/step5.test.cjs",
+      "sha256": "0d95b1c8185196c23907b7de5b1402d89fcb27d9f70b928eeb990750863cff87",
+      "bytes": 5281
+    },
+    {
+      "source": "web/tests/step6.test.cjs",
+      "destination": "contrib/codex-frontend/web/tests/step6.test.cjs",
+      "sha256": "aae7eb3098943a04c570b6c86e6a333922faa0b1e87f25dc4b1f373d6c146e42",
+      "bytes": 1822
+    },
+    {
+      "source": "web/tests/supabase-config.test.cjs",
+      "destination": "contrib/codex-frontend/web/tests/supabase-config.test.cjs",
+      "sha256": "663b6b588a8e3f10cd13bca05f41639cae84f19cacd8d5a6a3665d260e4354f3",
+      "bytes": 2515
+    },
+    {
+      "source": "web/tsconfig.json",
+      "destination": "contrib/codex-frontend/web/tsconfig.json",
+      "sha256": "dbacf04aa5f38c1ce4b0f030fbb84e5adff19306fb785b2e4aafef9c58705658",
+      "bytes": 704
+    }
+  ]
+}

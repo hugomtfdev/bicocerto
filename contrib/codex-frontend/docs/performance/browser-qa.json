@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-15",
+  "mode": "next start (produção)",
+  "baseUrl": "http://127.0.0.1:3210",
+  "configuration": "Sem .env.local; Supabase placeholder; nenhum login ou gravação real.",
+  "checks": [
+    {
+      "name": "Home renderizada",
+      "passed": true
+    },
+    {
+      "name": "Cadastro: troca para trabalhador e seleção controlada de categoria",
+      "passed": true
+    },
+    {
+      "name": "Cadastro móvel: largura solicitada 390px; clientWidth e scrollWidth 375px, sem overflow horizontal",
+      "passed": true
+    },
+    {
+      "name": "Login: link de salto move foco para conteudo-principal",
+      "passed": true
+    },
+    {
+      "name": "Uma região main no estado observado",
+      "passed": true
+    },
+    {
+      "name": "Painel sem sessão redireciona para /login",
+      "passed": true
+    },
+    {
+      "name": "Console sem erros nas navegações observadas; aviso de configuração Supabase esperado",
+      "passed": true
+    }
+  ],
+  "notMeasured": [
+    "Performance Timeline não disponível no escopo read-only da ferramenta de navegador",
+    "LCP, FCP, CLS, INP e hidratação",
+    "Fluxos autenticados e leitor de tela real"
+  ],
+  "screenshot": "cadastro-mobile.jpg",
+  "cleanup": "Viewport temporário restaurado; servidor local de validação encerrado."
+}

@@ -3,7 +3,7 @@ import { View, Text, FlatList, Pressable, StyleSheet, RefreshControl } from "rea
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import type { ServiceRequest, ServiceRequestStatus } from "../lib/types";
+import { podeAbrirConversa, type ServiceRequest, type ServiceRequestStatus } from "../lib/types";
 import { apiFetch } from "../lib/api";
 import BottomMenu from "../components/BottomMenu";
 
@@ -20,7 +20,7 @@ const PROXIMO_STATUS: Partial<Record<ServiceRequestStatus, { next: ServiceReques
   em_andamento: { next: "concluido", label: "Concluir" },
 };
 
-export default function PainelTrabalhadorScreen(_props: Props) {
+export default function PainelTrabalhadorScreen({ navigation }: Props) {
   const [pedidos, setPedidos] = useState<ServiceRequest[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -82,6 +82,7 @@ export default function PainelTrabalhadorScreen(_props: Props) {
         }
         renderItem={({ item }) => {
           const acao = PROXIMO_STATUS[item.status];
+          const meuId = item.trabalhador_id;
           return (
             <View style={styles.card}>
               <View style={styles.cardHeader}>
@@ -93,6 +94,14 @@ export default function PainelTrabalhadorScreen(_props: Props) {
               </Text>
               <Text style={styles.descricao}>{item.descricao}</Text>
               <Text>Contratante: {item.contratante?.nome ?? "Não informado"}</Text>
+
+              {meuId && podeAbrirConversa(item.status) && (
+                <Pressable accessibilityRole="button" style={styles.conversa} onPress={() =>
+                  navigation.navigate("ConversaPedido", { pedidoId: item.id, meuId })
+                }>
+                  <Text style={styles.conversaTexto}>Abrir conversa</Text>
+                </Pressable>
+              )}
 
               {acao && (
                 <Pressable accessibilityRole="button" disabled={!!atualizando} style={styles.button} onPress={() => avancarStatus(item.id, acao.next)}>
@@ -126,6 +135,8 @@ const styles = StyleSheet.create({
   data: { fontSize: 11, color: "#a1a1aa" },
   categoria: { fontSize: 14, fontWeight: "600", marginTop: 6 },
   descricao: { fontSize: 13, color: "#52525b", marginTop: 2 },
+  conversa: { minHeight: 48, justifyContent: "center", alignSelf: "flex-start" },
+  conversaTexto: { color: "#0f4c5c", fontWeight: "600" },
   button: {
     marginTop: 10,
     alignSelf: "flex-start",

@@ -3,7 +3,7 @@ import { Alert, Pressable, View, Text, FlatList, StyleSheet, RefreshControl } fr
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import type { ServiceRequest } from "../lib/types";
+import { podeAbrirConversa, type ServiceRequest } from "../lib/types";
 import { apiFetch } from "../lib/api";
 import BottomMenu from "../components/BottomMenu";
 
@@ -15,7 +15,7 @@ const MENU_CONTRATANTE = [
   { screen: "MinhasSolicitacoes" as const, label: "Histórico" },
 ];
 
-export default function MinhasSolicitacoesScreen(_props: Props) {
+export default function MinhasSolicitacoesScreen({ navigation }: Props) {
   const [pedidos, setPedidos] = useState<ServiceRequest[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -89,6 +89,13 @@ export default function MinhasSolicitacoesScreen(_props: Props) {
               </Text>
               <Text style={styles.descricao}>{item.descricao}</Text>
               <Text>Trabalhador: {item.trabalhador?.nome ?? "Não informado"}</Text>
+              {podeAbrirConversa(item.status) && (
+                <Pressable accessibilityRole="button" style={styles.conversa} onPress={() =>
+                  navigation.navigate("ConversaPedido", { pedidoId: item.id, meuId: item.contratante_id })
+                }>
+                  <Text style={styles.conversaTexto}>Abrir conversa</Text>
+                </Pressable>
+              )}
               {(item.status === "pendente" || item.status === "aceito") && <Pressable accessibilityRole="button"
                 disabled={!!atualizando} style={{ paddingVertical: 14 }} onPress={() => Alert.alert("Cancelar pedido?",
                   "Essa ação encerra a solicitação.", [{ text: "Voltar", style: "cancel" },
@@ -129,4 +136,6 @@ const styles = StyleSheet.create({
   data: { fontSize: 11, color: "#a1a1aa" },
   categoria: { fontSize: 14, fontWeight: "600", marginTop: 6 },
   descricao: { fontSize: 13, color: "#52525b", marginTop: 2 },
+  conversa: { minHeight: 48, justifyContent: "center", alignSelf: "flex-start" },
+  conversaTexto: { color: "#0f4c5c", fontWeight: "600" },
 });

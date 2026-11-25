@@ -7,6 +7,7 @@ import CadastroScreen from "../screens/CadastroScreen";
 import SolicitarServicoScreen from "../screens/SolicitarServicoScreen";
 import MinhasSolicitacoesScreen from "../screens/MinhasSolicitacoesScreen";
 import PainelTrabalhadorScreen from "../screens/PainelTrabalhadorScreen";
+import ConversaPedidoScreen from "../screens/ConversaPedidoScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -33,6 +34,11 @@ export default function RootNavigation() {
             name="PainelTrabalhador"
             component={PainelTrabalhadorScreen}
             options={{ title: "Painel do trabalhador" }}
+          />
+          <Stack.Screen
+            name="ConversaPedido"
+            component={ConversaPedidoScreen}
+            options={{ title: "Conversa do pedido" }}
           />
         </Stack.Navigator>
       </NavigationContainer>

@@ -4,4 +4,5 @@ export type RootStackParamList = {
   SolicitarServico: undefined;
   MinhasSolicitacoes: undefined;
   PainelTrabalhador: undefined;
+  ConversaPedido: { pedidoId: string; meuId: string };
 };

@@ -11,6 +11,10 @@ export type ServiceRequestStatus =
   | "concluido"
   | "cancelado";
 
+export function podeAbrirConversa(status: ServiceRequestStatus): boolean {
+  return status === "aceito" || status === "em_andamento" || status === "concluido";
+}
+
 export interface ServiceRequest {
   id: string;
   contratante_id: string;

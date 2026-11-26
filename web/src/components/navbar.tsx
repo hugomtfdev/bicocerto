@@ -59,8 +59,8 @@ export default function Navbar() {
               aria-current={ativo ? "page" : undefined}
               className={`rounded-pill px-4 py-2 transition ${
                 ativo
-                  ? "bg-petroleo-escuro font-semibold"
-                  : "text-white hover:underline hover:text-white"
+                  ? "bg-creme font-semibold text-petroleo"
+                  : "text-white hover:underline"
               }`}
             >
               {link.label}

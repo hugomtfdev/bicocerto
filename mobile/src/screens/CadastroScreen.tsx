@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, View, Text, TextInput, Pressable, StyleSheet, ScrollView } from "react-native";
+import { Alert, View, StyleSheet, ScrollView } from "react-native";
+import { Texto as Text, CampoTexto as TextInput, Acao as Pressable } from "../components/Controles";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { ServiceCategory } from "../lib/types";
 import type { RootStackParamList } from "../navigation/types";

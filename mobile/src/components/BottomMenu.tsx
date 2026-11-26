@@ -1,4 +1,5 @@
-import { Alert, View, Text, Pressable, StyleSheet } from "react-native";
+import { Alert, View, StyleSheet } from "react-native";
+import { Texto as Text, Acao as Pressable } from "./Controles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";

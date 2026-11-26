@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
-import { Alert, Pressable, View, Text, FlatList, StyleSheet, RefreshControl } from "react-native";
+import { Alert, View, FlatList, StyleSheet, RefreshControl } from "react-native";
+import { Acao as Pressable, Texto as Text } from "../components/Controles";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";

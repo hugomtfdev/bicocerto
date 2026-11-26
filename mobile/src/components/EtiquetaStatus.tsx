@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Texto as Text } from "./Controles";
 import { tokens } from "../lib/design-tokens.generated";
 import type { ServiceRequestStatus } from "../lib/types";
 import Icone, { type NomeIcone } from "./Icone";

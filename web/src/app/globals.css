@@ -27,6 +27,8 @@
   --espaco-24: 24px;
   --espaco-32: 32px;
   --alvo-toque: 44px;
+  --foco-espessura: 3px;
+  --foco-distancia: 3px;
 
   --raio-campo: 12px;
   --raio-card: 16px;
@@ -108,9 +110,9 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--cor-petroleo);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--cor-branco);
+  outline: var(--foco-espessura) solid var(--cor-petroleo);
+  outline-offset: var(--foco-distancia);
+  box-shadow: 0 0 0 var(--foco-distancia) var(--cor-branco);
 }
 
 @layer components {

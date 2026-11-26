@@ -70,6 +70,7 @@ const tokens = {
   }),
   sombraOffset: { width: 0, height: token("sombra-y") },
   alvoToque: token("alvo-toque"),
+  foco: group({ espessura: "foco-espessura", distancia: "foco-distancia" }),
   tamanhoIcone: token("icone-tamanho"),
 };
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { Texto as Text, CampoTexto as TextInput, Acao as Pressable } from "../components/Controles";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { supabase } from "../lib/supabase";

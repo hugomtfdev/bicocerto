@@ -55,5 +55,9 @@ export const tokens = {
     "height": 2
   },
   "alvoToque": 44,
+  "foco": {
+    "espessura": 3,
+    "distancia": 3
+  },
   "tamanhoIcone": 16
 } as const;

@@ -39,7 +39,7 @@ export const tokens = {
     "menor": 14,
     "menorAltura": 20,
     "corpo": 16,
-    "destaque": 18,
+    "destaque": 20,
     "subtitulo": 22,
     "titulo": 26,
     "tituloGrande": 32

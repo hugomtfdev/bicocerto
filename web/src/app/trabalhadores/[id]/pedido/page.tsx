@@ -104,10 +104,10 @@ export default function EnviarPedidoPage() {
           ← Voltar para o perfil
         </Link>
 
-        {carregando && <p className="mt-6 text-zinc-700">Carregando...</p>}
+        {carregando && <p className="mt-6 text-secundario">Carregando...</p>}
 
         {!carregando && !perfil && erro && (
-          <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 font-semibold text-red-800">
+          <p role="alert" className="mt-6 rounded-xl bg-creme border-l-4 border-status-recusado p-4 font-semibold text-foreground">
             {erro}
           </p>
         )}
@@ -115,18 +115,18 @@ export default function EnviarPedidoPage() {
         {perfil && (
           <div className="mt-6 space-y-6">
             {/* Resumo de para quem o pedido está indo */}
-            <section className="flex items-center gap-4 rounded-2xl border-2 border-zinc-200 bg-white p-5 shadow-sm">
+            <section className="flex items-center gap-4 rounded-2xl border-2 border-borda bg-white p-5 shadow-sm">
               <Avatar nome={perfil.nome} />
               <div>
-                <p className="text-sm font-medium text-zinc-600">Novo pedido para</p>
+                <p className="text-sm font-medium text-secundario">Novo pedido para</p>
                 <h1 className="text-2xl font-bold text-petroleo">{perfil.nome}</h1>
-                <p className="text-zinc-600">{perfil.categorias.map(nomeCategoria).join(" · ")}</p>
+                <p className="text-secundario">{perfil.categorias.map(nomeCategoria).join(" · ")}</p>
               </div>
             </section>
 
             <form
               onSubmit={enviarPedido}
-              className="space-y-6 rounded-2xl border-2 border-zinc-200 bg-white p-6 shadow-sm"
+              className="space-y-6 rounded-2xl border-2 border-borda bg-white p-6 shadow-sm"
             >
               {/* Se o trabalhador cadastrou serviços no cardápio, deixa escolher um deles */}
               {perfil.servicos.length > 0 && (
@@ -142,8 +142,8 @@ export default function EnviarPedidoPage() {
                         key={s.id}
                         className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition ${
                           selecionado
-                            ? "border-petroleo bg-petroleo/5"
-                            : "border-zinc-300 bg-white hover:border-zinc-400"
+                            ? "border-petroleo bg-creme"
+                            : "border-secundario bg-white hover:border-petroleo"
                         }`}
                       >
                         <input
@@ -154,11 +154,11 @@ export default function EnviarPedidoPage() {
                           className="mt-1.5 h-5 w-5 accent-petroleo"
                         />
                         <div>
-                          <span className="block font-bold text-zinc-900">{s.titulo}</span>
-                          <span className="text-sm text-zinc-600">
+                          <span className="block font-bold text-foreground">{s.titulo}</span>
+                          <span className="text-sm text-secundario">
                             {nomeCategoria(s.categoria)} • {nomeSubcategoria(s.subcategoria)}
                           </span>
-                          {s.descricao && <p className="mt-1 text-zinc-700">{s.descricao}</p>}
+                          {s.descricao && <p className="mt-1 text-secundario">{s.descricao}</p>}
                         </div>
                       </label>
                     );
@@ -167,8 +167,8 @@ export default function EnviarPedidoPage() {
                   <label
                     className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition ${
                       servicoId === ""
-                        ? "border-petroleo bg-petroleo/5"
-                        : "border-zinc-300 bg-white hover:border-zinc-400"
+                        ? "border-petroleo bg-creme"
+                        : "border-secundario bg-white hover:border-petroleo"
                     }`}
                   >
                     <input
@@ -178,7 +178,7 @@ export default function EnviarPedidoPage() {
                       onChange={() => setServicoId("")}
                       className="h-5 w-5 accent-petroleo"
                     />
-                    <span className="font-semibold text-zinc-900">
+                    <span className="font-semibold text-foreground">
                       Outro serviço (escolher categoria)
                     </span>
                   </label>
@@ -189,14 +189,14 @@ export default function EnviarPedidoPage() {
               {servicoId === "" && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="categoria" className="mb-1 block font-semibold text-zinc-900">
+                    <label htmlFor="categoria" className="mb-1 block font-semibold text-foreground">
                       Categoria
                     </label>
                     <select
                       id="categoria"
                       value={categoria}
                       onChange={(e) => trocarCategoria(e.target.value as ServiceCategory)}
-                      className="min-h-12 w-full rounded-xl border-2 border-zinc-300 bg-white px-3"
+                      className="min-h-12 w-full rounded-xl border-2 border-secundario bg-white px-3"
                     >
                       {perfil.categorias.map((cat) => (
                         <option key={cat} value={cat}>
@@ -209,7 +209,7 @@ export default function EnviarPedidoPage() {
                   <div>
                     <label
                       htmlFor="subcategoria"
-                      className="mb-1 block font-semibold text-zinc-900"
+                      className="mb-1 block font-semibold text-foreground"
                     >
                       Tipo de serviço
                     </label>
@@ -217,7 +217,7 @@ export default function EnviarPedidoPage() {
                       id="subcategoria"
                       value={subcategoria}
                       onChange={(e) => setSubcategoria(e.target.value)}
-                      className="min-h-12 w-full rounded-xl border-2 border-zinc-300 bg-white px-3"
+                      className="min-h-12 w-full rounded-xl border-2 border-secundario bg-white px-3"
                     >
                       {CATEGORIAS[categoria].subcategorias.map((sub) => (
                         <option key={sub.value} value={sub.value}>
@@ -235,7 +235,7 @@ export default function EnviarPedidoPage() {
                     ? "2. Explique o que precisa ser feito"
                     : "Explique o que precisa ser feito"}
                 </label>
-                <p className="mb-2 text-zinc-600">
+                <p className="mb-2 text-secundario">
                   Conte qual é o problema, seu bairro e qual horário fica melhor para você.
                 </p>
                 <textarea
@@ -246,12 +246,12 @@ export default function EnviarPedidoPage() {
                   value={descricao}
                   onChange={(e) => setDescricao(e.target.value)}
                   placeholder="Ex.: Preciso trocar a resistência do chuveiro aqui no Centro. Posso receber na parte da tarde."
-                  className="w-full rounded-xl border-2 border-zinc-300 px-4 py-3"
+                  className="w-full rounded-xl border-2 border-secundario px-4 py-3"
                 />
               </div>
 
               {erro && (
-                <p role="alert" className="rounded-xl bg-red-50 p-3 font-semibold text-red-800">
+                <p role="alert" className="rounded-xl bg-creme border-l-4 border-status-recusado p-3 font-semibold text-foreground">
                   {erro}
                 </p>
               )}
@@ -259,7 +259,7 @@ export default function EnviarPedidoPage() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="flex min-h-14 w-full items-center justify-center rounded-full bg-ambar px-6 text-xl font-bold text-zinc-900 hover:bg-ambar-escuro disabled:opacity-50"
+                className="flex min-h-14 w-full items-center justify-center rounded-pill bg-ambar px-6 text-xl font-bold text-foreground hover:bg-ambar-escuro disabled:opacity-50"
               >
                 {enviando ? "Enviando pedido..." : `Enviar pedido para ${primeiroNome}`}
               </button>

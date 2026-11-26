@@ -68,36 +68,36 @@ export default function PainelTrabalhadorPage() {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-3xl font-bold text-petroleo">Pedidos recebidos</h1>
-            <p className="mt-1 text-zinc-700">
+            <p className="mt-1 text-secundario">
               Veja quem pediu seus serviços, responda e combine os detalhes pelo chat.
             </p>
           </div>
           <Link
             href="/meu-perfil"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl border-2 border-petroleo px-4 py-2 font-semibold text-petroleo hover:bg-petroleo hover:text-white"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-pill border-2 border-petroleo px-4 py-2 font-semibold text-petroleo hover:bg-petroleo hover:text-white"
           >
             Editar meu perfil
           </Link>
         </div>
 
         {erro && (
-          <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 font-semibold text-red-800">
+          <p role="alert" className="mt-6 rounded-xl bg-creme border-l-4 border-status-recusado p-4 font-semibold text-foreground">
             {erro}
           </p>
         )}
 
-        {carregando && <p className="mt-6 text-zinc-700">Carregando seus pedidos...</p>}
+        {carregando && <p className="mt-6 text-secundario">Carregando seus pedidos...</p>}
 
         {!carregando && pedidos.length === 0 && (
-          <div className="mt-8 rounded-2xl border-2 border-dashed border-zinc-300 bg-white p-8 text-center">
+          <div className="mt-8 rounded-2xl border-2 border-dashed border-secundario bg-white p-8 text-center">
             <p className="text-xl font-bold text-petroleo">Nenhum pedido por enquanto</p>
-            <p className="mt-2 text-zinc-700">
+            <p className="mt-2 text-secundario">
               Capriche na sua apresentação e nos serviços do seu perfil para os moradores
               encontrarem você com facilidade!
             </p>
             <Link
               href="/meu-perfil"
-              className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-ambar px-6 font-bold text-zinc-900 hover:bg-ambar-escuro"
+              className="mt-5 inline-flex min-h-12 items-center justify-center rounded-pill bg-petroleo px-6 font-bold text-white hover:underline"
             >
               Completar meu perfil
             </Link>
@@ -114,11 +114,11 @@ export default function PainelTrabalhadorPage() {
             return (
               <li
                 key={p.id}
-                className="rounded-2xl border-2 border-zinc-200 bg-white p-6 shadow-sm"
+                className="rounded-2xl border-2 border-borda bg-white p-6 shadow-sm"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <EtiquetaStatus status={p.status} />
-                  <span className="text-sm text-zinc-600">
+                  <span className="text-sm text-secundario">
                     Pedido em {new Date(p.criado_em).toLocaleDateString("pt-BR")}
                   </span>
                 </div>
@@ -126,16 +126,16 @@ export default function PainelTrabalhadorPage() {
                 <div className="mt-4 flex items-center gap-3">
                   <Avatar nome={nomeMorador} />
                   <div>
-                    <p className="text-sm text-zinc-600">Cliente</p>
+                    <p className="text-sm text-secundario">Cliente</p>
                     <h2 className="text-xl font-bold text-petroleo">{nomeMorador}</h2>
                   </div>
                 </div>
 
-                <p className="mt-4 inline-block rounded-full bg-creme px-3 py-1 text-sm font-semibold text-petroleo">
+                <p className="mt-4 inline-block rounded-pill bg-creme px-3 py-1 text-sm font-semibold text-petroleo">
                   {nomeCategoria(p.categoria)} • {nomeSubcategoria(p.subcategoria)}
                 </p>
 
-                <p className="mt-3 text-lg text-zinc-800">{p.descricao}</p>
+                <p className="mt-3 text-lg text-foreground">{p.descricao}</p>
 
                 {/* Botões de ação conforme o status atual */}
                 <div className="mt-5 flex flex-wrap gap-3">
@@ -145,7 +145,7 @@ export default function PainelTrabalhadorPage() {
                         type="button"
                         disabled={ocupado}
                         onClick={() => mudarStatus(p.id, "aceito")}
-                        className="min-h-12 flex-1 rounded-xl bg-ambar px-5 py-3 font-bold text-zinc-950 hover:bg-ambar-escuro disabled:opacity-50"
+                        className="min-h-12 flex-1 rounded-pill bg-ambar px-5 py-3 font-bold text-foreground hover:bg-ambar-escuro disabled:opacity-50"
                       >
                         {ocupado ? "Salvando..." : "✓ Aceitar pedido"}
                       </button>
@@ -153,7 +153,7 @@ export default function PainelTrabalhadorPage() {
                         type="button"
                         disabled={ocupado}
                         onClick={() => mudarStatus(p.id, "recusado")}
-                        className="min-h-12 rounded-xl border-2 border-zinc-300 px-5 py-3 font-semibold text-zinc-800 hover:bg-zinc-100 disabled:opacity-50"
+                        className="min-h-12 rounded-pill border-2 border-secundario px-5 py-3 font-semibold text-foreground hover:bg-creme disabled:opacity-50"
                       >
                         Agora não posso
                       </button>
@@ -165,7 +165,7 @@ export default function PainelTrabalhadorPage() {
                       type="button"
                       disabled={ocupado}
                       onClick={() => mudarStatus(p.id, "em_andamento")}
-                      className="min-h-12 rounded-xl bg-petroleo px-5 py-3 font-bold text-white hover:bg-petroleo-escuro disabled:opacity-50"
+                      className="min-h-12 rounded-pill bg-ambar px-5 py-3 font-bold text-foreground hover:bg-ambar-escuro disabled:opacity-50"
                     >
                       {ocupado ? "Salvando..." : "🛠️ Começar serviço"}
                     </button>
@@ -176,7 +176,7 @@ export default function PainelTrabalhadorPage() {
                       type="button"
                       disabled={ocupado}
                       onClick={() => mudarStatus(p.id, "concluido")}
-                      className="min-h-12 rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+                      className="min-h-12 rounded-pill bg-ambar px-5 py-3 font-bold text-foreground hover:bg-ambar-escuro disabled:opacity-50"
                     >
                       {ocupado ? "Salvando..." : "✅ Marcar como concluído"}
                     </button>
@@ -185,7 +185,7 @@ export default function PainelTrabalhadorPage() {
                   {temChat && (
                     <Link
                       href={`/pedidos/${p.id}`}
-                      className="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-petroleo px-5 py-3 font-bold text-petroleo hover:bg-petroleo hover:text-white"
+                      className="inline-flex min-h-12 items-center justify-center rounded-pill border-2 border-petroleo px-5 py-3 font-bold text-petroleo hover:bg-petroleo hover:text-white"
                     >
                       💬 Conversar com {primeiroNome}
                     </Link>

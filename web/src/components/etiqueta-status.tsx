@@ -10,32 +10,32 @@ const CONFIG_STATUS: Record<
   pendente: {
     texto: "Aguardando resposta",
     icone: "⏳",
-    classes: "bg-amber-100 text-amber-900 border-amber-300",
+    classes: "bg-status-pendente text-foreground border-borda",
   },
   aceito: {
     texto: "Pedido aceito",
     icone: "👍",
-    classes: "bg-sky-100 text-sky-900 border-sky-300",
+    classes: "bg-white text-foreground border-borda",
   },
   em_andamento: {
     texto: "Serviço em andamento",
     icone: "🛠️",
-    classes: "bg-teal-100 text-teal-900 border-teal-300",
+    classes: "bg-white text-foreground border-borda",
   },
   concluido: {
     texto: "Serviço concluído",
     icone: "✅",
-    classes: "bg-emerald-100 text-emerald-900 border-emerald-300",
+    classes: "bg-white text-foreground border-borda",
   },
   recusado: {
     texto: "Indisponível no momento",
     icone: "✖️",
-    classes: "bg-zinc-200 text-zinc-800 border-zinc-300",
+    classes: "bg-white text-foreground border-secundario",
   },
   cancelado: {
     texto: "Pedido cancelado",
     icone: "🚫",
-    classes: "bg-red-100 text-red-900 border-red-300",
+    classes: "bg-white text-foreground border-secundario",
   },
 };
 
@@ -43,7 +43,7 @@ export default function EtiquetaStatus({ status }: { status: ServiceRequestStatu
   const info = CONFIG_STATUS[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-bold ${info.classes}`}
+      className={`inline-flex items-center gap-1.5 rounded-pill border px-3 py-1 text-sm font-bold ${info.classes}`}
     >
       <span aria-hidden="true">{info.icone}</span>
       {info.texto}

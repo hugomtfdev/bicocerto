@@ -6,6 +6,9 @@ import type { RootStackParamList } from "../navigation/types";
 import type { ServiceRequest, ServiceRequestStatus } from "../lib/types";
 import { apiFetch } from "../lib/api";
 import BottomMenu from "../components/BottomMenu";
+import { tokens } from "../lib/design-tokens.generated";
+
+const { cor, espaco, fonte, raio, sombra, sombraOffset, alvoToque } = tokens;
 
 type Props = NativeStackScreenProps<RootStackParamList, "PainelTrabalhador">;
 
@@ -100,7 +103,7 @@ export default function PainelTrabalhadorScreen(_props: Props) {
                 </Pressable>
               )}
               {item.status === "pendente" && <Pressable accessibilityRole="button" disabled={!!atualizando}
-                style={styles.button} onPress={() => avancarStatus(item.id, "recusado")}>
+                style={[styles.button, styles.buttonSecundario]} onPress={() => avancarStatus(item.id, "recusado")}>
                 <Text style={styles.buttonText}>Recusar</Text></Pressable>}
             </View>
           );
@@ -113,26 +116,29 @@ export default function PainelTrabalhadorScreen(_props: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#fafafa" },
-  content: { flex: 1, paddingTop: 16, paddingHorizontal: 20 },
-  title: { fontSize: 26, fontWeight: "600" },
-  subtitle: { color: "#71717a", marginTop: 2, marginBottom: 12 },
-  erro: { color: "#dc2626", fontSize: 13, marginBottom: 8 },
-  list: { paddingBottom: 24, gap: 10 },
-  vazio: { color: "#71717a", fontSize: 13, textAlign: "center", marginTop: 32 },
-  card: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 12, padding: 14, backgroundColor: "#fff" },
+  wrapper: { flex: 1, backgroundColor: cor.creme },
+  content: { flex: 1, paddingTop: espaco[16], paddingHorizontal: espaco[20] },
+  title: { fontSize: fonte.titulo, fontWeight: "600" },
+  subtitle: { color: cor.secundario, marginTop: espaco[2], marginBottom: espaco[12] },
+  erro: { borderLeftWidth: espaco[4], borderLeftColor: cor.recusado, paddingLeft: espaco[8], color: cor.texto, fontSize: fonte.menor, marginBottom: espaco[8] },
+  list: { paddingBottom: espaco[24], gap: espaco[10] },
+  vazio: { color: cor.secundario, fontSize: fonte.menor, textAlign: "center", marginTop: espaco[32] },
+  card: { ...sombra, shadowOffset: sombraOffset, borderWidth: 1, borderColor: cor.borda, borderRadius: raio.card, padding: espaco[14], backgroundColor: cor.branco },
   cardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  status: { fontSize: 11, fontWeight: "700", color: "#71717a" },
-  data: { fontSize: 11, color: "#a1a1aa" },
-  categoria: { fontSize: 14, fontWeight: "600", marginTop: 6 },
-  descricao: { fontSize: 13, color: "#52525b", marginTop: 2 },
+  status: { fontSize: fonte.menor, fontWeight: "700", color: cor.secundario },
+  data: { fontSize: fonte.menor, color: cor.secundario },
+  categoria: { fontSize: fonte.menor, fontWeight: "600", marginTop: espaco[6] },
+  descricao: { fontSize: fonte.menor, color: cor.secundario, marginTop: espaco[2] },
   button: {
-    marginTop: 10,
+    marginTop: espaco[10],
     alignSelf: "flex-start",
-    backgroundColor: "#18181b",
-    borderRadius: 999,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    minHeight: alvoToque,
+    justifyContent: "center",
+    backgroundColor: cor.ambar,
+    borderRadius: raio.pill,
+    paddingVertical: espaco[8],
+    paddingHorizontal: espaco[16],
   },
-  buttonText: { color: "#fff", fontSize: 12, fontWeight: "600" },
+  buttonSecundario: { backgroundColor: cor.branco, borderWidth: 1, borderColor: cor.secundario },
+  buttonText: { color: cor.texto, fontSize: fonte.menor, fontWeight: "600" },
 });

@@ -39,29 +39,29 @@ export default function PerfilTrabalhadorPage() {
         </Link>
 
         {erro && (
-          <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
+          <p role="alert" className="mt-6 rounded-xl bg-creme border-l-4 border-status-recusado px-4 py-3 font-semibold text-foreground">
             {erro}
           </p>
         )}
-        {carregando && <p className="mt-6 text-zinc-700">Carregando...</p>}
+        {carregando && <p className="mt-6 text-secundario">Carregando...</p>}
 
         {perfil && (
           <>
             <section className="mt-6 flex flex-col items-center rounded-2xl bg-white p-6 text-center shadow-sm">
               <Avatar nome={perfil.nome} tamanho="grande" />
               <h1 className="mt-4 text-3xl font-bold text-petroleo">{perfil.nome}</h1>
-              <p className="mt-1 text-zinc-700">{perfil.categorias.map(nomeCategoria).join(" · ")}</p>
+              <p className="mt-1 text-secundario">{perfil.categorias.map(nomeCategoria).join(" · ")}</p>
               <p className="mt-2 text-lg">
                 <Nota nota={perfil.nota_media} total={perfil.total_avaliacoes} />
               </p>
-              <p className="mt-1 text-zinc-700">
+              <p className="mt-1 text-secundario">
                 <span aria-hidden="true">📍</span> {perfil.cidade}
               </p>
-              {perfil.bio && <p className="mt-4 text-lg text-zinc-800">{perfil.bio}</p>}
+              {perfil.bio && <p className="mt-4 text-lg text-foreground">{perfil.bio}</p>}
 
               <Link
                 href={`/trabalhadores/${perfil.id}/pedido`}
-                className="mt-6 flex min-h-14 w-full items-center justify-center rounded-full bg-ambar px-6 text-xl font-bold text-zinc-900 hover:bg-ambar-escuro"
+                className="mt-6 flex min-h-14 w-full items-center justify-center rounded-pill bg-ambar px-6 text-xl font-bold text-foreground hover:bg-ambar-escuro"
               >
                 Enviar pedido para {primeiroNome}
               </Link>
@@ -72,7 +72,7 @@ export default function PerfilTrabalhadorPage() {
                 O que {primeiroNome} faz
               </h2>
               {perfil.servicos.length === 0 ? (
-                <p className="mt-3 rounded-xl bg-white p-5 text-zinc-700">
+                <p className="mt-3 rounded-xl bg-white p-5 text-secundario">
                   {primeiroNome} ainda não cadastrou os serviços. Você pode enviar um pedido descrevendo o que precisa.
                 </p>
               ) : (
@@ -80,8 +80,8 @@ export default function PerfilTrabalhadorPage() {
                   {perfil.servicos.map((s) => (
                     <li key={s.id} className="rounded-2xl bg-white p-5 shadow-sm">
                       <h3 className="text-xl font-bold">{s.titulo}</h3>
-                      <p className="text-zinc-700">{nomeSubcategoria(s.subcategoria)}</p>
-                      {s.descricao && <p className="mt-2 text-zinc-800">{s.descricao}</p>}
+                      <p className="text-secundario">{nomeSubcategoria(s.subcategoria)}</p>
+                      {s.descricao && <p className="mt-2 text-foreground">{s.descricao}</p>}
                     </li>
                   ))}
                 </ul>
@@ -93,7 +93,7 @@ export default function PerfilTrabalhadorPage() {
                 O que dizem os clientes
               </h2>
               {perfil.avaliacoes.length === 0 ? (
-                <p className="mt-3 rounded-xl bg-white p-5 text-zinc-700">
+                <p className="mt-3 rounded-xl bg-white p-5 text-secundario">
                   {primeiroNome} ainda não recebeu avaliações.
                 </p>
               ) : (
@@ -101,13 +101,13 @@ export default function PerfilTrabalhadorPage() {
                   {perfil.avaliacoes.map((a, i) => (
                     <li key={i} className="rounded-2xl bg-white p-5 shadow-sm">
                       <p className="font-bold">
-                        <span aria-hidden="true" className="text-ambar">
+                        <span aria-hidden="true" className="text-petroleo">
                           {"★".repeat(a.nota)}
                         </span>{" "}
                         Nota {a.nota} de 5
                       </p>
-                      {a.comentario && <p className="mt-2 text-zinc-800">{a.comentario}</p>}
-                      <p className="mt-2 text-zinc-600">{new Date(a.criado_em).toLocaleDateString("pt-BR")}</p>
+                      {a.comentario && <p className="mt-2 text-foreground">{a.comentario}</p>}
+                      <p className="mt-2 text-secundario">{new Date(a.criado_em).toLocaleDateString("pt-BR")}</p>
                     </li>
                   ))}
                 </ul>

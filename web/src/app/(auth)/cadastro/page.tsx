@@ -83,7 +83,7 @@ export default function CadastroPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
       <h1 className="text-3xl font-bold text-petroleo">Criar conta</h1>
-      <p className="mt-2 text-zinc-700">Escolha como você quer usar o BicoCerto.</p>
+      <p className="mt-2 text-secundario">Escolha como você quer usar o BicoCerto.</p>
 
       <div
         role="group"
@@ -98,10 +98,10 @@ export default function CadastroPage() {
               type="button"
               aria-pressed={ativo}
               onClick={() => setRole(r)}
-              className={`min-h-12 rounded-xl px-3 font-bold transition ${
+              className={`min-h-12 rounded-pill px-3 font-bold transition ${
                 ativo
                   ? "bg-petroleo text-white"
-                  : "bg-transparent text-zinc-700 hover:bg-zinc-100"
+                  : "bg-transparent text-secundario hover:bg-creme"
               }`}
             >
               {r === "contratante" ? "Sou morador" : "Sou trabalhador"}
@@ -120,7 +120,7 @@ export default function CadastroPage() {
           </label>
           <input
             id="nome"
-            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            className="min-h-12 rounded-xl border-2 border-secundario px-4 focus:border-petroleo"
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             required
@@ -135,7 +135,7 @@ export default function CadastroPage() {
             id="telefone"
             type="tel"
             placeholder="Ex.: (16) 99999-9999"
-            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            className="min-h-12 rounded-xl border-2 border-secundario px-4 focus:border-petroleo"
             value={telefone}
             onChange={(e) => setTelefone(e.target.value)}
             required
@@ -150,7 +150,7 @@ export default function CadastroPage() {
             id="email"
             type="email"
             autoComplete="email"
-            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            className="min-h-12 rounded-xl border-2 border-secundario px-4 focus:border-petroleo"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -165,7 +165,7 @@ export default function CadastroPage() {
             id="senha"
             type="password"
             autoComplete="new-password"
-            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            className="min-h-12 rounded-xl border-2 border-secundario px-4 focus:border-petroleo"
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
             minLength={6}
@@ -184,8 +184,8 @@ export default function CadastroPage() {
                     key={c.value}
                     className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 p-3 transition ${
                       marcada
-                        ? "border-petroleo bg-petroleo/5"
-                        : "border-zinc-300 bg-white hover:border-zinc-400"
+                        ? "border-petroleo bg-creme"
+                        : "border-secundario bg-white hover:border-petroleo"
                     }`}
                   >
                     <input
@@ -195,8 +195,8 @@ export default function CadastroPage() {
                       className="h-5 w-5 accent-petroleo"
                     />
                     <div>
-                      <span className="block font-semibold text-zinc-900">{c.label}</span>
-                      <span className="text-sm text-zinc-600">{c.exemplos}</span>
+                      <span className="block font-semibold text-foreground">{c.label}</span>
+                      <span className="text-sm text-secundario">{c.exemplos}</span>
                     </div>
                   </label>
                 );
@@ -211,7 +211,7 @@ export default function CadastroPage() {
                 id="bio"
                 rows={3}
                 placeholder="Ex.: Faço serviços elétricos e reparos em geral há 5 anos."
-                className="rounded-xl border-2 border-zinc-300 px-4 py-3 focus:border-petroleo"
+                className="rounded-xl border-2 border-secundario px-4 py-3 focus:border-petroleo"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
               />
@@ -220,7 +220,7 @@ export default function CadastroPage() {
         )}
 
         {erro && (
-          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
+          <p role="alert" className="rounded-xl bg-creme border-l-4 border-status-recusado px-4 py-3 font-semibold text-foreground">
             {erro}
           </p>
         )}
@@ -228,7 +228,7 @@ export default function CadastroPage() {
         <button
           type="submit"
           disabled={carregando}
-          className="min-h-12 rounded-full bg-ambar text-lg font-bold text-zinc-900 hover:bg-ambar-escuro disabled:opacity-50"
+          className="min-h-12 rounded-pill bg-ambar text-lg font-bold text-foreground hover:bg-ambar-escuro disabled:opacity-50"
         >
           {carregando ? "Criando conta..." : "Criar conta"}
         </button>

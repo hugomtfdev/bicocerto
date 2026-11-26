@@ -57,7 +57,7 @@ export default function BuscarTrabalhadoresPage() {
       <Navbar />
       <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
         <h1 className="text-3xl font-bold text-petroleo">Quem você precisa hoje?</h1>
-        <p className="mt-2 text-zinc-700">Escolha um trabalhador, veja o que ele faz e envie seu pedido.</p>
+        <p className="mt-2 text-secundario">Escolha um trabalhador, veja o que ele faz e envie seu pedido.</p>
 
         <div role="group" aria-label="Filtrar por tipo de serviço" className="mt-6 flex flex-wrap gap-3">
           {FILTROS.map((f) => (
@@ -66,10 +66,10 @@ export default function BuscarTrabalhadoresPage() {
               type="button"
               onClick={() => escolherFiltro(f.valor)}
               aria-pressed={filtro === f.valor}
-              className={`min-h-12 rounded-full border-2 px-5 font-semibold ${
+              className={`min-h-12 rounded-pill border-2 px-5 font-semibold ${
                 filtro === f.valor
                   ? "border-petroleo bg-petroleo text-white"
-                  : "border-zinc-300 bg-white text-zinc-800 hover:border-petroleo"
+                  : "border-secundario bg-white text-foreground hover:border-petroleo"
               }`}
             >
               <span aria-hidden="true">{f.icone}</span> {f.label}
@@ -78,11 +78,11 @@ export default function BuscarTrabalhadoresPage() {
         </div>
 
         {erro && (
-          <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
+          <p role="alert" className="mt-6 rounded-xl bg-creme border-l-4 border-status-recusado px-4 py-3 font-semibold text-foreground">
             {erro}
           </p>
         )}
-        {carregando && <p className="mt-6 text-zinc-700">Carregando...</p>}
+        {carregando && <p className="mt-6 text-secundario">Carregando...</p>}
 
         <ul className="mt-6 flex flex-col gap-4">
           {trabalhadores.map((t) => (
@@ -91,18 +91,18 @@ export default function BuscarTrabalhadoresPage() {
                 <Avatar nome={t.nome} />
                 <div>
                   <h2 className="text-xl font-bold">{t.nome}</h2>
-                  <p className="text-zinc-700">{t.categorias.map(nomeCategoria).join(" · ")}</p>
+                  <p className="text-secundario">{t.categorias.map(nomeCategoria).join(" · ")}</p>
                 </div>
               </div>
 
               <p className="mt-3">
                 <Nota nota={t.nota_media} total={t.total_avaliacoes} />
               </p>
-              {t.bio && <p className="mt-2 line-clamp-2 text-zinc-700">{t.bio}</p>}
+              {t.bio && <p className="mt-2 line-clamp-2 text-secundario">{t.bio}</p>}
 
               <Link
                 href={`/trabalhadores/${t.id}`}
-                className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-ambar text-lg font-bold text-zinc-900 hover:bg-ambar-escuro"
+                className="mt-4 flex min-h-12 items-center justify-center rounded-pill bg-ambar text-lg font-bold text-foreground hover:bg-ambar-escuro"
               >
                 Ver perfil de {t.nome.split(" ")[0]}
               </Link>
@@ -111,7 +111,7 @@ export default function BuscarTrabalhadoresPage() {
         </ul>
 
         {!carregando && !erro && trabalhadores.length === 0 && (
-          <p className="mt-6 rounded-xl bg-white p-5 text-zinc-700">
+          <p className="mt-6 rounded-xl bg-white p-5 text-secundario">
             Nenhum trabalhador encontrado nesse tipo de serviço ainda.
           </p>
         )}

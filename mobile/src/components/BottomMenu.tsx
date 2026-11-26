@@ -4,6 +4,9 @@ import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { supabase } from "../lib/supabase";
+import { tokens } from "../lib/design-tokens.generated";
+
+const { cor, espaco, fonte, alvoToque } = tokens;
 
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -31,10 +34,12 @@ export default function BottomMenu({ items, activeScreen }: Props) {
   }
 
   return (
-    <View style={[styles.container, { paddingBottom: Math.max(12, insets.bottom) }]}>
+    <View style={[styles.container, { paddingBottom: Math.max(espaco[12], insets.bottom) }]}>
       {items.map((item) => (
         <Pressable
           key={item.screen}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: item.screen === activeScreen }}
           onPress={() => {
             if (item.screen !== activeScreen) {
               // reset (em vez de navigate) evita empilhar telas —
@@ -49,7 +54,7 @@ export default function BottomMenu({ items, activeScreen }: Props) {
           </Text>
         </Pressable>
       ))}
-      <Pressable onPress={handleLogout} style={styles.item}>
+      <Pressable accessibilityRole="button" onPress={handleLogout} style={styles.item}>
         <Text style={styles.labelLogout}>Sair</Text>
       </Pressable>
     </View>
@@ -60,27 +65,29 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     borderTopWidth: 1,
-    borderTopColor: "#e4e4e7",
-    backgroundColor: "#fff",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+    borderTopColor: cor.borda,
+    backgroundColor: cor.branco,
+    paddingVertical: espaco[12],
+    paddingHorizontal: espaco[16],
   },
   item: {
     flex: 1,
+    minHeight: alvoToque,
+    justifyContent: "center",
     alignItems: "center",
-    paddingVertical: 4,
+    paddingVertical: espaco[4],
   },
   label: {
-    fontSize: 13,
-    color: "#71717a",
+    fontSize: fonte.menor,
+    color: cor.secundario,
   },
   labelActive: {
-    fontSize: 13,
-    color: "#18181b",
+    fontSize: fonte.menor,
+    color: cor.texto,
     fontWeight: "700",
   },
   labelLogout: {
-    fontSize: 13,
-    color: "#dc2626",
+    fontSize: fonte.menor,
+    color: cor.petroleo,
   },
 });

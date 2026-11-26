@@ -44,7 +44,7 @@ export default function Navbar() {
       className="flex flex-wrap items-center justify-between gap-3 bg-petroleo px-6 py-3 text-white"
     >
       <Link href="/" className="text-xl font-bold tracking-tight">
-        Bico<span className="text-ambar">Certo</span>
+        Bico<span>Certo</span>
       </Link>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -57,10 +57,10 @@ export default function Navbar() {
               key={link.href}
               href={link.href}
               aria-current={ativo ? "page" : undefined}
-              className={`rounded-full px-4 py-2 transition ${
+              className={`rounded-pill px-4 py-2 transition ${
                 ativo
                   ? "bg-petroleo-escuro font-semibold"
-                  : "text-white/80 hover:bg-petroleo-escuro hover:text-white"
+                  : "text-white hover:underline hover:text-white"
               }`}
             >
               {link.label}
@@ -71,7 +71,7 @@ export default function Navbar() {
         {role && (
           <button
             onClick={handleLogout}
-            className="min-h-11 rounded-full bg-white px-5 font-semibold text-petroleo hover:bg-zinc-100"
+            className="min-h-11 rounded-pill bg-white px-5 font-semibold text-petroleo hover:bg-creme"
           >
             Sair
           </button>

@@ -4,6 +4,9 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { supabase } from "../lib/supabase";
 import { apiFetch, ApiError } from "../lib/api";
+import { tokens } from "../lib/design-tokens.generated";
+
+const { cor, espaco, fonte, raio, alvoToque } = tokens;
 
 type Props = NativeStackScreenProps<RootStackParamList, "Login">;
 
@@ -55,6 +58,7 @@ export default function LoginScreen({ navigation }: Props) {
 
       <TextInput
         style={styles.input}
+        accessibilityLabel="E-mail"
         placeholder="E-mail"
         autoCapitalize="none"
         keyboardType="email-address"
@@ -63,19 +67,20 @@ export default function LoginScreen({ navigation }: Props) {
       />
       <TextInput
         style={styles.input}
+        accessibilityLabel="Senha"
         placeholder="Senha"
         secureTextEntry
         value={senha}
         onChangeText={setSenha}
       />
 
-      {erro && <Text style={styles.erro}>{erro}</Text>}
+      {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
 
-      <Pressable style={styles.button} onPress={handleLogin} disabled={carregando}>
+      <Pressable accessibilityRole="button" style={styles.button} onPress={handleLogin} disabled={carregando}>
         <Text style={styles.buttonText}>{carregando ? "Entrando..." : "Entrar"}</Text>
       </Pressable>
 
-      <Pressable onPress={() => navigation.navigate("Cadastro")}>
+      <Pressable accessibilityRole="link" style={styles.linkAcao} onPress={() => navigation.navigate("Cadastro")}>
         <Text style={styles.link}>Não tem conta? Criar conta</Text>
       </Pressable>
     </View>
@@ -83,11 +88,12 @@ export default function LoginScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", padding: 24, gap: 12, backgroundColor: "#fafafa" },
-  title: { fontSize: 28, fontWeight: "600", marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: "#d4d4d8", borderRadius: 10, padding: 12 },
-  button: { backgroundColor: "#18181b", borderRadius: 999, padding: 14, alignItems: "center", marginTop: 8 },
-  buttonText: { color: "#fff", fontWeight: "600" },
-  link: { textAlign: "center", marginTop: 16, color: "#3f3f46" },
-  erro: { color: "#dc2626", fontSize: 13 },
+  container: { flex: 1, justifyContent: "center", padding: espaco[24], gap: espaco[12], backgroundColor: cor.creme },
+  title: { color: cor.petroleo, fontSize: fonte.titulo, fontWeight: "600", marginBottom: espaco[8] },
+  input: { minHeight: alvoToque, backgroundColor: cor.branco, borderWidth: 1, borderColor: cor.secundario, borderRadius: raio.campo, padding: espaco[12] },
+  button: { minHeight: alvoToque, justifyContent: "center", backgroundColor: cor.ambar, borderRadius: raio.pill, padding: espaco[14], alignItems: "center", marginTop: espaco[8] },
+  buttonText: { color: cor.texto, fontWeight: "600" },
+  linkAcao: { justifyContent: "center", minHeight: alvoToque, marginTop: espaco[16] },
+  link: { textAlign: "center", color: cor.petroleo, textDecorationLine: "underline" },
+  erro: { borderLeftWidth: espaco[4], borderLeftColor: cor.recusado, paddingLeft: espaco[8], color: cor.texto, fontSize: fonte.menor },
 });

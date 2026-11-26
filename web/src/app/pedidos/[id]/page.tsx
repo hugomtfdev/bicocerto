@@ -123,13 +123,13 @@ export default function ChatPedidoPage() {
             {textoVoltar}
           </Link>
           <h1 className="mt-2 text-2xl font-bold text-petroleo">Conversa do pedido</h1>
-          <p className="text-zinc-600">
+          <p className="text-secundario">
             Combine aqui o endereço, o horário e o valor do serviço.
           </p>
         </div>
 
         {erro && (
-          <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 font-semibold text-red-800">
+          <p role="alert" className="mb-4 rounded-xl bg-creme border-l-4 border-status-recusado p-4 font-semibold text-foreground">
             {erro}
           </p>
         )}
@@ -137,12 +137,12 @@ export default function ChatPedidoPage() {
         {/* Lista de mensagens */}
         <section
           aria-label="Mensagens da conversa"
-          className="flex flex-1 flex-col gap-3 rounded-2xl border-2 border-zinc-200 bg-white p-5 shadow-sm"
+          className="flex flex-1 flex-col gap-3 rounded-2xl border-2 border-borda bg-white p-5 shadow-sm"
         >
-          {carregando && <p className="text-zinc-600">Carregando mensagens...</p>}
+          {carregando && <p className="text-secundario">Carregando mensagens...</p>}
 
           {!carregando && mensagens.length === 0 && (
-            <p className="my-auto text-center text-zinc-600">
+            <p className="my-auto text-center text-secundario">
               Nenhuma mensagem ainda. Escreva abaixo para começar a conversa!
             </p>
           )}
@@ -163,7 +163,7 @@ export default function ChatPedidoPage() {
                   className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                     minha
                       ? "bg-petroleo text-white"
-                      : "border-2 border-zinc-200 bg-creme text-zinc-900"
+                      : "border-2 border-borda bg-creme text-foreground"
                   }`}
                 >
                   <p className="text-xs font-bold opacity-85">
@@ -188,12 +188,12 @@ export default function ChatPedidoPage() {
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             placeholder="Escreva sua mensagem aqui..."
-            className="min-h-14 flex-1 rounded-xl border-2 border-zinc-300 bg-white px-4 text-lg focus:border-petroleo"
+            className="min-h-14 flex-1 rounded-xl border-2 border-secundario bg-white px-4 text-lg focus:border-petroleo"
           />
           <button
             type="submit"
             disabled={enviando || texto.trim().length === 0}
-            className="min-h-14 shrink-0 rounded-xl bg-ambar px-6 font-bold text-zinc-950 hover:bg-ambar-escuro disabled:opacity-50"
+            className="min-h-14 shrink-0 rounded-pill bg-ambar px-6 font-bold text-foreground hover:bg-ambar-escuro disabled:opacity-50"
           >
             {enviando ? "Enviando..." : "Enviar"}
           </button>

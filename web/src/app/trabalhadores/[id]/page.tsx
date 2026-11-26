@@ -10,6 +10,7 @@ import { useExigirLogin } from "@/lib/use-exigir-login";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
 import Nota from "@/components/nota";
+import Icone, { Estrelas } from "@/components/icone";
 
 export default function PerfilTrabalhadorPage() {
   useExigirLogin();
@@ -55,7 +56,7 @@ export default function PerfilTrabalhadorPage() {
                 <Nota nota={perfil.nota_media} total={perfil.total_avaliacoes} />
               </p>
               <p className="mt-1 text-secundario">
-                <span aria-hidden="true">📍</span> {perfil.cidade}
+                <Icone nome="map-pin" /> {perfil.cidade}
               </p>
               {perfil.bio && <p className="mt-4 text-lg text-foreground">{perfil.bio}</p>}
 
@@ -102,7 +103,7 @@ export default function PerfilTrabalhadorPage() {
                     <li key={i} className="rounded-2xl bg-white p-5 shadow-sm">
                       <p className="font-bold">
                         <span aria-hidden="true" className="text-petroleo">
-                          {"★".repeat(a.nota)}
+                          <Estrelas nota={a.nota} />
                         </span>{" "}
                         Nota {a.nota} de 5
                       </p>

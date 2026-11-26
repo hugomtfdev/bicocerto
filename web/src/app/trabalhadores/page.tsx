@@ -9,14 +9,15 @@ import { useExigirLogin } from "@/lib/use-exigir-login";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
 import Nota from "@/components/nota";
+import Icone, { type NomeIcone } from "@/components/icone";
 
 // "" = todos. Os outros valores são as categorias do banco.
 type Filtro = "" | ServiceCategory;
 
-const FILTROS: { valor: Filtro; label: string; icone: string }[] = [
-  { valor: "", label: "Todos", icone: "👥" },
-  { valor: "manutencao_residencial", label: CATEGORIAS.manutencao_residencial.label, icone: "🔧" },
-  { valor: "servicos_domesticos", label: CATEGORIAS.servicos_domesticos.label, icone: "🧹" },
+const FILTROS: { valor: Filtro; label: string; icone: NomeIcone }[] = [
+  { valor: "", label: "Todos", icone: "users" },
+  { valor: "manutencao_residencial", label: CATEGORIAS.manutencao_residencial.label, icone: "wrench" },
+  { valor: "servicos_domesticos", label: CATEGORIAS.servicos_domesticos.label, icone: "spray-can" },
 ];
 
 export default function BuscarTrabalhadoresPage() {
@@ -72,7 +73,7 @@ export default function BuscarTrabalhadoresPage() {
                   : "border-secundario bg-white text-foreground hover:border-petroleo"
               }`}
             >
-              <span aria-hidden="true">{f.icone}</span> {f.label}
+              <Icone nome={f.icone} /> {f.label}
             </button>
           ))}
         </div>

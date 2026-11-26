@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/api";
 import { nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
 import { useExigirLogin } from "@/lib/use-exigir-login";
 import type { ServiceRequest, ServiceRequestStatus } from "@/lib/types";
+import Icone from "@/components/icone";
 
 // RF03 — Painel do Trabalhador
 // Mostra os pedidos enviados diretamente para este trabalhador, permitindo
@@ -147,7 +148,7 @@ export default function PainelTrabalhadorPage() {
                         onClick={() => mudarStatus(p.id, "aceito")}
                         className="min-h-12 flex-1 rounded-pill bg-ambar px-5 py-3 font-bold text-foreground hover:bg-ambar-escuro disabled:opacity-50"
                       >
-                        {ocupado ? "Salvando..." : "✓ Aceitar pedido"}
+                        {ocupado ? "Salvando..." : <><Icone nome="check" /> Aceitar pedido</>}
                       </button>
                       <button
                         type="button"
@@ -167,7 +168,7 @@ export default function PainelTrabalhadorPage() {
                       onClick={() => mudarStatus(p.id, "em_andamento")}
                       className="min-h-12 rounded-pill bg-ambar px-5 py-3 font-bold text-foreground hover:bg-ambar-escuro disabled:opacity-50"
                     >
-                      {ocupado ? "Salvando..." : "🛠️ Começar serviço"}
+                      {ocupado ? "Salvando..." : <><Icone nome="wrench" /> Começar serviço</>}
                     </button>
                   )}
 
@@ -178,16 +179,16 @@ export default function PainelTrabalhadorPage() {
                       onClick={() => mudarStatus(p.id, "concluido")}
                       className="min-h-12 rounded-pill bg-ambar px-5 py-3 font-bold text-foreground hover:bg-ambar-escuro disabled:opacity-50"
                     >
-                      {ocupado ? "Salvando..." : "✅ Marcar como concluído"}
+                      {ocupado ? "Salvando..." : <><Icone nome="check-check" /> Marcar como concluído</>}
                     </button>
                   )}
 
                   {temChat && (
                     <Link
                       href={`/pedidos/${p.id}`}
-                      className="inline-flex min-h-12 items-center justify-center rounded-pill border-2 border-petroleo px-5 py-3 font-bold text-petroleo hover:bg-petroleo hover:text-white"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border-2 border-petroleo px-5 py-3 font-bold text-petroleo hover:bg-petroleo hover:text-white"
                     >
-                      💬 Conversar com {primeiroNome}
+                      <Icone nome="message-circle" /> Conversar com {primeiroNome}
                     </Link>
                   )}
                 </div>

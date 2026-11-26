@@ -7,6 +7,8 @@ import type { ServiceRequest, ServiceRequestStatus } from "../lib/types";
 import { apiFetch } from "../lib/api";
 import BottomMenu from "../components/BottomMenu";
 import { tokens } from "../lib/design-tokens.generated";
+import EtiquetaStatus from "../components/EtiquetaStatus";
+import Icone, { type NomeIcone } from "../components/Icone";
 
 const { cor, espaco, fonte, raio, sombra, sombraOffset, alvoToque } = tokens;
 
@@ -17,10 +19,10 @@ const MENU_TRABALHADOR = [
   { screen: "PainelTrabalhador" as const, label: "Painel" },
 ];
 
-const PROXIMO_STATUS: Partial<Record<ServiceRequestStatus, { next: ServiceRequestStatus; label: string }>> = {
-  pendente: { next: "aceito", label: "Aceitar" },
-  aceito: { next: "em_andamento", label: "Iniciar" },
-  em_andamento: { next: "concluido", label: "Concluir" },
+const PROXIMO_STATUS: Partial<Record<ServiceRequestStatus, { next: ServiceRequestStatus; label: string; icone: NomeIcone }>> = {
+  pendente: { next: "aceito", label: "Aceitar", icone: "check" },
+  aceito: { next: "em_andamento", label: "Iniciar", icone: "wrench" },
+  em_andamento: { next: "concluido", label: "Concluir", icone: "check-check" },
 };
 
 export default function PainelTrabalhadorScreen(_props: Props) {
@@ -88,7 +90,7 @@ export default function PainelTrabalhadorScreen(_props: Props) {
           return (
             <View style={styles.card}>
               <View style={styles.cardHeader}>
-                <Text style={styles.status}>{item.status.replaceAll("_", " ").toUpperCase()}</Text>
+                <EtiquetaStatus status={item.status} />
                 <Text style={styles.data}>{new Date(item.criado_em).toLocaleDateString("pt-BR")}</Text>
               </View>
               <Text style={styles.categoria}>
@@ -99,6 +101,7 @@ export default function PainelTrabalhadorScreen(_props: Props) {
 
               {acao && (
                 <Pressable accessibilityRole="button" disabled={!!atualizando} style={styles.button} onPress={() => avancarStatus(item.id, acao.next)}>
+                  {atualizando !== item.id && <Icone nome={acao.icone} cor={cor.texto} />}
                   <Text style={styles.buttonText}>{atualizando === item.id ? "Salvando..." : acao.label}</Text>
                 </Pressable>
               )}
@@ -124,8 +127,7 @@ const styles = StyleSheet.create({
   list: { paddingBottom: espaco[24], gap: espaco[10] },
   vazio: { color: cor.secundario, fontSize: fonte.menor, textAlign: "center", marginTop: espaco[32] },
   card: { ...sombra, shadowOffset: sombraOffset, borderWidth: 1, borderColor: cor.borda, borderRadius: raio.card, padding: espaco[14], backgroundColor: cor.branco },
-  cardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  status: { fontSize: fonte.menor, fontWeight: "700", color: cor.secundario },
+  cardHeader: { flexDirection: "row", justifyContent: "space-between", gap: espaco[6], alignItems: "center" },
   data: { fontSize: fonte.menor, color: cor.secundario },
   categoria: { fontSize: fonte.menor, fontWeight: "600", marginTop: espaco[6] },
   descricao: { fontSize: fonte.menor, color: cor.secundario, marginTop: espaco[2] },
@@ -133,6 +135,9 @@ const styles = StyleSheet.create({
     marginTop: espaco[10],
     alignSelf: "flex-start",
     minHeight: alvoToque,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: espaco[6],
     justifyContent: "center",
     backgroundColor: cor.ambar,
     borderRadius: raio.pill,

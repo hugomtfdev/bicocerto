@@ -7,6 +7,7 @@ import type { ServiceRequest } from "../lib/types";
 import { apiFetch } from "../lib/api";
 import BottomMenu from "../components/BottomMenu";
 import { tokens } from "../lib/design-tokens.generated";
+import EtiquetaStatus from "../components/EtiquetaStatus";
 
 const { cor, espaco, fonte, raio, sombra, sombraOffset, alvoToque } = tokens;
 
@@ -79,9 +80,7 @@ export default function MinhasSolicitacoesScreen(_props: Props) {
           renderItem={({ item }) => (
             <View style={styles.card}>
               <View style={styles.cardHeader}>
-                <Text style={styles.status}>
-                  {item.status.replaceAll("_", " ").toUpperCase()}
-                </Text>
+                <EtiquetaStatus status={item.status} />
                 <Text style={styles.data}>
                   {new Date(item.criado_em).toLocaleDateString("pt-BR")}
                 </Text>
@@ -129,9 +128,9 @@ const styles = StyleSheet.create({
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
+    gap: espaco[6],
     alignItems: "center",
   },
-  status: { fontSize: fonte.menor, fontWeight: "700", color: cor.secundario },
   data: { fontSize: fonte.menor, color: cor.secundario },
   categoria: { fontSize: fonte.menor, fontWeight: "600", marginTop: espaco[6] },
   descricao: { fontSize: fonte.menor, color: cor.secundario, marginTop: espaco[2] },

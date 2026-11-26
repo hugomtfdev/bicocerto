@@ -55,6 +55,7 @@ const tokens = {
   fonte: group({
     familia: "fonte-familia",
     menor: "fonte-menor",
+    menorAltura: "fonte-menor-altura",
     corpo: "fonte-corpo",
     destaque: "fonte-destaque",
     subtitulo: "fonte-subtitulo",

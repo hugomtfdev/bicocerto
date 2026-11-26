@@ -37,6 +37,7 @@ export const tokens = {
   "fonte": {
     "familia": "Inter",
     "menor": 14,
+    "menorAltura": 20,
     "corpo": 16,
     "destaque": 18,
     "subtitulo": 22,

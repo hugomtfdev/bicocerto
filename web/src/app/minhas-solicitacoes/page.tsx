@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/api";
 import { nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
 import { useExigirLogin } from "@/lib/use-exigir-login";
 import type { ServiceRequest, ServiceRequestStatus } from "@/lib/types";
+import Icone, { Estrelas } from "@/components/icone";
 
 // RF02 (acompanhamento) + RF05 (avaliação após conclusão)
 // Lista os pedidos feitos pelo morador, permite abrir o chat quando aceito,
@@ -139,7 +140,7 @@ export default function MinhasSolicitacoesPage() {
             </p>
             <Link
               href="/trabalhadores"
-              className="mt-5 inline-flex min-h-12 items-center justify-center rounded-pill bg-petroleo px-6 font-bold text-white hover:underline"
+              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-petroleo px-6 font-bold text-white hover:underline"
             >
               Buscar trabalhadores
             </Link>
@@ -193,9 +194,9 @@ export default function MinhasSolicitacoesPage() {
                   {temChat && (
                     <Link
                       href={`/pedidos/${p.id}`}
-                      className="inline-flex min-h-12 items-center justify-center rounded-pill bg-petroleo px-5 py-3 font-bold text-white hover:underline"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-petroleo px-5 py-3 font-bold text-white hover:underline"
                     >
-                      💬 Conversar com {primeiroNome}
+                      <Icone nome="message-circle" /> Conversar com {primeiroNome}
                     </Link>
                   )}
 
@@ -205,7 +206,7 @@ export default function MinhasSolicitacoesPage() {
                       onClick={() => abrirAvaliacao(p.id)}
                       className="min-h-12 rounded-pill bg-petroleo px-5 py-3 font-bold text-white hover:underline"
                     >
-                      ⭐ Avaliar atendimento
+                      <Icone nome="star" /> Avaliar atendimento
                     </button>
                   )}
 
@@ -226,7 +227,7 @@ export default function MinhasSolicitacoesPage() {
                   <div className="mt-5 rounded-xl border-2 border-borda bg-creme p-4">
                     <p className="font-bold text-foreground">
                       <span aria-hidden="true" className="text-petroleo">
-                        {"★".repeat(avaliacao.nota)}
+                        <Estrelas nota={avaliacao.nota} />
                       </span>{" "}
                       Sua avaliação: nota {avaliacao.nota} de 5
                     </p>
@@ -265,7 +266,7 @@ export default function MinhasSolicitacoesPage() {
                                   : "border-secundario bg-white text-foreground hover:border-petroleo"
                               }`}
                             >
-                              {"★".repeat(valor)} ({valor})
+                              <Estrelas nota={valor} /> ({valor})
                             </button>
                           );
                         })}

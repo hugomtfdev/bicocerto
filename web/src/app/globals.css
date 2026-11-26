@@ -43,6 +43,7 @@
 
   --fonte-familia: Inter;
   --fonte-menor: 14px;
+  --fonte-menor-altura: 20px;
   --fonte-corpo: 16px;
   --fonte-destaque: 18px;
   --fonte-subtitulo: 22px;
@@ -77,6 +78,7 @@
   --font-sans: var(--fonte-inter, var(--fonte-familia)), sans-serif;
   --text-xs: var(--fonte-menor);
   --text-sm: var(--fonte-menor);
+  --text-sm--line-height: var(--fonte-menor-altura);
   --text-base: var(--fonte-corpo);
   --text-lg: var(--fonte-destaque);
   --text-xl: var(--fonte-subtitulo);
@@ -109,4 +111,21 @@ body {
   outline: 3px solid var(--cor-petroleo);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--cor-branco);
+}
+
+@layer components {
+  .etiqueta-status {
+    gap: var(--espaco-6);
+    padding: var(--espaco-4) var(--espaco-12);
+  }
+
+  .icone {
+    display: inline-block;
+    width: var(--icone-tamanho);
+    height: var(--icone-tamanho);
+    flex: none;
+    vertical-align: -0.125em;
+    background-color: currentColor;
+    mask: var(--icone-imagem) center / contain no-repeat;
+  }
 }

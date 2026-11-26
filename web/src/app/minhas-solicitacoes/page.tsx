@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/api";
 import { nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
 import { useExigirLogin } from "@/lib/use-exigir-login";
 import type { ServiceRequest, ServiceRequestStatus } from "@/lib/types";
+import Icone, { Estrelas } from "@/components/icone";
 
 // RF02 (acompanhamento) + RF05 (avaliação após conclusão)
 // Lista os pedidos feitos pelo morador, permite abrir o chat quando aceito,
@@ -111,35 +112,35 @@ export default function MinhasSolicitacoesPage() {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-3xl font-bold text-petroleo">Meus pedidos</h1>
-            <p className="mt-1 text-zinc-700">
+            <p className="mt-1 text-secundario">
               Acompanhe seus pedidos, converse com o trabalhador e avalie o atendimento.
             </p>
           </div>
           <Link
             href="/trabalhadores"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-ambar px-5 py-2 font-bold text-zinc-900 hover:bg-ambar-escuro"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-pill bg-ambar px-5 py-2 font-bold text-foreground hover:bg-ambar-escuro"
           >
             + Novo pedido
           </Link>
         </div>
 
         {erro && (
-          <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 font-semibold text-red-800">
+          <p role="alert" className="mt-6 rounded-xl bg-creme border-l-4 border-status-recusado p-4 font-semibold text-foreground">
             {erro}
           </p>
         )}
 
-        {carregando && <p className="mt-6 text-zinc-700">Carregando seus pedidos...</p>}
+        {carregando && <p className="mt-6 text-secundario">Carregando seus pedidos...</p>}
 
         {!carregando && pedidos.length === 0 && (
-          <div className="mt-8 rounded-2xl border-2 border-dashed border-zinc-300 bg-white p-8 text-center">
+          <div className="mt-8 rounded-2xl border-2 border-dashed border-secundario bg-white p-8 text-center">
             <p className="text-xl font-bold text-petroleo">Você ainda não fez nenhum pedido</p>
-            <p className="mt-2 text-zinc-700">
+            <p className="mt-2 text-secundario">
               Escolha um trabalhador da nossa cidade e envie seu primeiro pedido de serviço.
             </p>
             <Link
               href="/trabalhadores"
-              className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-ambar px-6 font-bold text-zinc-900 hover:bg-ambar-escuro"
+              className="mt-5 inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-petroleo px-6 font-bold text-white hover:underline"
             >
               Buscar trabalhadores
             </Link>
@@ -157,11 +158,11 @@ export default function MinhasSolicitacoesPage() {
             return (
               <li
                 key={p.id}
-                className="rounded-2xl border-2 border-zinc-200 bg-white p-6 shadow-sm"
+                className="rounded-2xl border-2 border-borda bg-white p-6 shadow-sm"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <EtiquetaStatus status={p.status} />
-                  <span className="text-sm text-zinc-600">
+                  <span className="text-sm text-secundario">
                     Pedido em {new Date(p.criado_em).toLocaleDateString("pt-BR")}
                   </span>
                 </div>
@@ -169,7 +170,7 @@ export default function MinhasSolicitacoesPage() {
                 <div className="mt-4 flex items-center gap-3">
                   <Avatar nome={nomeTrabalhador} />
                   <div>
-                    <p className="text-sm text-zinc-600">Trabalhador escolhido</p>
+                    <p className="text-sm text-secundario">Trabalhador escolhido</p>
                     {p.trabalhador_id ? (
                       <Link
                         href={`/trabalhadores/${p.trabalhador_id}`}
@@ -183,19 +184,19 @@ export default function MinhasSolicitacoesPage() {
                   </div>
                 </div>
 
-                <p className="mt-4 inline-block rounded-full bg-creme px-3 py-1 text-sm font-semibold text-petroleo">
+                <p className="mt-4 inline-block rounded-pill bg-creme px-3 py-1 text-sm font-semibold text-petroleo">
                   {nomeCategoria(p.categoria)} • {nomeSubcategoria(p.subcategoria)}
                 </p>
 
-                <p className="mt-3 text-lg text-zinc-800">{p.descricao}</p>
+                <p className="mt-3 text-lg text-foreground">{p.descricao}</p>
 
                 <div className="mt-5 flex flex-wrap gap-3">
                   {temChat && (
                     <Link
                       href={`/pedidos/${p.id}`}
-                      className="inline-flex min-h-12 items-center justify-center rounded-xl bg-petroleo px-5 py-3 font-bold text-white hover:bg-petroleo-escuro"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-petroleo px-5 py-3 font-bold text-white hover:underline"
                     >
-                      💬 Conversar com {primeiroNome}
+                      <Icone nome="message-circle" /> Conversar com {primeiroNome}
                     </Link>
                   )}
 
@@ -203,9 +204,9 @@ export default function MinhasSolicitacoesPage() {
                     <button
                       type="button"
                       onClick={() => abrirAvaliacao(p.id)}
-                      className="min-h-12 rounded-xl bg-ambar px-5 py-3 font-bold text-zinc-950 hover:bg-ambar-escuro"
+                      className="min-h-12 rounded-pill bg-petroleo px-5 py-3 font-bold text-white hover:underline"
                     >
-                      ⭐ Avaliar atendimento
+                      <Icone nome="star" /> Avaliar atendimento
                     </button>
                   )}
 
@@ -214,7 +215,7 @@ export default function MinhasSolicitacoesPage() {
                       type="button"
                       disabled={cancelandoId === p.id}
                       onClick={() => cancelarPedido(p.id)}
-                      className="min-h-12 rounded-xl border-2 border-red-300 px-5 py-3 font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                      className="min-h-12 rounded-pill border-2 border-secundario px-5 py-3 font-semibold text-foreground hover:bg-creme disabled:opacity-50"
                     >
                       {cancelandoId === p.id ? "Cancelando..." : "Cancelar pedido"}
                     </button>
@@ -223,15 +224,15 @@ export default function MinhasSolicitacoesPage() {
 
                 {/* Avaliação já enviada */}
                 {avaliacao && (
-                  <div className="mt-5 rounded-xl border-2 border-amber-200 bg-amber-50/60 p-4">
-                    <p className="font-bold text-zinc-900">
-                      <span aria-hidden="true" className="text-ambar">
-                        {"★".repeat(avaliacao.nota)}
+                  <div className="mt-5 rounded-xl border-2 border-borda bg-creme p-4">
+                    <p className="font-bold text-foreground">
+                      <span aria-hidden="true" className="text-petroleo">
+                        <Estrelas nota={avaliacao.nota} />
                       </span>{" "}
                       Sua avaliação: nota {avaliacao.nota} de 5
                     </p>
                     {avaliacao.comentario && (
-                      <p className="mt-1 text-zinc-800">{avaliacao.comentario}</p>
+                      <p className="mt-1 text-foreground">{avaliacao.comentario}</p>
                     )}
                   </div>
                 )}
@@ -247,7 +248,7 @@ export default function MinhasSolicitacoesPage() {
                     </h3>
 
                     <fieldset>
-                      <legend className="mb-2 block font-semibold text-zinc-900">
+                      <legend className="mb-2 block font-semibold text-foreground">
                         Escolha uma nota de 1 a 5 estrelas
                       </legend>
                       <div className="flex flex-wrap gap-2">
@@ -259,13 +260,13 @@ export default function MinhasSolicitacoesPage() {
                               type="button"
                               aria-pressed={escolhida}
                               onClick={() => setNota(valor)}
-                              className={`min-h-12 rounded-xl border-2 px-4 py-2 font-bold transition ${
+                              className={`min-h-12 rounded-pill border-2 px-4 py-2 font-bold transition ${
                                 escolhida
                                   ? "border-petroleo bg-petroleo text-white"
-                                  : "border-zinc-300 bg-white text-zinc-900 hover:border-petroleo"
+                                  : "border-secundario bg-white text-foreground hover:border-petroleo"
                               }`}
                             >
-                              {"★".repeat(valor)} ({valor})
+                              <Estrelas nota={valor} /> ({valor})
                             </button>
                           );
                         })}
@@ -275,7 +276,7 @@ export default function MinhasSolicitacoesPage() {
                     <div>
                       <label
                         htmlFor={`comentario-${p.id}`}
-                        className="mb-1 block font-semibold text-zinc-900"
+                        className="mb-1 block font-semibold text-foreground"
                       >
                         Deixe um elogio ou comentário (opcional)
                       </label>
@@ -286,7 +287,7 @@ export default function MinhasSolicitacoesPage() {
                         value={comentario}
                         onChange={(e) => setComentario(e.target.value)}
                         placeholder="Ex.: Chegou no horário combinado e resolveu o problema rápido!"
-                        className="w-full rounded-xl border-2 border-zinc-300 bg-white px-4 py-2"
+                        className="w-full rounded-xl border-2 border-secundario bg-white px-4 py-2"
                       />
                     </div>
 
@@ -294,14 +295,14 @@ export default function MinhasSolicitacoesPage() {
                       <button
                         type="submit"
                         disabled={enviandoAvaliacao}
-                        className="min-h-12 rounded-xl bg-ambar px-6 py-2 font-bold text-zinc-950 hover:bg-ambar-escuro disabled:opacity-50"
+                        className="min-h-12 rounded-pill bg-petroleo px-6 py-2 font-bold text-white hover:underline disabled:opacity-50"
                       >
                         {enviandoAvaliacao ? "Enviando..." : "Confirmar avaliação"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setAvaliandoId(null)}
-                        className="min-h-12 rounded-xl border-2 border-zinc-300 bg-white px-5 py-2 font-semibold text-zinc-800 hover:bg-zinc-100"
+                        className="min-h-12 rounded-pill border-2 border-secundario bg-white px-5 py-2 font-semibold text-foreground hover:bg-creme"
                       >
                         Cancelar
                       </button>

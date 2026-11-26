@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator } from "react-native";
+import { View, ScrollView, ActivityIndicator } from "react-native";
+import { Texto as Text, CampoTexto as TextInput, Acao as Pressable } from "../components/Controles";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
@@ -7,6 +8,9 @@ import type { ServiceCategory, WorkerSummary } from "../lib/types";
 import { apiFetch } from "../lib/api";
 import BottomMenu from "../components/BottomMenu";
 import { ui } from "../lib/ui";
+import { tokens } from "../lib/design-tokens.generated";
+
+const { cor } = tokens;
 
 const CATEGORIAS = {
   manutencao_residencial: { nome: "Manutenção residencial", tipos: ["eletrica", "hidraulica", "pequenos_reparos"] },
@@ -65,9 +69,9 @@ export default function SolicitarServicoScreen({ navigation }: NativeStackScreen
         style={[ui.card, subcategoria === s && ui.selecionado]} onPress={() => setSubcategoria(s)}>
         <Text>{s.replaceAll("_", " ")}</Text></Pressable>)}
       <Text style={ui.rotulo}>Trabalhador</Text>
-      {carregando && <ActivityIndicator accessibilityLabel="Buscando trabalhadores" />}
+      {carregando && <ActivityIndicator color={cor.petroleo} accessibilityLabel="Buscando trabalhadores" />}
       {!carregando && disponiveis.length === 0 && <Text>Nenhum trabalhador nesta categoria.</Text>}
-      <Pressable accessibilityRole="button" disabled={carregando || enviando} onPress={() => setTentativa(t => t + 1)}><Text>Atualizar trabalhadores</Text></Pressable>
+      <Pressable accessibilityRole="button" style={ui.alvo} disabled={carregando || enviando} onPress={() => setTentativa(t => t + 1)}><Text>Atualizar trabalhadores</Text></Pressable>
       {disponiveis.map(t => <Pressable key={t.id} accessibilityRole="radio" disabled={enviando}
         accessibilityState={{ checked: selecionado === t.id }} onPress={() => setSelecionado(t.id)}
         style={[ui.card, selecionado === t.id && ui.selecionado]}>

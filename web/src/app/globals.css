@@ -1,29 +1,133 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf7f2;
-  --foreground: #1f2937;
+  --cor-creme: #FAF7F2;
+  --cor-branco: #FFFFFF;
+  --cor-borda: #E8E2D9;
+  --cor-texto: #1F2933;
+  --cor-secundario: #5B6770;
+  --cor-petroleo: #0F4C5C;
+  --cor-ambar: #F59E0B;
+  --cor-ambar-escuro: #D97706;
+  --cor-pendente: #FDE7B0;
+  --cor-aceito: #2F80ED;
+  --cor-em-andamento: #0A3540;
+  --cor-concluido: #1E8E5A;
+  --cor-recusado: #D64545;
+
+  --espaco-2: 2px;
+  --espaco-4: 4px;
+  --espaco-6: 6px;
+  --espaco-8: 8px;
+  --espaco-10: 10px;
+  --espaco-12: 12px;
+  --espaco-14: 14px;
+  --espaco-16: 16px;
+  --espaco-20: 20px;
+  --espaco-24: 24px;
+  --espaco-32: 32px;
+  --alvo-toque: 44px;
+  --foco-espessura: 3px;
+  --foco-distancia: 3px;
+
+  --raio-campo: 12px;
+  --raio-card: 16px;
+  --raio-pill: 999px;
+  --raio-marcador: 4px;
+
+  --sombra-cor: var(--cor-texto);
+  --sombra-opacidade: 0.1;
+  --sombra-y: 2px;
+  --sombra-raio: 6px;
+  --sombra-elevacao: 2;
+  --sombra-card: 0 var(--sombra-y) var(--sombra-raio)
+    color-mix(in srgb, var(--sombra-cor) calc(var(--sombra-opacidade) * 100%), transparent);
+
+  --fonte-familia: Inter;
+  --fonte-menor: 14px;
+  --fonte-menor-altura: 20px;
+  --fonte-corpo: 16px;
+  --fonte-destaque: 20px;
+  --fonte-subtitulo: 22px;
+  --fonte-titulo: 26px;
+  --fonte-titulo-grande: 32px;
+  --fonte-hero: 40px;
+  --fonte-hero-grande: 48px;
+
+  /* Preserva a área original do espaçamento web, calculada em rem. */
+  --fonte-raiz: 18px;
+  --espaco-web: 0.25rem;
+  --icone-tamanho: 16px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-*: initial;
+  --color-background: var(--cor-creme);
+  --color-creme: var(--cor-creme);
+  --color-white: var(--cor-branco);
+  --color-borda: var(--cor-borda);
+  --color-foreground: var(--cor-texto);
+  --color-secundario: var(--cor-secundario);
+  --color-petroleo: var(--cor-petroleo);
+  --color-ambar: var(--cor-ambar);
+  --color-ambar-escuro: var(--cor-ambar-escuro);
+  --color-status-pendente: var(--cor-pendente);
+  --color-status-aceito: var(--cor-aceito);
+  --color-status-em-andamento: var(--cor-em-andamento);
+  --color-status-concluido: var(--cor-concluido);
+  --color-status-recusado: var(--cor-recusado);
 
-  /* Cores do BicoCerto: usadas como bg-petroleo, text-ambar etc. */
-  --color-petroleo: #0f4c5c;
-  --color-petroleo-escuro: #0b3844;
-  --color-ambar: #f59e0b;
-  --color-ambar-escuro: #d97706;
+  --font-sans: var(--fonte-inter, var(--fonte-familia)), sans-serif;
+  --text-xs: var(--fonte-menor);
+  --text-sm: var(--fonte-menor);
+  --text-sm--line-height: var(--fonte-menor-altura);
+  --text-base: var(--fonte-corpo);
+  --text-lg: var(--fonte-destaque);
+  --text-xl: var(--fonte-subtitulo);
+  --text-2xl: var(--fonte-titulo);
+  --text-3xl: var(--fonte-titulo-grande);
+  --text-4xl: var(--fonte-hero);
+  --text-5xl: var(--fonte-hero-grande);
+
+  --spacing: var(--espaco-web);
+  --spacing-toque: var(--alvo-toque);
+  --radius-xl: var(--raio-campo);
+  --radius-2xl: var(--raio-card);
+  --radius-pill: var(--raio-pill);
+  --shadow-sm: var(--sombra-card);
 }
 
-/* Acessibilidade: letra base maior (18px). Como o Tailwind usa "rem",
-   todos os tamanhos da tela crescem juntos. */
 html {
-  font-size: 18px;
+  font-size: var(--fonte-raiz);
 }
 
-/* Acessibilidade: quem navega pelo teclado (Tab) precisa ver onde está. */
+body {
+  font-size: var(--fonte-corpo);
+}
+
+:where(input[type="checkbox"], input[type="radio"]) {
+  accent-color: var(--cor-petroleo);
+}
+
 :focus-visible {
-  outline: 3px solid var(--color-ambar);
-  outline-offset: 2px;
+  outline: var(--foco-espessura) solid var(--cor-petroleo);
+  outline-offset: var(--foco-distancia);
+  box-shadow: 0 0 0 var(--foco-distancia) var(--cor-branco);
+}
+
+@layer components {
+  .etiqueta-status {
+    gap: var(--espaco-6);
+    padding: var(--espaco-4) var(--espaco-12);
+  }
+
+  .icone {
+    display: inline-block;
+    width: var(--icone-tamanho);
+    height: var(--icone-tamanho);
+    flex: none;
+    vertical-align: -0.125em;
+    background-color: currentColor;
+    mask: var(--icone-imagem) center / contain no-repeat;
+  }
 }

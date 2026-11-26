@@ -1,11 +1,16 @@
 import { useState, useCallback } from "react";
-import { Alert, Pressable, View, Text, FlatList, StyleSheet, RefreshControl } from "react-native";
+import { Alert, View, FlatList, StyleSheet, RefreshControl } from "react-native";
+import { Acao as Pressable, Texto as Text } from "../components/Controles";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import type { ServiceRequest } from "../lib/types";
 import { apiFetch } from "../lib/api";
 import BottomMenu from "../components/BottomMenu";
+import { tokens } from "../lib/design-tokens.generated";
+import EtiquetaStatus from "../components/EtiquetaStatus";
+
+const { cor, espaco, fonte, raio, sombra, sombraOffset, alvoToque } = tokens;
 
 type Props = NativeStackScreenProps<RootStackParamList, "MinhasSolicitacoes">;
 
@@ -76,9 +81,7 @@ export default function MinhasSolicitacoesScreen(_props: Props) {
           renderItem={({ item }) => (
             <View style={styles.card}>
               <View style={styles.cardHeader}>
-                <Text style={styles.status}>
-                  {item.status.replaceAll("_", " ").toUpperCase()}
-                </Text>
+                <EtiquetaStatus status={item.status} />
                 <Text style={styles.data}>
                   {new Date(item.criado_em).toLocaleDateString("pt-BR")}
                 </Text>
@@ -90,7 +93,7 @@ export default function MinhasSolicitacoesScreen(_props: Props) {
               <Text style={styles.descricao}>{item.descricao}</Text>
               <Text>Trabalhador: {item.trabalhador?.nome ?? "Não informado"}</Text>
               {(item.status === "pendente" || item.status === "aceito") && <Pressable accessibilityRole="button"
-                disabled={!!atualizando} style={{ paddingVertical: 14 }} onPress={() => Alert.alert("Cancelar pedido?",
+                disabled={!!atualizando} style={styles.cancelar} onPress={() => Alert.alert("Cancelar pedido?",
                   "Essa ação encerra a solicitação.", [{ text: "Voltar", style: "cancel" },
                     { text: "Cancelar pedido", style: "destructive", onPress: () => cancelar(item.id) }])}>
                 <Text>{atualizando === item.id ? "Cancelando..." : "Cancelar pedido"}</Text></Pressable>}
@@ -105,28 +108,31 @@ export default function MinhasSolicitacoesScreen(_props: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#fafafa" },
-  content: { flex: 1, paddingTop: 16, paddingHorizontal: 20 },
-  title: { fontSize: 26, fontWeight: "600" },
-  subtitle: { color: "#71717a", marginTop: 2, marginBottom: 12 },
-  erro: { color: "#dc2626", fontSize: 13, marginBottom: 8 },
+  wrapper: { flex: 1, backgroundColor: cor.creme },
+  content: { flex: 1, paddingTop: espaco[16], paddingHorizontal: espaco[20] },
+  title: { fontSize: fonte.titulo, fontWeight: "600" },
+  subtitle: { color: cor.secundario, marginTop: espaco[2], marginBottom: espaco[12] },
+  erro: { borderLeftWidth: espaco[4], borderLeftColor: cor.recusado, paddingLeft: espaco[8], color: cor.texto, fontSize: fonte.menor, marginBottom: espaco[8] },
   flatList: { flex: 1 },
-  listContent: { paddingBottom: 24, gap: 10 },
-  vazio: { color: "#71717a", fontSize: 13, textAlign: "center", marginTop: 32 },
+  listContent: { paddingBottom: espaco[24], gap: espaco[10] },
+  vazio: { color: cor.secundario, fontSize: fonte.menor, textAlign: "center", marginTop: espaco[32] },
   card: {
+    ...sombra,
+    shadowOffset: sombraOffset,
     borderWidth: 1,
-    borderColor: "#e4e4e7",
-    borderRadius: 12,
-    padding: 14,
-    backgroundColor: "#fff",
+    borderColor: cor.borda,
+    borderRadius: raio.card,
+    padding: espaco[14],
+    backgroundColor: cor.branco,
   },
+  cancelar: { minHeight: alvoToque, justifyContent: "center", paddingVertical: espaco[14] },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
+    gap: espaco[6],
     alignItems: "center",
   },
-  status: { fontSize: 11, fontWeight: "700", color: "#71717a" },
-  data: { fontSize: 11, color: "#a1a1aa" },
-  categoria: { fontSize: 14, fontWeight: "600", marginTop: 6 },
-  descricao: { fontSize: 13, color: "#52525b", marginTop: 2 },
+  data: { fontSize: fonte.menor, color: cor.secundario },
+  categoria: { fontSize: fonte.menor, fontWeight: "600", marginTop: espaco[6] },
+  descricao: { fontSize: fonte.menor, color: cor.secundario, marginTop: espaco[2] },
 });

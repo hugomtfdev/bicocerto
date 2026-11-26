@@ -45,7 +45,7 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
       <h1 className="text-3xl font-bold text-petroleo">Entrar</h1>
-      <p className="mt-2 text-zinc-700">Use o e-mail e a senha que você cadastrou.</p>
+      <p className="mt-2 text-secundario">Use o e-mail e a senha que você cadastrou.</p>
 
       <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-2">
@@ -54,7 +54,7 @@ export default function LoginPage() {
           </label>
           <input
             id="email"
-            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            className="min-h-12 rounded-xl border-2 border-secundario px-4 focus:border-petroleo"
             type="email"
             autoComplete="email"
             value={email}
@@ -69,7 +69,7 @@ export default function LoginPage() {
           </label>
           <input
             id="senha"
-            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            className="min-h-12 rounded-xl border-2 border-secundario px-4 focus:border-petroleo"
             type="password"
             autoComplete="current-password"
             value={senha}
@@ -79,7 +79,7 @@ export default function LoginPage() {
         </div>
 
         {erro && (
-          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
+          <p role="alert" className="rounded-xl bg-creme border-l-4 border-status-recusado px-4 py-3 font-semibold text-foreground">
             {erro}
           </p>
         )}
@@ -87,7 +87,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={carregando}
-          className="min-h-12 rounded-full bg-ambar text-lg font-bold text-zinc-900 hover:bg-ambar-escuro disabled:opacity-50"
+          className="min-h-12 rounded-pill bg-ambar text-lg font-bold text-foreground hover:bg-ambar-escuro disabled:opacity-50"
         >
           {carregando ? "Entrando..." : "Entrar"}
         </button>

@@ -12,9 +12,9 @@ export default function Home() {
     <main className="flex flex-1 flex-col">
       <section className="bg-petroleo px-6 py-16 text-center text-white">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Bico<span className="text-ambar">Certo</span>
+          Bico<span>Certo</span>
         </h1>
-        <p className="mx-auto mt-4 max-w-xl text-xl text-white/90">
+        <p className="mx-auto mt-4 max-w-xl text-xl text-white">
           Encontre quem faz o serviço que você precisa em Morro Agudo. Elétrica, hidráulica, pequenos
           reparos, faxina e jardinagem.
         </p>
@@ -22,13 +22,13 @@ export default function Home() {
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link
             href="/cadastro"
-            className="flex min-h-12 items-center rounded-full bg-ambar px-8 text-lg font-bold text-zinc-900 hover:bg-ambar-escuro"
+            className="flex min-h-12 items-center rounded-pill bg-ambar px-8 text-lg font-bold text-foreground hover:bg-ambar-escuro"
           >
             Criar conta
           </Link>
           <Link
             href="/login"
-            className="flex min-h-12 items-center rounded-full border-2 border-white px-8 text-lg font-bold hover:bg-petroleo-escuro"
+            className="flex min-h-12 items-center rounded-pill border-2 border-white px-8 text-lg font-bold hover:underline"
           >
             Entrar
           </Link>
@@ -42,13 +42,13 @@ export default function Home() {
             <li key={passo.numero} className="flex items-start gap-4 rounded-2xl bg-white p-5 shadow-sm">
               <span
                 aria-hidden="true"
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ambar text-xl font-bold"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-pill bg-creme text-xl font-bold text-petroleo"
               >
                 {passo.numero}
               </span>
               <div>
                 <h3 className="text-xl font-bold">{passo.titulo}</h3>
-                <p className="mt-1 text-zinc-700">{passo.texto}</p>
+                <p className="mt-1 text-secundario">{passo.texto}</p>
               </div>
             </li>
           ))}

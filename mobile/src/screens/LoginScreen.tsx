@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import { ScrollView, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
+import Acao from "../components/Acao";
+import { ui } from "../lib/ui";
 import { supabase } from "../lib/supabase";
 import { apiFetch, ApiError } from "../lib/api";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Login">;
 
-export default function LoginScreen({ navigation }: Props) {
+export default function LoginScreen({ navigation, route }: Props) {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [erro, setErro] = useState<string | null>(null);
@@ -16,9 +18,14 @@ export default function LoginScreen({ navigation }: Props) {
   async function abrirPerfil() {
     try {
       const perfil = await apiFetch<{ role: "trabalhador" | "contratante" }>("/api/users/me");
-      navigation.reset({ index: 0, routes: [{ name: perfil.role === "trabalhador" ? "PainelTrabalhador" : "SolicitarServico" }] });
+      const profissional = route.params?.profissional;
+      if (perfil.role === "contratante" && profissional) {
+        navigation.replace("SolicitarServico", { profissional });
+      } else {
+        navigation.reset({ index: 0, routes: [{ name: perfil.role === "trabalhador" ? "PainelTrabalhador" : "MinhasSolicitacoes" }] });
+      }
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) navigation.replace("Cadastro");
+      if (err instanceof ApiError && err.status === 404) navigation.replace("Cadastro", route.params);
       else setErro(err instanceof Error ? err.message : "Erro ao carregar perfil.");
     }
   }
@@ -36,10 +43,15 @@ export default function LoginScreen({ navigation }: Props) {
   }, []);
 
   async function handleLogin() {
+    if (!email.trim() || !senha) {
+      setErro("Preencha o e-mail e a senha para entrar.");
+      return;
+    }
     setErro(null);
     setCarregando(true);
     try {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
+      if (error?.code === "invalid_credentials") throw new Error("Confira o e-mail e a senha e tente novamente.");
       if (error) throw error;
       await abrirPerfil();
     } catch (err) {
@@ -50,44 +62,51 @@ export default function LoginScreen({ navigation }: Props) {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Entrar</Text>
+    <ScrollView style={ui.tela} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      <Text accessibilityRole="header" style={ui.titulo}>BicoCerto</Text>
+      {!route.params?.profissional && <>
+        <Acao texto="Encontrar profissional" onPress={() => navigation.navigate("Mural")} />
+        <Acao texto="Oferecer meu trabalho" onPress={() => navigation.navigate("Cadastro", { oferecer: true })} />
+      </>}
+      <Text style={styles.intro}>{route.params?.profissional ? "Entre para fazer o pedido ao profissional escolhido." : "Entre para acompanhar seus pedidos."}</Text>
+      <Text style={ui.rotulo}>E-mail</Text>
 
       <TextInput
-        style={styles.input}
-        placeholder="E-mail"
+        style={ui.campo}
+        accessibilityLabel="E-mail"
+        autoComplete="email"
+        placeholder="seu@email.com"
         autoCapitalize="none"
         keyboardType="email-address"
         value={email}
         onChangeText={setEmail}
       />
+      <Text style={ui.rotulo}>Senha</Text>
       <TextInput
-        style={styles.input}
-        placeholder="Senha"
+        style={ui.campo}
+        accessibilityLabel="Senha"
+        autoComplete="current-password"
         secureTextEntry
         value={senha}
         onChangeText={setSenha}
       />
 
-      {erro && <Text style={styles.erro}>{erro}</Text>}
+      {erro && <Text accessibilityLiveRegion="polite" style={ui.erro}>{erro}</Text>}
 
-      <Pressable style={styles.button} onPress={handleLogin} disabled={carregando}>
-        <Text style={styles.buttonText}>{carregando ? "Entrando..." : "Entrar"}</Text>
+      <Pressable accessibilityRole="button" style={ui.botao} onPress={handleLogin} disabled={carregando}>
+        <Text style={ui.textoBotao}>{carregando ? "Entrando..." : "Entrar"}</Text>
       </Pressable>
 
-      <Pressable onPress={() => navigation.navigate("Cadastro")}>
+      <Pressable accessibilityRole="button" style={styles.criar} onPress={() => navigation.navigate("Cadastro", route.params)}>
         <Text style={styles.link}>Não tem conta? Criar conta</Text>
       </Pressable>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", padding: 24, gap: 12, backgroundColor: "#fafafa" },
-  title: { fontSize: 28, fontWeight: "600", marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: "#d4d4d8", borderRadius: 10, padding: 12 },
-  button: { backgroundColor: "#18181b", borderRadius: 999, padding: 14, alignItems: "center", marginTop: 8 },
-  buttonText: { color: "#fff", fontWeight: "600" },
-  link: { textAlign: "center", marginTop: 16, color: "#3f3f46" },
-  erro: { color: "#dc2626", fontSize: 13 },
+  container: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 10 },
+  intro: { fontSize: 17, color: "#374151", marginBottom: 12 },
+  criar: { minHeight: 48, justifyContent: "center" },
+  link: { textAlign: "center", color: "#0f4c5c", fontSize: 16, fontWeight: "600" },
 });

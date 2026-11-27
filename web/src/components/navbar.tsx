@@ -14,8 +14,8 @@ export default function Navbar() {
   const [role, setRole] = useState<UserRole | null>(null);
 
   useEffect(() => {
-    apiFetch<{ role: UserRole }>("/api/users/me")
-      .then((data) => setRole(data.role))
+    supabase.auth.getSession().then(({ data }) => data.session ? apiFetch<{ role: UserRole }>("/api/users/me") : null)
+      .then((data) => setRole(data?.role ?? null))
       .catch(() => {});
   }, []);
 
@@ -36,7 +36,7 @@ export default function Navbar() {
             { href: "/painel", label: "Painel de pedidos" },
             { href: "/meu-perfil", label: "Meu perfil" },
           ]
-        : [];
+        : [{ href: "/login", label: "Entrar" }];
 
   return (
     <nav

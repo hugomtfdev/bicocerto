@@ -8,7 +8,7 @@ import { supabase } from "../lib/supabase";
 type NavProp = NativeStackNavigationProp<RootStackParamList>;
 
 interface MenuItem {
-  screen: keyof RootStackParamList;
+  screen: "Mural" | "MinhasSolicitacoes" | "PainelTrabalhador" | "MeuPerfil";
   label: string;
 }
 
@@ -34,12 +34,14 @@ export default function BottomMenu({ items, activeScreen }: Props) {
     <View style={[styles.container, { paddingBottom: Math.max(12, insets.bottom) }]}>
       {items.map((item) => (
         <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: item.screen === activeScreen }}
           key={item.screen}
           onPress={() => {
             if (item.screen !== activeScreen) {
               // reset (em vez de navigate) evita empilhar telas —
               // cada toque troca a tela atual sem acumular histórico.
-              navigation.reset({ index: 0, routes: [{ name: item.screen as any }] });
+              navigation.reset({ index: 0, routes: [{ name: item.screen }] });
             }
           }}
           style={styles.item}
@@ -49,7 +51,7 @@ export default function BottomMenu({ items, activeScreen }: Props) {
           </Text>
         </Pressable>
       ))}
-      <Pressable onPress={handleLogout} style={styles.item}>
+      <Pressable accessibilityRole="button" onPress={handleLogout} style={styles.item}>
         <Text style={styles.labelLogout}>Sair</Text>
       </Pressable>
     </View>
@@ -68,7 +70,9 @@ const styles = StyleSheet.create({
   item: {
     flex: 1,
     alignItems: "center",
-    paddingVertical: 4,
+    paddingVertical: 6,
+    minHeight: 48,
+    justifyContent: "center",
   },
   label: {
     fontSize: 13,

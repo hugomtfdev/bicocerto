@@ -140,12 +140,13 @@ export async function listRequestsForWorker(req: Request, res: Response, next: N
 
     const { data, error } = await supabase
       .from("service_requests")
-      .select("*, contratante:contractors(nome)")
+      .select("*, contratante:contractors(nome), servico:worker_services(titulo)")
       .eq("trabalhador_id", worker.id)
       .order("criado_em", { ascending: false });
 
     if (error) throw new HttpError(400, error.message);
-    return res.json(data ?? []);
+    const pedidos = data ?? [];
+    return res.json([...pedidos.filter(p => p.status === "pendente"), ...pedidos.filter(p => p.status !== "pendente")]);
   } catch (err) {
     next(err);
   }

@@ -82,24 +82,23 @@ export default function PainelTrabalhadorPage() {
 
         {erro && (
           <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 font-semibold text-red-800">
-            {erro}
+            {erro} <button className="acao" onClick={() => { setErro(null); carregar(); }}>Tentar novamente</button>
           </p>
         )}
 
         {carregando && <p className="mt-6 text-zinc-700">Carregando seus pedidos...</p>}
 
-        {!carregando && pedidos.length === 0 && (
+        {!erro && !carregando && pedidos.length === 0 && (
           <div className="mt-8 rounded-2xl border-2 border-dashed border-zinc-300 bg-white p-8 text-center">
             <p className="text-xl font-bold text-petroleo">Nenhum pedido por enquanto</p>
             <p className="mt-2 text-zinc-700">
-              Capriche na sua apresentação e nos serviços do seu perfil para os moradores
-              encontrarem você com facilidade!
+              Comece publicando um serviço que você faz. Depois, compartilhe seu perfil.
             </p>
             <Link
-              href="/meu-perfil"
+              href="/meu-perfil#adicionar-servico"
               className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-ambar px-6 font-bold text-zinc-900 hover:bg-ambar-escuro"
             >
-              Completar meu perfil
+              Adicionar serviço
             </Link>
           </div>
         )}
@@ -107,7 +106,6 @@ export default function PainelTrabalhadorPage() {
         <ul className="mt-6 space-y-4">
           {pedidos.map((p) => {
             const nomeMorador = p.contratante?.nome ?? "Morador";
-            const primeiroNome = nomeMorador.split(" ")[0];
             const temChat = STATUS_COM_CHAT.includes(p.status);
             const ocupado = atualizandoId === p.id;
 
@@ -132,7 +130,7 @@ export default function PainelTrabalhadorPage() {
                 </div>
 
                 <p className="mt-4 inline-block rounded-full bg-creme px-3 py-1 text-sm font-semibold text-petroleo">
-                  {nomeCategoria(p.categoria)} • {nomeSubcategoria(p.subcategoria)}
+                  {p.servico?.titulo ?? nomeSubcategoria(p.subcategoria)} · {nomeCategoria(p.categoria)}
                 </p>
 
                 <p className="mt-3 text-lg text-zinc-800">{p.descricao}</p>
@@ -147,15 +145,15 @@ export default function PainelTrabalhadorPage() {
                         onClick={() => mudarStatus(p.id, "aceito")}
                         className="min-h-12 flex-1 rounded-xl bg-ambar px-5 py-3 font-bold text-zinc-950 hover:bg-ambar-escuro disabled:opacity-50"
                       >
-                        {ocupado ? "Salvando..." : "✓ Aceitar pedido"}
+                        {ocupado ? "Salvando..." : "Aceitar pedido"}
                       </button>
                       <button
                         type="button"
                         disabled={ocupado}
-                        onClick={() => mudarStatus(p.id, "recusado")}
+                        onClick={() => { if (window.confirm("Recusar este pedido? Ele será encerrado.")) mudarStatus(p.id, "recusado"); }}
                         className="min-h-12 rounded-xl border-2 border-zinc-300 px-5 py-3 font-semibold text-zinc-800 hover:bg-zinc-100 disabled:opacity-50"
                       >
-                        Agora não posso
+                        Recusar pedido
                       </button>
                     </>
                   )}
@@ -167,7 +165,7 @@ export default function PainelTrabalhadorPage() {
                       onClick={() => mudarStatus(p.id, "em_andamento")}
                       className="min-h-12 rounded-xl bg-petroleo px-5 py-3 font-bold text-white hover:bg-petroleo-escuro disabled:opacity-50"
                     >
-                      {ocupado ? "Salvando..." : "🛠️ Começar serviço"}
+                      {ocupado ? "Salvando..." : "Iniciar serviço"}
                     </button>
                   )}
 
@@ -175,10 +173,10 @@ export default function PainelTrabalhadorPage() {
                     <button
                       type="button"
                       disabled={ocupado}
-                      onClick={() => mudarStatus(p.id, "concluido")}
+                      onClick={() => { if (window.confirm("O serviço terminou? Ao concluir, o cliente poderá avaliar o serviço.")) mudarStatus(p.id, "concluido"); }}
                       className="min-h-12 rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
                     >
-                      {ocupado ? "Salvando..." : "✅ Marcar como concluído"}
+                      {ocupado ? "Salvando..." : "Concluir serviço"}
                     </button>
                   )}
 
@@ -187,7 +185,7 @@ export default function PainelTrabalhadorPage() {
                       href={`/pedidos/${p.id}`}
                       className="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-petroleo px-5 py-3 font-bold text-petroleo hover:bg-petroleo hover:text-white"
                     >
-                      💬 Conversar com {primeiroNome}
+                      Abrir conversa
                     </Link>
                   )}
                 </div>

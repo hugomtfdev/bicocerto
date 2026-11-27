@@ -19,11 +19,40 @@
 /* Acessibilidade: letra base maior (18px). Como o Tailwind usa "rem",
    todos os tamanhos da tela crescem juntos. */
 html {
-  font-size: 18px;
+  font-size: 112.5%;
 }
 
 /* Acessibilidade: quem navega pelo teclado (Tab) precisa ver onde está. */
 :focus-visible {
   outline: 3px solid var(--color-ambar);
   outline-offset: 2px;
+}
+
+body { overflow-wrap: anywhere; }
+.acao {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 3rem;
+  border-radius: .75rem;
+  padding: .65rem 1.15rem;
+  background: var(--color-petroleo);
+  color: white;
+  font-weight: 650;
+  text-align: center;
+}
+.acao:disabled { opacity: .65; }
+:focus-visible { box-shadow: 0 0 0 5px var(--color-petroleo-escuro); }
+
+/* Campos e cartões precisam conseguir encolher quando o usuário aumenta a letra. */
+main :where(div, section, form, fieldset, label, input, textarea, select, li) {
+  min-inline-size: 0;
+}
+main :where(input, textarea, select, button, a) { max-inline-size: 100%; }
+@media (max-width: 32rem) {
+  main[class*="px-"] { padding-inline: min(5vw, 1.25rem); }
+  main :where(section, li, form, div)[class*="rounded-2xl"] {
+    padding-inline: min(4vw, 1.25rem);
+  }
+  main :where(.flex.items-center) { flex-wrap: wrap; }
 }

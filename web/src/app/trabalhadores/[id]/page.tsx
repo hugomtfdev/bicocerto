@@ -4,15 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { WorkerProfile } from "@/lib/types";
-import { apiFetch } from "@/lib/api";
+import { lerPublico } from "@/lib/api";
 import { nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
-import { useExigirLogin } from "@/lib/use-exigir-login";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
 import Nota from "@/components/nota";
 
 export default function PerfilTrabalhadorPage() {
-  useExigirLogin();
+
 
   // O "[id]" do nome da pasta vira um parâmetro da URL: /trabalhadores/<id>
   const { id } = useParams<{ id: string }>();
@@ -22,10 +21,12 @@ export default function PerfilTrabalhadorPage() {
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch<WorkerProfile>(`/api/workers/${id}`)
-      .then((data) => setPerfil(data))
-      .catch((err) => setErro(err instanceof Error ? err.message : "Não foi possível carregar o perfil."))
-      .finally(() => setCarregando(false));
+    const controller = new AbortController();
+    lerPublico<WorkerProfile>(`/api/workers/${id}`, { signal: controller.signal })
+      .then(data => { if (!controller.signal.aborted) setPerfil(data); })
+      .catch(err => { if (!controller.signal.aborted) setErro(err.message); })
+      .finally(() => { if (!controller.signal.aborted) setCarregando(false); });
+    return () => controller.abort();
   }, [id]);
 
   const primeiroNome = perfil ? perfil.nome.split(" ")[0] : "";
@@ -40,12 +41,12 @@ export default function PerfilTrabalhadorPage() {
 
         {erro && (
           <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
-            {erro}
+            {erro} <button className="acao" onClick={() => window.location.reload()}>Tentar novamente</button>
           </p>
         )}
         {carregando && <p className="mt-6 text-zinc-700">Carregando...</p>}
 
-        {perfil && (
+        {perfil && perfil.id === id && (
           <>
             <section className="mt-6 flex flex-col items-center rounded-2xl bg-white p-6 text-center shadow-sm">
               <Avatar nome={perfil.nome} tamanho="grande" />
@@ -59,11 +60,18 @@ export default function PerfilTrabalhadorPage() {
               </p>
               {perfil.bio && <p className="mt-4 text-lg text-zinc-800">{perfil.bio}</p>}
 
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                {perfil.contatos?.ligacao && <a className="acao" href={perfil.contatos.ligacao}>Ligar</a>}
+                {perfil.contatos?.whatsapp && <a className="acao" href={perfil.contatos.whatsapp}>Chamar no WhatsApp</a>}
+              </div>
+              <p className="mt-2 text-zinc-700">{perfil.contatos?.ligacao || perfil.contatos?.whatsapp
+                ? "O contato direto não registra um pedido."
+                : "Este profissional recebe pedidos pelo BicoCerto."}</p>
               <Link
                 href={`/trabalhadores/${perfil.id}/pedido`}
                 className="mt-6 flex min-h-14 w-full items-center justify-center rounded-full bg-ambar px-6 text-xl font-bold text-zinc-900 hover:bg-ambar-escuro"
               >
-                Enviar pedido para {primeiroNome}
+                Fazer pedido pelo BicoCerto
               </Link>
             </section>
 

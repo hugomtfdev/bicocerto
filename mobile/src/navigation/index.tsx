@@ -2,11 +2,16 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import type { RootStackParamList } from "./types";
+import MuralScreen from "../screens/MuralScreen";
+import PerfilPublicoScreen from "../screens/PerfilPublicoScreen";
 import LoginScreen from "../screens/LoginScreen";
 import CadastroScreen from "../screens/CadastroScreen";
 import SolicitarServicoScreen from "../screens/SolicitarServicoScreen";
 import MinhasSolicitacoesScreen from "../screens/MinhasSolicitacoesScreen";
 import PainelTrabalhadorScreen from "../screens/PainelTrabalhadorScreen";
+import ConversaPedidoScreen from "../screens/ConversaPedidoScreen";
+import MeuPerfilScreen from "../screens/MeuPerfilScreen";
+import AvaliarPedidoScreen from "../screens/AvaliarPedidoScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -17,6 +22,8 @@ export default function RootNavigation() {
     <SafeAreaProvider>
       <NavigationContainer>
         <Stack.Navigator initialRouteName="Login" screenOptions={{ headerTitleAlign: "center" }}>
+          <Stack.Screen name="Mural" component={MuralScreen} options={{ title: "Encontrar profissional" }} />
+          <Stack.Screen name="PerfilPublico" component={PerfilPublicoScreen} options={{ title: "Perfil público" }} />
           <Stack.Screen name="Login" component={LoginScreen} options={{ title: "Entrar" }} />
           <Stack.Screen name="Cadastro" component={CadastroScreen} options={{ title: "Criar conta" }} />
           <Stack.Screen
@@ -27,13 +34,20 @@ export default function RootNavigation() {
           <Stack.Screen
             name="MinhasSolicitacoes"
             component={MinhasSolicitacoesScreen}
-            options={{ title: "Minhas solicitações" }}
+            options={{ title: "Meus pedidos" }}
           />
           <Stack.Screen
             name="PainelTrabalhador"
             component={PainelTrabalhadorScreen}
             options={{ title: "Painel do trabalhador" }}
           />
+          <Stack.Screen
+            name="ConversaPedido"
+            component={ConversaPedidoScreen}
+            options={{ title: "Conversa do pedido" }}
+          />
+          <Stack.Screen name="MeuPerfil" component={MeuPerfilScreen} options={{ title: "Meu perfil" }} />
+          <Stack.Screen name="AvaliarPedido" component={AvaliarPedidoScreen} options={{ title: "Avaliar serviço" }} />
         </Stack.Navigator>
       </NavigationContainer>
     </SafeAreaProvider>

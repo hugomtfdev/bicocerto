@@ -6,8 +6,8 @@ export const CATEGORIAS: Record<ServiceCategory, { label: string; subcategorias:
   manutencao_residencial: {
     label: "Manutenção residencial",
     subcategorias: [
-      { value: "eletrica", label: "Elétrica" },
-      { value: "hidraulica", label: "Hidráulica" },
+      { value: "eletrica", label: "Eletricidade" },
+      { value: "hidraulica", label: "Encanamento" },
       { value: "pequenos_reparos", label: "Pequenos reparos" },
     ],
   },

@@ -11,7 +11,10 @@ export function useExigirLogin() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) router.replace("/login");
+      if (!data.session) {
+        const pedido = window.location.pathname.match(/^\/trabalhadores\/([a-zA-Z0-9-]+)\/pedido\/?$/);
+        router.replace(pedido ? "/login?profissional=" + pedido[1] : "/login");
+      }
     });
   }, [router]);
 }

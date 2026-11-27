@@ -1,13 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 
-import { apiFetch } from "@/lib/api";
+import { apiFetch, ApiError } from "@/lib/api";
 
 export default function LoginPage() {
+  return <Suspense fallback={<p>Carregando…</p>}><Formulario /></Suspense>;
+}
+
+function Formulario() {
+  const parametro = useSearchParams().get("profissional") ?? "";
+  const id = /^[a-zA-Z0-9-]+$/.test(parametro) ? parametro : "";
+  const muralOuPedido = id ? `/trabalhadores/${id}/pedido` : "/trabalhadores";
+
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -33,10 +41,14 @@ export default function LoginPage() {
       if (perfil.role === "trabalhador") {
         router.push("/painel");
       } else {
-        router.push("/trabalhadores");
+        router.replace(muralOuPedido);
       }
-    } catch {
-      router.push("/trabalhadores");
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) {
+        router.replace(id ? "/cadastro?profissional=" + id : "/cadastro");
+      } else {
+        setErro(err instanceof Error ? err.message : "Não foi possível abrir sua conta. Tente novamente.");
+      }
     } finally {
       setCarregando(false);
     }
@@ -95,7 +107,7 @@ export default function LoginPage() {
 
       <p className="mt-6 text-center">
         Ainda não tem conta?{" "}
-        <Link href="/cadastro" className="font-bold text-petroleo underline">
+        <Link href={id ? "/cadastro?profissional=" + id : "/cadastro"} className="font-bold text-petroleo underline">
           Criar conta
         </Link>
       </p>

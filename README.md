@@ -30,7 +30,7 @@ bicocerto/
 ### 1. Supabase
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. Se o banco ainda não existir, em **SQL Editor**, rode o script de `docs/DER.md` (cria seis tabelas). Para usar um projeto já configurado, preserve o banco existente.
+2. Se o banco ainda não existir, em **SQL Editor**, rode o script de `docs/DER.md` (cria seis tabelas). Em uma base já configurada, preserve as tabelas existentes. Para esta versão, aplique a [migração dos contatos públicos](backend/migrations/20261126_contatos_publicos.sql) depois do esquema inicial.
 3. Em **Settings**, anote:
    - **API Keys → Publishable and secret API keys**: `Publishable key`
      (`sb_publishable_...`) e `Secret key` (`sb_secret_...`)
@@ -91,7 +91,7 @@ Escaneie o QR code com o Expo Go.
 4. Aceitar → Iniciar → Concluir. O trabalhador também pode recusar pedido pendente.
 5. Como contratante, atualizar o histórico para acompanhar. Pedidos pendentes ou aceitos podem ser cancelados pelo contratante.
 
-Web e aplicativo compartilham a mesma API e banco. O site já inclui conversa, avaliações e edição do perfil/catálogo; esses complementos ainda não estão implementados no aplicativo. No celular, o cadastro trata confirmação de e-mail quando exigida e permite completar um perfil ausente após login.
+Web e aplicativo compartilham a mesma API e banco. Em ambas as interfaces, o trabalhador pode editar o perfil e publicar serviços, e o contratante pode consultar o catálogo e solicitar uma oferta. Os participantes podem conversar após o aceite, e o contratante pode avaliar o serviço concluído pelo histórico. No celular, o cadastro trata confirmação de e-mail quando exigida e permite completar um perfil ausente após login.
 
 Se o Turbopack apresentar erro neste Windows, usar `npm run dev -- --webpack` ou `npm run build -- --webpack` na pasta web. Depois de alterar dependências mobile, reiniciar o Expo com `npm start -- --lan --clear`. A versão do Expo Go precisa corresponder ao SDK 57.
 
@@ -107,3 +107,5 @@ Se o Turbopack apresentar erro neste Windows, usar `npm run dev -- --webpack` ou
 | `mobile/` | `npx expo start` | Metro bundler (QR code) |
 | `mobile/` | `npm run check` | compatibilidade de dependências e TypeScript |
 | `mobile/` | `npx expo export --platform android` | gera bundle Android com Hermes |
+
+O mural e os perfis abrem sem conta. O trabalhador escolhe separadamente se deseja divulgar ligação e WhatsApp. O [registro de validação e roteiro da banca](docs/validacao.md) descreve a aplicação da migração e os testes locais.

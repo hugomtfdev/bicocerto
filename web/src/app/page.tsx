@@ -15,16 +15,16 @@ export default function Home() {
           Bico<span className="text-ambar">Certo</span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-xl text-white/90">
-          Encontre quem faz o serviço que você precisa em Morro Agudo. Elétrica, hidráulica, pequenos
-          reparos, faxina e jardinagem.
+          Ofereça seu trabalho ou encontre quem faça um serviço em Morro Agudo.
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-4">
+          <Link href="/trabalhadores" className="flex min-h-12 items-center rounded-full bg-white px-6 font-bold text-petroleo">Encontrar profissional</Link>
           <Link
-            href="/cadastro"
+            href="/cadastro?oferecer=1"
             className="flex min-h-12 items-center rounded-full bg-ambar px-8 text-lg font-bold text-zinc-900 hover:bg-ambar-escuro"
           >
-            Criar conta
+            Oferecer meu trabalho
           </Link>
           <Link
             href="/login"
@@ -36,7 +36,9 @@ export default function Home() {
       </section>
 
       <section className="mx-auto w-full max-w-3xl px-6 py-14">
-        <h2 className="text-center text-2xl font-bold text-petroleo">Como funciona</h2>
+        <h2 className="text-center text-2xl font-bold text-petroleo">Para quem oferece serviços</h2>
+        <p className="mx-auto mt-3 max-w-xl text-lg text-zinc-700">Ao criar sua conta, escolha a opção de oferecer serviços. Adicione ao perfil o que você faz. Quando alguém enviar um pedido, ele aparecerá no seu painel. Aceite para conversar sobre valor, horário e local.</p>
+        <h2 className="mt-10 text-center text-2xl font-bold text-petroleo">Para quem precisa de um serviço</h2>
         <ol className="mt-8 flex flex-col gap-4">
           {PASSOS.map((passo) => (
             <li key={passo.numero} className="flex items-start gap-4 rounded-2xl bg-white p-5 shadow-sm">

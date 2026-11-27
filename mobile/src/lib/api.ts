@@ -16,11 +16,19 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 export async function apiFetch<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
+  return requisitar<T>(path, options, await authHeaders());
+}
+
+export function lerPublico<T>(path: string, options: Pick<RequestInit, "signal"> = {}): Promise<T> {
+  return requisitar<T>(path, options, {});
+}
+
+async function requisitar<T>(path: string, options: RequestInit, autorizacao: Record<string, string>): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      ...(await authHeaders()),
+      ...autorizacao,
       ...options.headers,
     },
   }).catch(() => { throw new Error("Não foi possível acessar a API. Confira a conexão e o IP em EXPO_PUBLIC_API_URL."); });

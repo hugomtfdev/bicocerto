@@ -195,7 +195,7 @@ export default function MinhasSolicitacoesPage() {
                       href={`/pedidos/${p.id}`}
                       className="inline-flex min-h-12 items-center justify-center rounded-xl bg-petroleo px-5 py-3 font-bold text-white hover:bg-petroleo-escuro"
                     >
-                      💬 Conversar com {primeiroNome}
+                      Abrir conversa
                     </Link>
                   )}
 

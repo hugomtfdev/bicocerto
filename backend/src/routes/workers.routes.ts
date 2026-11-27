@@ -4,6 +4,8 @@ import {
   listWorkers,
   getWorker,
   updateMyWorkerProfile,
+  updateMyContacts,
+  updateServiceDescription,
   addMyService,
   deleteMyService,
 } from "../controllers/workers.controller";
@@ -15,9 +17,11 @@ export const workersRouter = Router();
 
 // Trabalhador logado mexendo no próprio perfil e cardápio
 workersRouter.put("/me", requireAuth, updateMyWorkerProfile);
+workersRouter.put("/me/contatos", requireAuth, updateMyContacts);
+workersRouter.patch("/me/services/:id", requireAuth, updateServiceDescription);
 workersRouter.post("/me/services", requireAuth, addMyService);
 workersRouter.delete("/me/services/:id", requireAuth, deleteMyService);
 
-// Qualquer usuário logado pode buscar trabalhadores e ver perfis
-workersRouter.get("/", requireAuth, listWorkers);
-workersRouter.get("/:id", requireAuth, getWorker);
+// Leituras públicas. As rotas de edição acima exigem o dono do perfil.
+workersRouter.get("/", listWorkers);
+workersRouter.get("/:id", getWorker);

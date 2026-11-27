@@ -3,7 +3,8 @@ import { Alert, Pressable, View, Text, FlatList, StyleSheet, RefreshControl } fr
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import type { ServiceRequest } from "../lib/types";
+import { CATEGORIAS, nomeTipo } from "../lib/categorias";
+import { ROTULO_STATUS, podeAbrirConversa, type ServiceRequest } from "../lib/types";
 import { apiFetch } from "../lib/api";
 import BottomMenu from "../components/BottomMenu";
 
@@ -11,11 +12,11 @@ type Props = NativeStackScreenProps<RootStackParamList, "MinhasSolicitacoes">;
 
 // Menu do contratante: Solicitar e Histórico.
 const MENU_CONTRATANTE = [
-  { screen: "SolicitarServico" as const, label: "Solicitar" },
+  { screen: "Mural" as const, label: "Encontrar profissional" },
   { screen: "MinhasSolicitacoes" as const, label: "Histórico" },
 ];
 
-export default function MinhasSolicitacoesScreen(_props: Props) {
+export default function MinhasSolicitacoesScreen({ navigation }: Props) {
   const [pedidos, setPedidos] = useState<ServiceRequest[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -53,12 +54,12 @@ export default function MinhasSolicitacoesScreen(_props: Props) {
   return (
     <View style={styles.wrapper}>
       <View style={styles.content}>
-        <Text style={styles.title}>Minhas solicitações</Text>
+        <Text style={styles.title}>Meus pedidos</Text>
         <Text style={styles.subtitle}>
           Acompanhe o status dos serviços que você solicitou.
         </Text>
 
-        {erro && <Text style={styles.erro}>{erro}</Text>}
+        {erro && <Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>}
 
         <FlatList
           data={pedidos}
@@ -73,29 +74,53 @@ export default function MinhasSolicitacoesScreen(_props: Props) {
               </Text>
             ) : null
           }
-          renderItem={({ item }) => (
+          renderItem={({ item }) => {
+            const avaliacao = Array.isArray(item.avaliacao) ? item.avaliacao[0] : item.avaliacao;
+            return (
             <View style={styles.card}>
               <View style={styles.cardHeader}>
                 <Text style={styles.status}>
-                  {item.status.replaceAll("_", " ").toUpperCase()}
+                  {ROTULO_STATUS[item.status]}
                 </Text>
                 <Text style={styles.data}>
                   {new Date(item.criado_em).toLocaleDateString("pt-BR")}
                 </Text>
               </View>
               <Text style={styles.categoria}>
-                {item.categoria.replaceAll("_", " ")} ·{" "}
-                {item.subcategoria.replaceAll("_", " ")}
+                {CATEGORIAS[item.categoria]?.nome ?? item.categoria} ·{" "}
+                {nomeTipo(item.categoria, item.subcategoria)}
               </Text>
               <Text style={styles.descricao}>{item.descricao}</Text>
               <Text>Trabalhador: {item.trabalhador?.nome ?? "Não informado"}</Text>
+              {podeAbrirConversa(item.status) && (
+                <Pressable accessibilityRole="button" style={styles.conversa} onPress={() =>
+                  navigation.navigate("ConversaPedido", { pedidoId: item.id, meuId: item.contratante_id })
+                }>
+                  <Text style={styles.conversaTexto}>Abrir conversa</Text>
+                </Pressable>
+              )}
+              {avaliacao && <View style={{ marginTop: 10 }}>
+                <Text>Sua avaliação: nota {avaliacao.nota} de 5</Text>
+                {!!avaliacao.comentario && <Text>{avaliacao.comentario}</Text>}
+              </View>}
+              {item.status === "concluido" && item.trabalhador_id && !avaliacao && (
+                <Pressable accessibilityRole="button" disabled={carregando} style={styles.conversa} onPress={() =>
+                  navigation.navigate("AvaliarPedido", {
+                    pedidoId: item.id,
+                    nomeTrabalhador: item.trabalhador?.nome ?? "trabalhador do pedido",
+                  })
+                }>
+                  <Text style={styles.conversaTexto}>Avaliar serviço</Text>
+                </Pressable>
+              )}
               {(item.status === "pendente" || item.status === "aceito") && <Pressable accessibilityRole="button"
                 disabled={!!atualizando} style={{ paddingVertical: 14 }} onPress={() => Alert.alert("Cancelar pedido?",
                   "Essa ação encerra a solicitação.", [{ text: "Voltar", style: "cancel" },
                     { text: "Cancelar pedido", style: "destructive", onPress: () => cancelar(item.id) }])}>
                 <Text>{atualizando === item.id ? "Cancelando..." : "Cancelar pedido"}</Text></Pressable>}
             </View>
-          )}
+            );
+          }}
         />
       </View>
 
@@ -105,7 +130,7 @@ export default function MinhasSolicitacoesScreen(_props: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#fafafa" },
+  wrapper: { flex: 1, backgroundColor: "#faf7f2" },
   content: { flex: 1, paddingTop: 16, paddingHorizontal: 20 },
   title: { fontSize: 26, fontWeight: "600" },
   subtitle: { color: "#71717a", marginTop: 2, marginBottom: 12 },
@@ -125,8 +150,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  status: { fontSize: 11, fontWeight: "700", color: "#71717a" },
-  data: { fontSize: 11, color: "#a1a1aa" },
+  status: { fontSize: 15, fontWeight: "700", color: "#0f4c5c", flexShrink: 1 },
+  data: { fontSize: 14, color: "#52525b" },
   categoria: { fontSize: 14, fontWeight: "600", marginTop: 6 },
-  descricao: { fontSize: 13, color: "#52525b", marginTop: 2 },
+  descricao: { fontSize: 16, color: "#27272a", marginTop: 2 },
+  conversa: { minHeight: 48, justifyContent: "center", alignSelf: "flex-start" },
+  conversaTexto: { color: "#0f4c5c", fontWeight: "600" },
 });

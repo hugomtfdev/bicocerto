@@ -3,13 +3,14 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import ContatosPerfil from "@/components/contatos-perfil";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
 import Nota from "@/components/nota";
 import { apiFetch } from "@/lib/api";
 import { CATEGORIAS, nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
 import { useExigirLogin } from "@/lib/use-exigir-login";
-import type { ServiceCategory, WorkerProfile, WorkerService } from "@/lib/types";
+import type { PreferenciasContato, ServiceCategory, WorkerProfile, WorkerService } from "@/lib/types";
 
 // Tela onde o próprio trabalhador edita sua apresentação (bio e categorias)
 // e monta o seu "cardápio" de serviços específicos (sem preço, pois o valor
@@ -37,6 +38,11 @@ export default function MeuPerfilPage() {
   const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
 
   // Campos de edição do perfil (PUT /api/workers/me)
+  const [contatos, setContatos] = useState<PreferenciasContato | null>(null);
+  const [publicado, setPublicado] = useState(false);
+  const [compartilhamento, setCompartilhamento] = useState("");
+  const [editando, setEditando] = useState("");
+  const [detalhes, setDetalhes] = useState("");
   const [bio, setBio] = useState("");
   const [categorias, setCategorias] = useState<ServiceCategory[]>([]);
   const [salvandoPerfil, setSalvandoPerfil] = useState(false);
@@ -58,7 +64,7 @@ export default function MeuPerfilPage() {
       setErroCarregamento(null);
       try {
         // 1. Descobre quem está logado e se realmente é trabalhador.
-        const eu = await apiFetch<{ id: string; role: "trabalhador" | "contratante" }>(
+        const eu = await apiFetch<PreferenciasContato & { id: string; role: "trabalhador" | "contratante" }>(
           "/api/users/me"
         );
         if (eu.role !== "trabalhador") {
@@ -68,6 +74,7 @@ export default function MeuPerfilPage() {
 
         // 2. Busca o perfil completo (com lista de serviços e avaliações).
         const dados = await apiFetch<WorkerProfile>(`/api/workers/${eu.id}`);
+        setContatos({ telefone: eu.telefone, divulgar_ligacao: eu.divulgar_ligacao === true, divulgar_whatsapp: eu.divulgar_whatsapp === true });
         setPerfil(dados);
         setBio(dados.bio ?? "");
         setCategorias(dados.categorias);
@@ -80,6 +87,12 @@ export default function MeuPerfilPage() {
 
     carregarMeuPerfil();
   }, [router]);
+
+  useEffect(() => {
+    if (perfil && window.location.hash === "#adicionar-servico") {
+      document.getElementById("novo-titulo")?.focus();
+    }
+  }, [perfil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function alternarCategoria(cat: ServiceCategory) {
     setCategorias((atuais) =>
@@ -147,10 +160,41 @@ export default function MeuPerfilPage() {
       setPerfil((anterior) =>
         anterior ? { ...anterior, servicos: [criado, ...anterior.servicos] } : anterior
       );
+      setPublicado(true);
       setNovoTitulo("");
       setNovaDescricao("");
     } catch (err) {
       setErroServico(err instanceof Error ? err.message : "Erro ao adicionar serviço.");
+    } finally {
+      setAdicionandoServico(false);
+    }
+  }
+
+  async function compartilhar(id: string) {
+    const base = process.env.NEXT_PUBLIC_WEB_URL || "https://bicocerto.vercel.app";
+    const url = new URL("/trabalhadores/" + id, base).href;
+    try {
+      if (navigator.share) await navigator.share({ title: "Meu perfil no BicoCerto", url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setCompartilhamento("Link copiado.");
+      }
+    } catch (err) {
+      if (!(err instanceof Error && err.name === "AbortError")) setCompartilhamento(url);
+    }
+  }
+
+  async function salvarDetalhes(id: string) {
+    setErroServico(null);
+    setAdicionandoServico(true);
+    try {
+      const salvo = await apiFetch<WorkerService>("/api/workers/me/services/" + id, {
+        method: "PATCH", body: JSON.stringify({ descricao: detalhes }),
+      });
+      setPerfil(p => p && { ...p, servicos: p.servicos.map(s => s.id === id ? salvo : s) });
+      setEditando("");
+    } catch (erro) {
+      setErroServico(erro instanceof Error ? erro.message : "Tente salvar novamente.");
     } finally {
       setAdicionandoServico(false);
     }
@@ -187,7 +231,7 @@ export default function MeuPerfilPage() {
 
         {erroCarregamento && (
           <p role="alert" className="rounded-xl bg-red-50 p-4 font-medium text-red-800">
-            {erroCarregamento}
+            {erroCarregamento} <button className="acao" onClick={() => window.location.reload()}>Tentar novamente</button>
           </p>
         )}
 
@@ -210,9 +254,15 @@ export default function MeuPerfilPage() {
                 href={`/trabalhadores/${perfil.id}`}
                 className="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-petroleo px-4 py-2 text-center font-semibold text-petroleo hover:bg-petroleo hover:text-white"
               >
-                Ver meu perfil público
+                Ver como ficou
               </Link>
             </section>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button className="acao" onClick={() => compartilhar(perfil.id)}>Compartilhar meu perfil</button>
+              <span role="status">{compartilhamento}</span>
+            </div>
+            {contatos && <ContatosPerfil inicial={contatos} />}
 
             {/* Formulário de Apresentação e Categorias */}
             <section className="rounded-2xl border-2 border-zinc-200 bg-white p-6 shadow-sm">
@@ -327,9 +377,16 @@ export default function MeuPerfilPage() {
                           )}
                         </div>
 
+                        {editando === servico.id ? <div className="grid gap-2">
+                          <label htmlFor="editar-descricao">Descrição de {servico.titulo}</label>
+                          <textarea id="editar-descricao" className="rounded border p-2" value={detalhes}
+                            maxLength={300} onChange={e => setDetalhes(e.target.value)} />
+                          <button className="acao" disabled={adicionandoServico} onClick={() => salvarDetalhes(servico.id)}>Salvar descrição</button>
+                          <button onClick={() => setEditando("")}>Cancelar edição</button>
+                        </div> : <button className="min-h-12 underline" onClick={() => { setEditando(servico.id); setDetalhes(servico.descricao ?? ""); }}>Editar descrição</button>}
                         <button
                           type="button"
-                          onClick={() => removerServico(servico.id)}
+                          onClick={() => { if (window.confirm("Remover este serviço do catálogo?")) removerServico(servico.id); }}
                           disabled={removendoId === servico.id}
                           className="min-h-11 shrink-0 rounded-xl border-2 border-red-300 px-4 py-2 font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
                         >
@@ -343,6 +400,7 @@ export default function MeuPerfilPage() {
 
               {/* Formulário para adicionar novo serviço */}
               <form
+                id="adicionar-servico"
                 onSubmit={adicionarServico}
                 className="mt-6 space-y-4 border-t-2 border-zinc-200 pt-6"
               >
@@ -404,7 +462,7 @@ export default function MeuPerfilPage() {
                     required
                     value={novoTitulo}
                     onChange={(e) => setNovoTitulo(e.target.value)}
-                    placeholder="Ex.: Instalação e troca de chuveiro"
+                    placeholder="Ex.: Troca de torneira"
                     className="min-h-12 w-full rounded-xl border-2 border-zinc-300 px-4"
                   />
                 </div>
@@ -426,6 +484,7 @@ export default function MeuPerfilPage() {
                   />
                 </div>
 
+                {publicado && <p role="status">Seu serviço foi publicado. <Link className="font-bold underline" href={`/trabalhadores/${perfil.id}`}>Ver como ficou</Link></p>}
                 {erroServico && (
                   <p role="alert" className="rounded-xl bg-red-50 p-3 font-medium text-red-800">
                     {erroServico}
@@ -437,7 +496,7 @@ export default function MeuPerfilPage() {
                   disabled={adicionandoServico}
                   className="min-h-12 rounded-xl bg-ambar px-6 py-3 font-bold text-zinc-950 hover:bg-ambar-escuro disabled:opacity-50"
                 >
-                  {adicionandoServico ? "Adicionando..." : "+ Adicionar serviço ao meu perfil"}
+                  {adicionandoServico ? "Adicionando..." : "Publicar serviço"}
                 </button>
               </form>
             </section>

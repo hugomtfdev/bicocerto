@@ -1,0 +1,51 @@
+BICOCERTO | Plano de implementação
+Referência em 26 de novembro de 2026
+
+1. Projeto e objetivo da entrega
+
+BicoCerto é o TCC de Ciência da Computação de Hugo Motta Faria e Cauã Victor Camargo na UNIFRAN, sob orientação do Prof. Me. Euller da Silva Ferreira. O projeto aproxima trabalhadores informais e moradores de Morro Agudo (SP) que precisam de manutenção residencial e serviços domésticos. Eletricidade, encanamento, pequenos reparos, faxina e jardinagem são exemplos do catálogo.
+
+O prazo é de poucos dias. A prioridade aprovada é permitir que alguém com pouca familiaridade digital divulgue seu trabalho e seja encontrado. Um trabalhador já pode se beneficiar quando compartilha seu perfil e recebe uma ligação. Para o morador que deseja acompanhamento, o pedido pelo BicoCerto oferece conversa, histórico e avaliação. Valor, horário e endereço são combinados entre as pessoas. Pagamentos ficam fora da plataforma.
+
+O pré-projeto definiu três requisitos: cadastro de trabalhador e contratante (RF01), solicitação com categoria e descrição (RF02) e painel para gerir o atendimento até a conclusão (RF03). O banner oficial detalha o catálogo do trabalhador, a escolha de profissional, o pedido direcionado, a comunicação, o histórico e a avaliação. Usar o banner como compromisso mínimo e o pré-projeto como referência da motivação inicial. O acesso público com contatos opcionais é uma evolução aprovada nesta conversa.
+
+2. De onde retomar
+
+• Repositório local em D:\TCC\bicocerto. Na conferência desta passagem, a branch era main, HEAD 2bf71e9. Havia arquivos modificados e novos fora do commit, inclusive telas do Android. Um clone de main pode conter menos funcionalidades que esta pasta.
+• Web em Next.js, Android em React Native/Expo, API REST compartilhada em Node.js/Express. Supabase Auth identifica os usuários. A API verifica identidade e permissões e usa PostgreSQL/Supabase para persistência. Web publicada em https://bicocerto.vercel.app e API em https://bicocerto-api.vercel.app, com rota /health. O Android usa APK de teste gerado por EAS, perfil preview.
+• Na versão local revisada, já há cadastro por perfil, catálogo, escolha de profissional, pedido direcionado, painel, histórico, conversa e avaliação. As alterações locais recentes também melhoraram o login e o cadastro Android, os rótulos dos estados, as confirmações de recusa/conclusão e a explicação ao trabalhador na página inicial web. Preservar esses arquivos, inclusive os ainda não rastreados pelo Git.
+• Pontos de entrada: backend/src/routes e backend/src/controllers para contratos e autenticação; web/src/app/trabalhadores para mural, perfil e pedido; mobile/src/navigation e mobile/src/screens para a navegação e os fluxos Android. Consultar web/AGENTS.md antes de editar a web. Conferir o esquema real e as migrações antes de assumir nomes de colunas.
+• Os autores relataram teste do fluxo web e comunicação entre perfis no app instalado. Na revisão local anterior, cinco testes do backend passaram com banco simulado, a tipagem mobile passou e a conferência de dependências Expo usou o mapa local. A web compilou com Webpack; o build padrão com Turbopack falhou localmente na etapa de CSS. Confirmar novamente após as alterações. O código local, a web publicada e o APK instalado podem representar revisões diferentes.
+• O ensaio integrado da próxima versão ainda está pendente. O autor está sem disponibilidade para testar agora. Avançar com verificações locais e deixar a parte que exige pessoas ou aparelhos identificada. Os materiais sustentam uma inspeção exploratória de acessibilidade e usabilidade; conclusões sobre impacto social exigem observação com o público.
+
+3. Plano aprovado, em ordem de entrega
+
+ENTREGA 1 — Descoberta pública e controle do contato
+Começar pela menor jornada completa: o trabalhador autoriza um canal, o perfil aparece no mural e um morador o abre pelo navegador sem conta. Reutilizar a mesma API no Android. Oferecer a quem inicia o app uma entrada “Encontrar profissional”, mantendo um acesso claro para entrar, oferecer trabalho ou acompanhar pedidos.
+
+No mural, perguntar “Qual serviço você precisa?”. Exibir os cinco atalhos em linguagem cotidiana e uma busca simples por profissional ou título de oferta. O cartão deve mostrar nome, serviço e botão “Ver perfil”. Se a busca vier vazia, mostrar o que foi buscado e oferecer “Ver todos os profissionais”.
+
+No perfil público, apresentar nome, serviços, cidade, descrição e avaliações existentes. O trabalhador decide separadamente se quer exibir “Ligar” e “Chamar no WhatsApp”, após conferir o número que será divulgado. Perfis antigos e novos começam com os contatos ocultos. Desativar uma opção deve remover a exposição correspondente também na resposta pública da API. Um telefone autorizado para WhatsApp pode ser identificado pelo destinatário ao abrir a conversa; explicar isso perto da escolha. Reutilizar os dados de cadastro com cuidado e retornar apenas os campos públicos necessários. Separar a leitura pública das operações privadas de conta, edição, histórico e pedidos.
+
+No perfil, oferecer “Fazer pedido pelo BicoCerto”. Se o visitante precisar entrar, devolver a pessoa ao profissional escolhido. Contato externo abre WhatsApp ou discador e não cria um pedido. Só um atendimento concluído pela plataforma dá acesso à avaliação.
+
+Aceite: em sessão anônima, encontrar e abrir o perfil por URL direta, inclusive com zero avaliações ou zero contatos públicos. Habilitar um canal, conferir a tela e o conteúdo retornado pela API, depois desabilitá-lo. Confirmar que os dados privados e os pedidos continuam exigindo as permissões corretas.
+
+ENTREGA 2 — Do perfil vazio ao primeiro cliente
+No painel vazio, explicar onde começar e oferecer “Adicionar serviço”. Para a primeira oferta, pedir categoria e nome do serviço, com exemplo concreto como “Troca de torneira”. Permitir completar a descrição depois. Após salvar, mostrar “Seu serviço foi publicado” e “Ver como ficou”. Disponibilizar “Compartilhar meu perfil”, usando uma URL HTTPS pública estável da web que abra também para quem não instalou o app.
+
+Quando houver pedidos, mostrar primeiro os que aguardam resposta, com nome do cliente, serviço, descrição e ação. Depois do aceite, deixar visíveis a conversa e a próxima etapa. Preservar pendente → aceito → em andamento → concluído, recusa pelo trabalhador enquanto pendente e cancelamento pelo contratante enquanto pendente ou aceito. Manter as regras na API, inclusive a proteção contra um aceite tardio de pedido cancelado.
+
+Aceite: um trabalhador parte de um perfil vazio, publica a oferta, abre a prévia e compartilha o link. Outra pessoa abre o link no navegador do celular e identifica o que ele faz e como contatá-lo. Mesmo sem contato público, ela consegue iniciar o caminho de pedido pela plataforma.
+
+ENTREGA 3 — Acabamento das cinco telas de demonstração
+Revisar mural, perfil público, cadastro de serviço, pedido e painel nas duas interfaces. Manter a identidade em verde-petróleo e fundo claro. Usar nomes consistentes, como “Meus pedidos”, “Ver perfil” e “Abrir conversa”. Indicar o serviço e a próxima ação antes de informações secundárias. Usar rótulos persistentes, texto junto aos ícones, áreas de toque confortáveis, contraste legível e estados descritos por palavras. Tratar carregamento, falha com recuperação, lista vazia e confirmação. Priorizar exemplos concretos e frases curtas.
+
+Aceite: concluir as tarefas principais com fonte ampliada sem perder botões ou textos essenciais. Na web, conferir foco visível e navegação por teclado. No Android, conferir nomes dos controles, ordem de leitura e opções selecionadas com leitor de tela quando houver aparelho. Registrar quais verificações foram realmente executadas.
+
+ENTREGA 4 — Validação e apresentação
+Roteiro de cinco minutos: o trabalhador publica “Troca de torneira” no Android e compartilha o perfil; o morador abre na web sem conta e encontra os contatos autorizados; escolhe fazer um pedido pelo BicoCerto; o trabalhador aceita; ambos conversam; o trabalhador inicia e conclui; o morador avalia. Reabrir o histórico para demonstrar persistência. Preparar dados fictícios próprios para demonstração. Se houver dois celulares, repetir o percurso principal previsto no banner. Com um participante que nunca usou o sistema, observar se consegue fazer a primeira oferta sem instrução, onde hesita e quais erros consegue corrigir.
+
+Aceite: anotar a revisão do código e as versões efetivamente usadas, plataformas, resultado de cada etapa e pendências. Diferenciar resultado de teste automatizado, ensaio integrado e observação com pessoa. Antes de atualizar produção, revisar alterações de banco, compatibilidade do APK já instalado e as verificações executadas.
+
+Se o prazo apertar, preservar primeiro o perfil público com controle de contato, o primeiro serviço compartilhável e o fluxo de atendimento que já existe. Rede social opcional, fotos de portfólio, mapa, pagamento, ranking, selo de verificação e novos recursos de chat ficam para outra etapa.

@@ -28,7 +28,7 @@ const CONFIG_STATUS: Record<
     classes: "bg-emerald-100 text-emerald-900 border-emerald-300",
   },
   recusado: {
-    texto: "Indisponível no momento",
+    texto: "Pedido recusado",
     icone: "✖️",
     classes: "bg-zinc-200 text-zinc-800 border-zinc-300",
   },

@@ -177,8 +177,8 @@ export default function ChatPedidoPage() {
         </section>
 
         {/* Formulário de envio */}
-        <form onSubmit={enviarMensagem} className="mt-4 flex gap-3">
-          <label htmlFor="campo-mensagem" className="sr-only">
+        <form onSubmit={enviarMensagem} className="mt-4 grid gap-3">
+          <label htmlFor="campo-mensagem" className="font-semibold">
             Digite sua mensagem
           </label>
           <input

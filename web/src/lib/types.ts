@@ -13,6 +13,7 @@ export type ServiceRequestStatus =
   | "cancelado";
 
 export interface ServiceRequest {
+  servico?: { titulo: string } | null;
   id: string;
   contratante_id: string;
   trabalhador_id: string | null;
@@ -42,6 +43,7 @@ export interface Message {
 
 // Trabalhador como aparece na busca (sem e-mail nem telefone).
 export interface WorkerResumo {
+  servicos: Pick<WorkerService, "titulo" | "subcategoria">[];
   id: string;
   nome: string;
   cidade: string;
@@ -56,11 +58,11 @@ export interface WorkerResumo {
 export interface WorkerService {
   id: string;
   trabalhador_id: string;
+  criado_em: string;
   categoria: ServiceCategory;
   subcategoria: string;
   titulo: string;
   descricao: string | null;
-  criado_em: string;
 }
 
 export interface WorkerReview {
@@ -71,6 +73,13 @@ export interface WorkerReview {
 
 // Perfil público completo: resumo + serviços + avaliações.
 export interface WorkerProfile extends WorkerResumo {
+  contatos: { ligacao?: string; whatsapp?: string };
   servicos: WorkerService[];
   avaliacoes: WorkerReview[];
+}
+
+export interface PreferenciasContato {
+  telefone: string;
+  divulgar_ligacao: boolean;
+  divulgar_whatsapp: boolean;
 }

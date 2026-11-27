@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { apiFetch } from "@/lib/api";
@@ -22,8 +22,17 @@ const CATEGORIAS = [
 ] as const;
 
 export default function CadastroPage() {
+  return <Suspense fallback={<p>Carregando…</p>}><Formulario /></Suspense>;
+}
+
+function Formulario() {
+  const busca = useSearchParams();
+  const parametro = busca.get("profissional") ?? "";
+  const id = /^[a-zA-Z0-9-]+$/.test(parametro) ? parametro : "";
+  const muralOuPedido = id ? `/trabalhadores/${id}/pedido` : "/trabalhadores";
+
   const router = useRouter();
-  const [role, setRole] = useState<Role>("contratante");
+  const [role, setRole] = useState<Role>(!id && busca.get("oferecer") === "1" ? "trabalhador" : "contratante");
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -32,6 +41,17 @@ export default function CadastroPage() {
   const [bio, setBio] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
+
+  const [completar, setCompletar] = useState(false);
+  const [aguardaEmail, setAguardaEmail] = useState(false);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        setCompletar(true);
+        setEmail(data.session.user.email ?? "");
+      }
+    });
+  }, []);
 
   function toggleCategoria(value: string) {
     setCategorias((prev) =>
@@ -52,8 +72,16 @@ export default function CadastroPage() {
 
     try {
       // 1. Cria o usuário no Supabase Auth.
-      const { error: signUpError } = await supabase.auth.signUp({ email, password: senha });
-      if (signUpError) throw signUpError;
+      const { data: sessao } = await supabase.auth.getSession();
+      if (!sessao.session) {
+        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password: senha });
+        if (error) throw error;
+        if (!data.session) {
+          setAguardaEmail(true);
+          return;
+        }
+        setCompletar(true);
+      }
 
       // 2. Cria a linha de perfil (worker/contractor) via API.
       await apiFetch("/api/users/profile", {
@@ -72,7 +100,7 @@ export default function CadastroPage() {
         ),
       });
 
-      router.push(role === "trabalhador" ? "/painel" : "/trabalhadores");
+      router.push(role === "trabalhador" ? "/painel" : muralOuPedido);
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Erro ao criar conta.");
     } finally {
@@ -82,7 +110,7 @@ export default function CadastroPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
-      <h1 className="text-3xl font-bold text-petroleo">Criar conta</h1>
+      <h1 className="text-3xl font-bold text-petroleo">{completar ? "Completar perfil" : "Criar conta"}</h1>
       <p className="mt-2 text-zinc-700">Escolha como você quer usar o BicoCerto.</p>
 
       <div
@@ -147,6 +175,7 @@ export default function CadastroPage() {
             E-mail
           </label>
           <input
+            disabled={completar}
             id="email"
             type="email"
             autoComplete="email"
@@ -162,6 +191,7 @@ export default function CadastroPage() {
             Senha (mínimo de 6 caracteres)
           </label>
           <input
+            disabled={completar}
             id="senha"
             type="password"
             autoComplete="new-password"
@@ -219,6 +249,7 @@ export default function CadastroPage() {
           </>
         )}
 
+        {aguardaEmail && <p role="status">Confirme o e-mail e use o botão Entrar abaixo para completar seu perfil.</p>}
         {erro && (
           <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
             {erro}
@@ -227,16 +258,16 @@ export default function CadastroPage() {
 
         <button
           type="submit"
-          disabled={carregando}
+          disabled={carregando || aguardaEmail}
           className="min-h-12 rounded-full bg-ambar text-lg font-bold text-zinc-900 hover:bg-ambar-escuro disabled:opacity-50"
         >
-          {carregando ? "Criando conta..." : "Criar conta"}
+          {carregando ? "Salvando…" : completar ? "Salvar perfil" : "Criar conta"}
         </button>
       </form>
 
       <p className="mt-6 text-center">
         Já tem conta?{" "}
-        <Link href="/login" className="font-bold text-petroleo underline">
+        <Link href={id ? "/login?profissional=" + id : "/login"} className="font-bold text-petroleo underline">
           Entrar
         </Link>
       </p>

@@ -1,90 +1,133 @@
-import { useCallback, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import type { ServiceCategory, WorkerSummary } from "../lib/types";
+import type { ServiceCategory, WorkerProfile } from "../lib/types";
 import { apiFetch } from "../lib/api";
+import { CATEGORIAS, nomeTipo } from "../lib/categorias";
 import BottomMenu from "../components/BottomMenu";
 import { ui } from "../lib/ui";
 
-const CATEGORIAS = {
-  manutencao_residencial: { nome: "Manutenção residencial", tipos: ["eletrica", "hidraulica", "pequenos_reparos"] },
-  servicos_domesticos: { nome: "Serviços domésticos", tipos: ["faxina", "jardinagem"] },
-};
-
-export default function SolicitarServicoScreen({ navigation }: NativeStackScreenProps<RootStackParamList, "SolicitarServico">) {
+export default function SolicitarServicoScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, "SolicitarServico">) {
   const [categoria, setCategoria] = useState<ServiceCategory>("manutencao_residencial");
   const [subcategoria, setSubcategoria] = useState("eletrica");
-  const [trabalhadores, setTrabalhadores] = useState<WorkerSummary[]>([]);
-  const [selecionado, setSelecionado] = useState<string | null>(null);
+  const selecionado = route.params.profissional;
+  const [perfil, setPerfil] = useState<WorkerProfile | null>(null);
+  const [erroPerfil, setErroPerfil] = useState<string | null>(null);
+  const [tentativaPerfil, setTentativaPerfil] = useState(0);
+  const [servicoId, setServicoId] = useState<string | null>(null);
   const [descricao, setDescricao] = useState("");
-  const [carregando, setCarregando] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const [tentativa, setTentativa] = useState(0);
+  const envioEmCurso = useRef(false);
 
-  useFocusEffect(useCallback(() => {
-    let ativo = true;
-    setCarregando(true); setErro(null);
-    apiFetch<WorkerSummary[]>("/api/workers").then(data => {
-      if (ativo) { setTrabalhadores(data); setSelecionado(null); }
-    }).catch(err => { if (ativo) setErro(err.message); })
-      .finally(() => { if (ativo) setCarregando(false); });
-    return () => { ativo = false; };
-  }, [tentativa]));
+  useEffect(() => {
+    setPerfil(null);
+    setErroPerfil(null);
+    setServicoId(null);
+    if (!selecionado) return;
+
+    const controller = new AbortController();
+    apiFetch<WorkerProfile>(`/api/workers/${selecionado}`, { signal: controller.signal })
+      .then((dados) => {
+        if (controller.signal.aborted) return;
+        setPerfil(dados);
+        setServicoId(dados.servicos[0]?.id ?? null);
+        const inicial = dados.categorias[0];
+        setCategoria(inicial);
+        setSubcategoria(CATEGORIAS[inicial].tipos[0].id);
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) setErroPerfil(err instanceof Error ? err.message : "Erro ao abrir o perfil.");
+      });
+    return () => controller.abort();
+  }, [selecionado, tentativaPerfil]);
+
+  const perfilSelecionado = perfil?.id === selecionado ? perfil : null;
 
   async function enviar() {
-    if (!selecionado) { setErro("Escolha um trabalhador."); return; }
+    if (!perfilSelecionado || envioEmCurso.current) return;
     if (descricao.trim().length < 10) { setErro("Descreva a demanda com pelo menos 10 caracteres."); return; }
+    envioEmCurso.current = true;
     setEnviando(true); setErro(null);
     try {
       await apiFetch("/api/service-requests", { method: "POST", body: JSON.stringify({
-        trabalhador_id: selecionado, categoria, subcategoria, descricao: descricao.trim(),
+        trabalhador_id: perfilSelecionado.id,
+        descricao: descricao.trim(),
+        ...(servicoId ? { servico_id: servicoId } : { categoria, subcategoria }),
       }) });
       setDescricao("");
       navigation.reset({ index: 0, routes: [{ name: "MinhasSolicitacoes" }] });
     } catch (err) { setErro(err instanceof Error ? err.message : "Erro ao enviar pedido."); }
-    finally { setEnviando(false); }
+    finally { envioEmCurso.current = false; setEnviando(false); }
   }
 
-  const disponiveis = trabalhadores.filter(t => t.categorias.includes(categoria));
   return <View style={ui.tela}>
     <ScrollView contentContainerStyle={ui.conteudo} keyboardShouldPersistTaps="handled">
       <Text style={ui.titulo}>Solicitar serviço</Text>
-      <Text>Escolha o tipo de serviço e para quem deseja enviar o pedido.</Text>
-      <Text style={ui.rotulo}>Categoria</Text>
-      {(Object.keys(CATEGORIAS) as ServiceCategory[]).map(c => <Pressable key={c} accessibilityRole="radio"
-        accessibilityState={{ checked: categoria === c }} disabled={enviando}
-        style={[ui.card, categoria === c && ui.selecionado]} onPress={() => {
-          setCategoria(c); setSubcategoria(CATEGORIAS[c].tipos[0]); setSelecionado(null); setErro(null);
-        }}><Text>{CATEGORIAS[c].nome}</Text></Pressable>)}
-      <Text style={ui.rotulo}>Tipo de serviço</Text>
-      {CATEGORIAS[categoria].tipos.map(s => <Pressable key={s} accessibilityRole="radio"
-        accessibilityState={{ checked: subcategoria === s }} disabled={enviando}
-        style={[ui.card, subcategoria === s && ui.selecionado]} onPress={() => setSubcategoria(s)}>
-        <Text>{s.replaceAll("_", " ")}</Text></Pressable>)}
-      <Text style={ui.rotulo}>Trabalhador</Text>
-      {carregando && <ActivityIndicator accessibilityLabel="Buscando trabalhadores" />}
-      {!carregando && disponiveis.length === 0 && <Text>Nenhum trabalhador nesta categoria.</Text>}
-      <Pressable accessibilityRole="button" disabled={carregando || enviando} onPress={() => setTentativa(t => t + 1)}><Text>Atualizar trabalhadores</Text></Pressable>
-      {disponiveis.map(t => <Pressable key={t.id} accessibilityRole="radio" disabled={enviando}
-        accessibilityState={{ checked: selecionado === t.id }} onPress={() => setSelecionado(t.id)}
-        style={[ui.card, selecionado === t.id && ui.selecionado]}>
-        <Text style={ui.rotulo}>{t.nome}</Text><Text>{t.cidade}</Text>
-        {!!t.bio && <Text>{t.bio}</Text>}
-        <Text>{t.nota_media === null ? "Sem avaliações" : `Nota ${t.nota_media} • ${t.total_avaliacoes} avaliações`}</Text>
-      </Pressable>)}
-      <Text style={ui.rotulo}>Descreva o que precisa</Text>
-      <TextInput accessibilityLabel="Descrição da demanda" style={[ui.campo, { minHeight: 100, textAlignVertical: "top" }]}
-        value={descricao} onChangeText={setDescricao} multiline editable={!enviando} maxLength={3000}
-        placeholder="Ex.: preciso trocar a torneira da cozinha que está vazando." />
-      {erro && <Text accessibilityRole="alert" style={ui.erro}>{erro}</Text>}
-      <Pressable accessibilityRole="button" style={ui.botao} disabled={enviando || carregando || !selecionado} onPress={enviar}>
-        <Text style={ui.textoBotao}>{enviando ? "Enviando..." : "Enviar pedido"}</Text></Pressable>
+      {selecionado && !perfilSelecionado && (erroPerfil ? <>
+        <Text accessibilityRole="alert" style={ui.erro}>{erroPerfil}</Text>
+        <Pressable accessibilityRole="button" style={ui.card} onPress={() => setTentativaPerfil((n) => n + 1)}>
+          <Text>Tentar abrir perfil novamente</Text>
+        </Pressable>
+      </> : <ActivityIndicator accessibilityLabel="Carregando perfil e catálogo" />)}
+      {perfilSelecionado && <>
+        <View style={ui.card}>
+          <Text style={ui.rotulo}>{perfilSelecionado.nome}</Text>
+          <Text>{perfilSelecionado.cidade}</Text>
+          <Text>{perfilSelecionado.categorias.map((id) => CATEGORIAS[id].nome).join(" · ")}</Text>
+          {!!perfilSelecionado.bio && <Text>{perfilSelecionado.bio}</Text>}
+        </View>
+        <Text style={ui.rotulo}>Catálogo de {perfilSelecionado.nome}</Text>
+        {perfilSelecionado.servicos.length === 0 && <Text>Nenhuma oferta cadastrada.</Text>}
+        {perfilSelecionado.servicos.map((servico) => <Pressable
+          key={servico.id}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: servicoId === servico.id }}
+          disabled={enviando}
+          style={[ui.card, servicoId === servico.id && ui.selecionado]}
+          onPress={() => { setServicoId(servico.id); setErro(null); }}
+        >
+          <Text style={ui.rotulo}>{servico.titulo}</Text>
+          <Text>{nomeTipo(servico.categoria, servico.subcategoria)}</Text>
+          {!!servico.descricao && <Text>{servico.descricao}</Text>}
+        </Pressable>)}
+        <Pressable accessibilityRole="radio" accessibilityState={{ checked: servicoId === null }} disabled={enviando}
+          style={[ui.card, servicoId === null && ui.selecionado]} onPress={() => { setServicoId(null); setErro(null); }}>
+          <Text>Outro serviço desta categoria</Text>
+        </Pressable>
+        {servicoId === null && <>
+          <Text style={ui.rotulo}>Categoria</Text>
+          {perfilSelecionado.categorias.map(c => <Pressable key={c} accessibilityRole="radio" accessibilityState={{ checked: categoria === c }}
+            disabled={enviando} style={[ui.card, categoria === c && ui.selecionado]}
+            onPress={() => { setCategoria(c); setSubcategoria(CATEGORIAS[c].tipos[0].id); }}><Text>{CATEGORIAS[c].nome}</Text></Pressable>)}
+          <Text style={ui.rotulo}>Tipo de serviço</Text>
+          {CATEGORIAS[categoria].tipos.map((tipo) => <Pressable key={tipo.id} accessibilityRole="radio"
+            accessibilityState={{ checked: subcategoria === tipo.id }} disabled={enviando}
+            style={[ui.card, subcategoria === tipo.id && ui.selecionado]} onPress={() => setSubcategoria(tipo.id)}>
+            <Text>{tipo.nome}</Text>
+          </Pressable>)}
+        </>}
+        <Text style={ui.rotulo}>Descreva o que precisa</Text>
+        <TextInput accessibilityLabel="Descrição da demanda" style={[ui.campo, { minHeight: 100, textAlignVertical: "top" }]}
+          value={descricao} onChangeText={setDescricao} multiline editable={!enviando} maxLength={3000}
+          placeholder="Ex.: preciso trocar a torneira da cozinha que está vazando." />
+        {erro && <Text accessibilityRole="alert" style={ui.erro}>{erro}</Text>}
+        <Pressable accessibilityRole="button" style={ui.botao} disabled={enviando} onPress={enviar}>
+          <Text style={ui.textoBotao}>{enviando ? "Enviando…" : "Enviar pedido"}</Text>
+        </Pressable>
+        <Text style={ui.rotulo}>Avaliações do profissional</Text>
+        {perfilSelecionado.avaliacoes.length === 0 && <Text>Ainda sem avaliações.</Text>}
+        {perfilSelecionado.avaliacoes.map((avaliacao, indice) => <View key={`${avaliacao.criado_em}-${indice}`} style={ui.card}>
+          <Text style={ui.rotulo}>Nota {avaliacao.nota} de 5</Text>
+          {!!avaliacao.comentario && <Text>{avaliacao.comentario}</Text>}
+          <Text>{new Date(avaliacao.criado_em).toLocaleDateString("pt-BR")}</Text>
+        </View>)}
+      </>}
+      {!perfilSelecionado && erro && <Text accessibilityRole="alert" style={ui.erro}>{erro}</Text>}
     </ScrollView>
     <BottomMenu activeScreen="SolicitarServico" items={[
-      { screen: "SolicitarServico", label: "Solicitar" }, { screen: "MinhasSolicitacoes", label: "Meus pedidos" },
+      { screen: "Mural", label: "Encontrar profissional" }, { screen: "MinhasSolicitacoes", label: "Meus pedidos" },
     ]} />
   </View>;
 }

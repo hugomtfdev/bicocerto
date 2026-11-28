@@ -30,7 +30,7 @@ bicocerto/
 ### 1. Supabase
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. Se o banco ainda não existir, em **SQL Editor**, rode o script de `docs/DER.md` (cria seis tabelas). Em uma base já configurada, preserve as tabelas existentes. Para esta versão, aplique a [migração dos contatos públicos](backend/migrations/20261126_contatos_publicos.sql) depois do esquema inicial.
+2. Se o banco ainda não existir, em **SQL Editor**, rode o script de `docs/DER.md` (cria seis tabelas). Em uma base já configurada, preserve as tabelas existentes. Para esta versão, aplique a [migração da preferência por WhatsApp](backend/migrations/20261128_preferencia_whatsapp.sql) depois do esquema inicial.
 3. Em **Settings**, anote:
    - **API Keys → Publishable and secret API keys**: `Publishable key`
      (`sb_publishable_...`) e `Secret key` (`sb_secret_...`)
@@ -108,4 +108,4 @@ Se o Turbopack apresentar erro neste Windows, usar `npm run dev -- --webpack` ou
 | `mobile/` | `npm run check` | compatibilidade de dependências e TypeScript |
 | `mobile/` | `npx expo export --platform android` | gera bundle Android com Hermes |
 
-O mural e os perfis abrem sem conta. O trabalhador escolhe separadamente se deseja divulgar ligação e WhatsApp. O [registro de validação e roteiro da banca](docs/validacao.md) descreve a aplicação da migração e os testes locais.
+O mural e os perfis abrem sem conta. O trabalhador pode informar no perfil que prefere conversar pelo WhatsApp. O [registro de validação e roteiro da banca](docs/validacao.md) descreve a aplicação da migração e os testes locais.

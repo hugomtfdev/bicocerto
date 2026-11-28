@@ -65,13 +65,7 @@ export interface Review {
 }
 
 export interface WorkerProfile extends WorkerSummary {
-  contatos: { ligacao?: string; whatsapp?: string };
+  prefere_whatsapp?: true;
   servicos: WorkerService[];
   avaliacoes: (Review & { criado_em: string })[];
-}
-
-export interface PreferenciasContato {
-  telefone: string;
-  divulgar_ligacao: boolean;
-  divulgar_whatsapp: boolean;
 }

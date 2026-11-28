@@ -3,14 +3,14 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import ContatosPerfil from "@/components/contatos-perfil";
+import PreferenciaWhatsApp from "@/components/preferencia-whatsapp";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
 import Nota from "@/components/nota";
 import { apiFetch } from "@/lib/api";
 import { CATEGORIAS, nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
 import { useExigirLogin } from "@/lib/use-exigir-login";
-import type { PreferenciasContato, ServiceCategory, WorkerProfile, WorkerService } from "@/lib/types";
+import type { ServiceCategory, WorkerProfile, WorkerService } from "@/lib/types";
 
 // Tela onde o próprio trabalhador edita sua apresentação (bio e categorias)
 // e monta o seu "cardápio" de serviços específicos (sem preço, pois o valor
@@ -38,7 +38,6 @@ export default function MeuPerfilPage() {
   const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
 
   // Campos de edição do perfil (PUT /api/workers/me)
-  const [contatos, setContatos] = useState<PreferenciasContato | null>(null);
   const [publicado, setPublicado] = useState(false);
   const [compartilhamento, setCompartilhamento] = useState("");
   const [editando, setEditando] = useState("");
@@ -64,7 +63,7 @@ export default function MeuPerfilPage() {
       setErroCarregamento(null);
       try {
         // 1. Descobre quem está logado e se realmente é trabalhador.
-        const eu = await apiFetch<PreferenciasContato & { id: string; role: "trabalhador" | "contratante" }>(
+        const eu = await apiFetch<{ id: string; role: "trabalhador" | "contratante" }>(
           "/api/users/me"
         );
         if (eu.role !== "trabalhador") {
@@ -74,7 +73,6 @@ export default function MeuPerfilPage() {
 
         // 2. Busca o perfil completo (com lista de serviços e avaliações).
         const dados = await apiFetch<WorkerProfile>(`/api/workers/${eu.id}`);
-        setContatos({ telefone: eu.telefone, divulgar_ligacao: eu.divulgar_ligacao === true, divulgar_whatsapp: eu.divulgar_whatsapp === true });
         setPerfil(dados);
         setBio(dados.bio ?? "");
         setCategorias(dados.categorias);
@@ -262,7 +260,7 @@ export default function MeuPerfilPage() {
               <button className="acao" onClick={() => compartilhar(perfil.id)}>Compartilhar meu perfil</button>
               <span role="status">{compartilhamento}</span>
             </div>
-            {contatos && <ContatosPerfil inicial={contatos} />}
+            <PreferenciaWhatsApp inicial={perfil.prefere_whatsapp === true} />
 
             {/* Formulário de Apresentação e Categorias */}
             <section className="rounded-2xl border-2 border-zinc-200 bg-white p-6 shadow-sm">

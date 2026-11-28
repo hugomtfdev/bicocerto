@@ -6,13 +6,6 @@ import { SUBCATEGORIAS_POR_CATEGORIA, type ServiceCategory } from "../types";
 
 const COLUNAS_PUBLICAS = "id, nome, cidade, categorias, bio, criado_em";
 
-function numeroBrasileiro(valor: unknown): string | null {
-  if (typeof valor !== "string" || !/^[+\d\s().-]+$/.test(valor)) return null;
-  const digitos = valor.replace(/\D/g, "");
-  const local = /^55\d{10,11}$/.test(digitos) ? digitos.slice(2) : digitos;
-  return /^[1-9]\d{9,10}$/.test(local) ? "+55" + local : null;
-}
-
 function paraBusca(valor: string) {
   return valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
@@ -78,7 +71,7 @@ export async function getWorker(req: Request, res: Response, next: NextFunction)
       throw new HttpError(404, "Trabalhador não encontrado.");
     }
     const { data: worker, error } = await supabase.from("workers")
-      .select("id, nome, cidade, categorias, bio, criado_em, telefone, divulgar_ligacao, divulgar_whatsapp").eq("id", id).maybeSingle();
+      .select("id, nome, cidade, categorias, bio, criado_em, prefere_whatsapp").eq("id", id).maybeSingle();
     if (error) throw new HttpError(503, "Não foi possível carregar o perfil.");
     if (!worker) throw new HttpError(404, "Trabalhador não encontrado.");
 
@@ -88,17 +81,13 @@ export async function getWorker(req: Request, res: Response, next: NextFunction)
     ]);
 
     if (servicos.error || avaliacoes.error) throw new HttpError(503, "Não foi possível carregar serviços e avaliações.");
-    const numero = numeroBrasileiro(worker.telefone);
     res.set("Cache-Control", "no-store");
     const listaAvaliacoes = avaliacoes.data ?? [];
 
     return res.json({
       id: worker.id, nome: worker.nome, cidade: worker.cidade,
       categorias: worker.categorias, bio: worker.bio, criado_em: worker.criado_em,
-      contatos: {
-        ...(numero && worker.divulgar_ligacao === true ? { ligacao: "tel:" + numero } : {}),
-        ...(numero && worker.divulgar_whatsapp === true ? { whatsapp: "https://wa.me/" + numero.slice(1) } : {}),
-      },
+      ...(worker.prefere_whatsapp === true ? { prefere_whatsapp: true } : {}),
       servicos: servicos.data ?? [],
       avaliacoes: listaAvaliacoes,
       nota_media: calcularMedia(listaAvaliacoes.map((a) => a.nota)),
@@ -118,16 +107,16 @@ async function exigirTrabalhador(userId: string) {
 }
 
 // PUT /api/workers/me
-// O trabalhador edita a própria bio e as categorias que atende.
+// O trabalhador edita sua apresentação, categorias e preferência de contato.
 export async function updateMyWorkerProfile(req: Request, res: Response, next: NextFunction) {
   try {
     const user = (req as AuthenticatedRequest).user;
     await exigirTrabalhador(user.id);
 
-    const { bio, categorias } = req.body;
+    const { bio, categorias, prefere_whatsapp } = req.body ?? {};
 
     // Só mexemos no que foi enviado
-    const mudancas: { bio?: string | null; categorias?: ServiceCategory[] } = {};
+    const mudancas: { bio?: string | null; categorias?: ServiceCategory[]; prefere_whatsapp?: boolean } = {};
 
     if (bio !== undefined) {
       if (bio !== null && (typeof bio !== "string" || bio.length > 500)) {
@@ -144,8 +133,15 @@ export async function updateMyWorkerProfile(req: Request, res: Response, next: N
       mudancas.categorias = categorias;
     }
 
+    if (prefere_whatsapp !== undefined) {
+      if (typeof prefere_whatsapp !== "boolean") {
+        throw new HttpError(400, "Informe se prefere conversar pelo WhatsApp.");
+      }
+      mudancas.prefere_whatsapp = prefere_whatsapp;
+    }
+
     if (Object.keys(mudancas).length === 0) {
-      throw new HttpError(400, "Envie 'bio' e/ou 'categorias' para atualizar.");
+      throw new HttpError(400, "Escolha o que deseja atualizar no seu perfil.");
     }
 
     const { data, error } = await supabase
@@ -224,28 +220,6 @@ export async function deleteMyService(req: Request, res: Response, next: NextFun
     if (error) throw new HttpError(400, error.message);
     if (!data) throw new HttpError(404, "Serviço não encontrado.");
 
-    return res.status(204).send();
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function updateMyContacts(req: Request, res: Response, next: NextFunction) {
-  try {
-    const { id } = (req as AuthenticatedRequest).user;
-    const { telefone, divulgar_ligacao, divulgar_whatsapp } = req.body;
-    if (typeof divulgar_ligacao !== "boolean" || typeof divulgar_whatsapp !== "boolean") {
-      throw new HttpError(400, "Confira as duas opções de contato.");
-    }
-    const numero = numeroBrasileiro(telefone);
-    if ((divulgar_ligacao || divulgar_whatsapp) && !numero) {
-      throw new HttpError(400, "Confira o telefone com DDD antes de divulgá-lo.");
-    }
-    const { data, error } = await supabase.from("workers").update({
-      divulgar_ligacao, divulgar_whatsapp, ...(numero ? { telefone: numero } : {}),
-    }).eq("id", id).select("id").maybeSingle();
-    if (error) throw new HttpError(503, "Não foi possível salvar seus contatos.");
-    if (!data) throw new HttpError(403, "Apenas trabalhadores podem editar seus contatos.");
     return res.status(204).send();
   } catch (err) {
     next(err);

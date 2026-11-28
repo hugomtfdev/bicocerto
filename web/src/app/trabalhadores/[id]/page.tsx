@@ -60,13 +60,9 @@ export default function PerfilTrabalhadorPage() {
               </p>
               {perfil.bio && <p className="mt-4 text-lg text-zinc-800">{perfil.bio}</p>}
 
-              <div className="mt-5 flex flex-wrap justify-center gap-3">
-                {perfil.contatos?.ligacao && <a className="acao" href={perfil.contatos.ligacao}>Ligar</a>}
-                {perfil.contatos?.whatsapp && <a className="acao" href={perfil.contatos.whatsapp}>Chamar no WhatsApp</a>}
-              </div>
-              <p className="mt-2 text-zinc-700">{perfil.contatos?.ligacao || perfil.contatos?.whatsapp
-                ? "O contato direto não registra um pedido."
-                : "Este profissional recebe pedidos pelo BicoCerto."}</p>
+              {perfil.prefere_whatsapp && (
+                <p className="mt-4 font-semibold text-petroleo">Prefere conversar pelo WhatsApp</p>
+              )}
               <Link
                 href={`/trabalhadores/${perfil.id}/pedido`}
                 className="mt-6 flex min-h-14 w-full items-center justify-center rounded-full bg-ambar px-6 text-xl font-bold text-zinc-900 hover:bg-ambar-escuro"

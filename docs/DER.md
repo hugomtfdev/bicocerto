@@ -30,9 +30,8 @@ Cada usuário do Supabase Auth corresponde a uma linha em `workers` ou em
 | id | uuid | PK, igual ao id em `auth.users` |
 | nome | text | |
 | email | text | |
-| telefone | text | Privado. O dono confere o número ao escolher os contatos públicos. |
-| divulgar_ligacao | boolean | Migração de contatos, padrão falso |
-| divulgar_whatsapp | boolean | Migração de contatos, padrão falso |
+| telefone | text | Privado. |
+| prefere_whatsapp | boolean | Preferência opcional no perfil, padrão falso |
 | cidade | text | |
 | categorias | text[] | ex.: `{manutencao_residencial}` |
 | bio | text | opcional |
@@ -100,7 +99,7 @@ Cada usuário do Supabase Auth corresponde a uma linha em `workers` ou em
 
 ## Esquema inicial
 
-Após o script inicial, aplique a [migração de contatos públicos](../backend/migrations/20261126_contatos_publicos.sql). A migração também atende uma base que já contém as seis tabelas abaixo.
+Após o script inicial, aplique a [migração da preferência por WhatsApp](../backend/migrations/20261128_preferencia_whatsapp.sql). A migração também atende uma base que já contém as seis tabelas abaixo.
 
 Executado no SQL Editor do Supabase (Project → SQL Editor → New query).
 

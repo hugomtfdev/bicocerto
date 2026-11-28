@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Linking, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
@@ -24,9 +24,6 @@ export default function PerfilPublicoScreen({ route, navigation }: NativeStackSc
     return () => controller.abort();
   }, [id, tentativa]));
 
-  function abrir(url: string) {
-    Linking.openURL(url).catch(() => Alert.alert("Não foi possível abrir o contato", "Confira se há um aplicativo disponível neste aparelho."));
-  }
   return <ScrollView style={ui.tela} contentContainerStyle={ui.conteudo}>
     {erro ? <><Text accessibilityRole="alert">{erro}</Text><Acao texto="Tentar novamente" onPress={() => setTentativa(n => n + 1)} /></>
       : !perfil ? <ActivityIndicator accessibilityLabel="Carregando perfil" /> : <>
@@ -38,9 +35,7 @@ export default function PerfilPublicoScreen({ route, navigation }: NativeStackSc
       {perfil.servicos.length === 0 && <Text>Ainda sem ofertas. Você pode descrever o que precisa em um pedido.</Text>}
       {perfil.servicos.map(s => <View key={s.id} style={ui.card}><Text style={ui.rotulo}>{s.titulo}</Text>
         {!!s.descricao && <Text>{s.descricao}</Text>}</View>)}
-      {perfil.contatos?.ligacao && <Acao texto="Ligar" onPress={() => abrir(perfil.contatos.ligacao!)} />}
-      {perfil.contatos?.whatsapp && <Acao texto="Chamar no WhatsApp" onPress={() => abrir(perfil.contatos.whatsapp!)} />}
-      <Text>{perfil.contatos?.ligacao || perfil.contatos?.whatsapp ? "O contato direto não registra um pedido." : "Este profissional recebe pedidos pelo BicoCerto."}</Text>
+      {perfil.prefere_whatsapp && <Text style={ui.rotulo}>Prefere conversar pelo WhatsApp</Text>}
       <Acao texto="Fazer pedido pelo BicoCerto" onPress={() => navigation.push("Login", { profissional: id })} />
       <Text accessibilityRole="header" style={ui.rotulo}>Avaliações</Text>
       {!perfil.avaliacoes.length && <Text>Ainda sem avaliações.</Text>}

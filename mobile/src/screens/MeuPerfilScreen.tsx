@@ -3,11 +3,11 @@ import { ActivityIndicator, Alert, Share, Pressable, ScrollView, Text, TextInput
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import Acao from "../components/Acao";
-import ContatosPerfil from "../components/ContatosPerfil";
+import PreferenciaWhatsApp from "../components/PreferenciaWhatsApp";
 import BottomMenu from "../components/BottomMenu";
 import { apiFetch } from "../lib/api";
 import { CATEGORIAS, IDS_CATEGORIAS, nomeTipo } from "../lib/categorias";
-import type { PreferenciasContato, ServiceCategory, WorkerProfile, WorkerService } from "../lib/types";
+import type { ServiceCategory, WorkerProfile, WorkerService } from "../lib/types";
 import { ui } from "../lib/ui";
 
 const MENU_TRABALHADOR = [
@@ -16,7 +16,6 @@ const MENU_TRABALHADOR = [
 ];
 
 export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<RootStackParamList, "MeuPerfil">) {
-  const [contatos, setContatos] = useState<PreferenciasContato | null>(null);
   const [editando, setEditando] = useState("");
   const [detalhes, setDetalhes] = useState("");
   const [perfil, setPerfil] = useState<WorkerProfile | null>(null);
@@ -41,12 +40,11 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
       setCarregando(true);
       setErro(null);
       try {
-        const conta = await apiFetch<PreferenciasContato & { id: string; role: string }>("/api/users/me", options);
+        const conta = await apiFetch<{ id: string; role: string }>("/api/users/me", options);
         if (controller.signal.aborted) return;
         if (conta.role !== "trabalhador") throw new Error("Apenas trabalhadores podem editar o catálogo.");
         const dados = await apiFetch<WorkerProfile>(`/api/workers/${conta.id}`, options);
         if (controller.signal.aborted) return;
-        setContatos({ telefone: conta.telefone, divulgar_ligacao: conta.divulgar_ligacao === true, divulgar_whatsapp: conta.divulgar_whatsapp === true });
         setPerfil(dados);
         setBio(dados.bio ?? "");
         setCategorias(dados.categorias);
@@ -167,7 +165,7 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
           const url = new URL("/trabalhadores/" + perfil.id, base).href;
           Share.share({ message: url }).catch(() => setErro("Não foi possível compartilhar. Tente novamente."));
         }} />
-        {contatos && <ContatosPerfil inicial={contatos} />}
+        <PreferenciaWhatsApp inicial={perfil.prefere_whatsapp === true} />
 
         <Text style={ui.rotulo}>Apresentação</Text>
         <TextInput accessibilityLabel="Apresentação" style={ui.campo} value={bio} onChangeText={setBio}

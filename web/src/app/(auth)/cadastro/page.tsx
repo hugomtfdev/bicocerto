@@ -157,7 +157,7 @@ function Formulario() {
 
         <div className="flex flex-col gap-2">
           <label htmlFor="telefone" className="font-semibold">
-            Telefone ou WhatsApp
+            Telefone
           </label>
           <input
             id="telefone"

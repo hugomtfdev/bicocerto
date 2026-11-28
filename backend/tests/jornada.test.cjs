@@ -18,53 +18,50 @@ test("jornada de Morro Agudo pela API HTTP com dados fictícios", async t => {
     assert.equal(result.status, status, path + " " + JSON.stringify(result.body));
     return result.body;
   }
-  async function contatos(ligar, whatsapp, user = worker, status = 204) {
-    return chamar(status, "workers/me/contatos", "PUT", user, {
-      divulgar_ligacao: ligar, divulgar_whatsapp: whatsapp, telefone,
-    });
+  function preferencia(ativa, user = worker, status = 200) {
+    return chamar(status, "workers/me", "PUT", user, { prefere_whatsapp: ativa });
   }
 
-  await t.test("a conta é privada e o cadastro ignora consentimento injetado", async () => {
+  await t.test("a conta é privada e o cadastro ignora preferência enviada no cadastro", async () => {
     for (const [user, role] of [[worker, "trabalhador"], [morador, "contratante"], [vizinho, "contratante"]]) {
       await chamar(201, "users/profile", "POST", user, { nome: "Pessoa de teste", role, telefone,
-        categorias: [categoria], divulgar_ligacao: true, divulgar_whatsapp: true });
+        categorias: [categoria], prefere_whatsapp: true });
     }
     assert.equal((await chamar(200, "users/me", "GET", worker)).telefone, telefone);
     const publico = await chamar(200, perfil);
-    assert.deepEqual(publico.contatos, {});
+    assert.equal(publico.prefere_whatsapp, undefined);
     assert.deepEqual(publico.avaliacoes, []);
     assert.deepEqual(publico.servicos, []);
     assert.equal(publico.nota_media, null);
     assert.equal(publico.email, undefined);
     assert.equal(publico.telefone, undefined);
     for (const [path, method] of [
-      ["users/me","GET"], ["workers/me","PUT"], ["workers/me/contatos","PUT"], ["workers/me/services","POST"],
+      ["users/me","GET"], ["workers/me","PUT"], ["workers/me/services","POST"],
       ["service-requests","POST"], ["service-requests/mine","GET"], ["service-requests/worker-panel","GET"],
       ["service-requests/x/messages","GET"], ["service-requests/x/messages","POST"], ["service-requests/x/review","POST"],
       ["service-requests/x/status","PATCH"],
     ]) await chamar(401, path, method);
-    await contatos(true, true, vizinho, 403);
+    await preferencia(true, vizinho, 403);
   });
 
-  await t.test("cada canal só aparece enquanto autorizado e o mural nunca retorna o número", async () => {
-    for (const [ligar, whatsapp] of [[true,false], [true,true], [false,true], [false,false]]) {
-      await contatos(ligar, whatsapp);
+  await t.test("a preferência aparece apenas quando ativa e o telefone continua privado", async () => {
+    for (const ativa of [true, false]) {
+      await preferencia(ativa);
+      await chamar(200, "workers/me", "PUT", worker, { bio: "Atendo em Morro Agudo." });
       const res = await api.chamar(perfil);
       assert.equal(res.headers.get("cache-control"), "no-store");
-      assert.deepEqual(res.body.contatos, {
-        ...(ligar && { ligacao: "tel:+5516000000000" }),
-        ...(whatsapp && { whatsapp: "https://wa.me/5516000000000" }),
-      });
+      assert.equal(res.body.prefere_whatsapp, ativa ? true : undefined);
       assert.equal(res.body.telefone, undefined);
-      assert.equal(res.body.divulgar_ligacao, undefined);
+      assert.equal(res.body.contatos, undefined);
       const [resumo] = await chamar(200, "workers");
       assert.equal(resumo.telefone, undefined);
       assert.equal(resumo.email, undefined);
-      assert.equal(resumo.contatos, undefined);
-      if (!ligar && !whatsapp) assert.ok(!JSON.stringify(res.body).includes("5516000000000"));
+      assert.equal(resumo.prefere_whatsapp, undefined);
+      const privado = await chamar(200, "users/me", "GET", worker);
+      assert.equal(privado.telefone, telefone);
+      assert.equal(privado.prefere_whatsapp, ativa);
     }
-    await contatos("false", false, worker, 400);
-    await chamar(400, "workers/me/contatos", "PUT", worker, { telefone: "inválido", divulgar_ligacao: true, divulgar_whatsapp: false });
+    await preferencia("false", worker, 400);
     assert.deepEqual(await chamar(200, "service-requests/worker-panel", "GET", worker), []);
   });
 

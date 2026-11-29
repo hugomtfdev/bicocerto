@@ -11,6 +11,8 @@ Worker registration and editing use the same API on web and Android. Registratio
 
 The pilot area list includes Centro and five neighborhoods documented by the municipality. City-wide coverage includes workers outside this list. A worker can choose an existing saved city. The optional CEP lookup submits a postal code from the form to the backend. The backend looks it up through ViaCEP and returns city and neighborhood suggestions. The draft stores the selected service area. Keep manual selection available. [Municipal neighborhood references](https://www.morroagudo.sp.gov.br/portal/noticias/0/3/18902/poco-profundo-6-de-janeiro-foi-inaugurado-em-homenagem-aos-89-de-morro-agudo) · [Monte Cristo reference](https://www.morroagudo.sp.gov.br/portal/noticias/0/3/19174/morro-agudo-um-novo-tempo-de-desenvolvimento-e-resultados) · [ViaCEP](https://viacep.com.br/)
 
+The base schema and feature migrations grant the API's database role explicit access to their tables. On a test database that applied an earlier draft of the migration, run its updated `REVOKE` and `GRANT` statements in a transaction. [Supabase Data API grants](https://supabase.com/docs/guides/api/securing-your-api)
+
 ## Privacy and cleanup
 
 - Draft writes use the account's version and the editor submits against the profile revision. Each draft expires seven days after its last save. The final save removes it and applies selected photos in a single database transaction. An expired session offers a way to refresh and sign back in with the same account.
@@ -19,6 +21,8 @@ The pilot area list includes Centro and five neighborhoods documented by the mun
 - Schedule `node scripts/prune-worker-forms.cjs` from `backend/` with its service-role credentials after running `npm run build`. The command prunes expired drafts and up to 100 eligible images per run. Staging keys become eligible after three hours. Unused ready images become eligible after seven days. The command keeps published images and images referenced by a live draft, and logs counts. The staging operator owns the schedule and can run it in staging before enabling it for production.
 
 ## Rollback
+
+If both features are installed, complete the [service post rollback](service-posts.md#rollback) first. Keep the compatible API in place while open requests remain.
 
 1. Keep a backup and use a staging rehearsal. Restore the previous web and Android versions and roll the API back to the previous release. Service areas and photos stay in the private schema for a later restore. The previous forms work with worker names, phone numbers, categories and presentation already saved.
 2. A schema rollback requires exporting the new drafts, service-area selections and media and clearing them. Use the Storage API or dashboard to export and remove assets, then delete the empty bucket. Confirm the removal with the data owner before taking this step on a shared environment.

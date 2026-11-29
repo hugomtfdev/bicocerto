@@ -9,6 +9,8 @@ Residents can start an open request from **Meus pedidos** on web and Android. Di
 3. Roll out the API compatibility commit first. It projects the existing directed fields and filters both old lists by `request_kind = 'direct'`. Test an older web build and APK before enabling the new clients. Then roll out the complete API and the new web and Android clients against the same database.
 4. Use the existing web and app startup commands with a staging API and Supabase project. Schedule `node scripts/prune-service-posts.cjs` from `backend/` after `npm run build`. It clears old rate windows and up to 100 eligible staging or discarded photos per run. Signed upload tokens expire before the staging cleanup window opens.
 
+The feature migration grants the API's database role explicit access to the new tables and functions. On a test database that applied an earlier draft, run the updated `REVOKE` and `GRANT` statements in a transaction. [Supabase Data API grants](https://supabase.com/docs/guides/api/securing-your-api)
+
 ## Behavior and privacy
 
 - Morro Agudo is the pilot city. A publication chooses a listed neighborhood or **Outro bairro de Morro Agudo**. A worker profile with no neighborhood preference can receive posts across the city. The existing category codes and worker profile area choices determine eligibility.

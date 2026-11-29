@@ -18,7 +18,7 @@ $env:NEXT_PUBLIC_SUPABASE_ANON_KEY = 'local-test-placeholder'
 
 npm --prefix backend test
 npm --prefix backend run lint
-node --test --test-concurrency=1 backend/tests/migracao.local.cjs backend/tests/worker-forms.migration.local.cjs backend/tests/service-posts.api.local.cjs
+node --test --test-concurrency=1 backend/tests/migracao.local.cjs backend/tests/worker-forms.migration.local.cjs backend/tests/service-posts.api.local.cjs backend/tests/database-api-grants.local.cjs
 
 npm --prefix web run lint
 npm --prefix web run build
@@ -35,11 +35,13 @@ The local run used Windows, Node.js 24.16.0, Chrome 158.0.8127.38, Playwright Co
 
 | Check | Local coverage |
 | --- | --- |
-| API and compatibility | 18 backend tests and 8 PostgreSQL tests. Covers permissions, existing directed jobs and reviews, creation and recovery of drafts, matching, pagination, proposal revision and assignment, consent and revocation, reporting, migration and guarded rollback. PostgreSQL ran in memory with simulated Auth and Storage. |
+| API and compatibility | 18 backend tests and 10 PostgreSQL tests. Covers permissions, existing directed jobs and reviews, creation and recovery of drafts, matching, pagination, proposal revision and assignment, consent and revocation, reporting, migration and guarded rollback. The tests verify table and function grants with Supabase's automatic grants enabled and disabled. Service post RPCs run with the API role. PostgreSQL ran in memory with simulated Auth and Storage. |
 | Worker form | The Chrome journey starts at role selection and covers keyboard entry, simulated email confirmation, a linked phone error, entering a formatted number with a country code, draft recovery after an interruption, image description, review and editing a saved profile. The public profile check verifies the photo description and phone privacy. |
 | Service post | The Chrome journey uses separate resident and worker sessions. It covers service selection, a linked description error, visible focus on the photo controls, retry after a disconnection, a delayed save, publication, schedule edit, filters, a proposal, address sharing and revocation, completion and cancellation. |
 | Browser regression and accessibility | Three Chrome journeys passed, including the existing directed request flow. Lighthouse 13.6.0 scored 100/100 for the 15 audited states across worker registration, editing, publication, filtering, proposals and contact sharing. |
 | Resize and focus | The targeted checks used a 320 CSS px viewport with twice the default text size. They check overflow, the skip link, visible focus, keyboard access to field errors, and the visible label for camera and file selection. |
+| Follow-up browser zoom and compatibility | Chrome's page zoom was set to 200% in separate temporary profiles. The two current journeys checked a 320 CSS px viewport and horizontal overflow in 15 states. The directed request journey also passed with the web build from `main` at `eece981`, paired with the updated local API. |
+| Rollback order | The service post rollback followed by the worker form rollback preserved a synthetic directed request and the API role's access to it. |
 | Contrast | Measured palette pairs include body text on cream at 13.74:1, white on the primary action at 9.51:1, error text on cream at 6.05:1, the field border on white at 7.73:1 and the dark focus outline on cream at 11.81:1. |
 | Build | Backend types, web lint, the web production build, Expo dependency and TypeScript checks, and the Android Hermes export passed. |
 

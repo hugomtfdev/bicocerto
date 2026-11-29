@@ -3,6 +3,10 @@ import { supabase } from "../config/supabase";
 import { HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
 import type { ServiceCategory } from "../types";
+import { submitWorkerForm } from "./worker-drafts.controller";
+
+const CONTRACTOR_FIELDS = "id, nome, email, telefone, cidade, criado_em";
+const WORKER_FIELDS = "id, nome, email, telefone, cidade, criado_em, categorias, bio, prefere_whatsapp";
 
 // RF01 — Cadastro de Usuários
 // O cadastro de e-mail/senha acontece direto no Supabase Auth, chamado pelo
@@ -45,6 +49,11 @@ export async function createProfile(req: Request, res: Response, next: NextFunct
     // preencheu req.user — esse cast só avisa o TypeScript disso.
     const user = (req as AuthenticatedRequest).user;
 
+    if (req.body?.role === "trabalhador" && req.body.draft_version !== undefined) {
+      const profile = await submitWorkerForm(req, false);
+      return res.status(201).set("Cache-Control", "no-store").json(profile);
+    }
+
     const erro = validarCadastro(req.body);
     if (erro) throw new HttpError(400, erro);
 
@@ -69,12 +78,13 @@ export async function createProfile(req: Request, res: Response, next: NextFunct
         cidade,
         ...(role === "trabalhador" ? { categorias, bio: bio ?? null } : {}),
       })
-      .select()
+      .select(role === "trabalhador" ? WORKER_FIELDS : CONTRACTOR_FIELDS)
       .single();
 
+    if (error?.code === "23505") throw new HttpError(409, "Você já possui um perfil. Entre novamente para continuar.");
     if (error) throw new HttpError(400, error.message);
 
-    return res.status(201).json({ ...data, role });
+    return res.status(201).json({ ...(data as unknown as Record<string, unknown>), role });
   } catch (err) {
     next(err);
   }
@@ -85,8 +95,8 @@ export async function getMyProfile(req: Request, res: Response, next: NextFuncti
     const user = (req as AuthenticatedRequest).user;
 
     const [worker, contractor] = await Promise.all([
-      supabase.from("workers").select("*").eq("id", user.id).maybeSingle(),
-      supabase.from("contractors").select("*").eq("id", user.id).maybeSingle(),
+      supabase.from("workers").select(WORKER_FIELDS).eq("id", user.id).maybeSingle(),
+      supabase.from("contractors").select(CONTRACTOR_FIELDS).eq("id", user.id).maybeSingle(),
     ]);
 
     if (worker.error || contractor.error) throw new HttpError(503, "Não foi possível consultar seu perfil. Tente novamente.");

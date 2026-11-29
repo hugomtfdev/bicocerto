@@ -117,3 +117,7 @@ Apply [the worker form migration](backend/migrations/20261129_worker_profile_for
 ## Open service requests
 
 Apply [the service post migration](backend/migrations/20261129_service_posts.sql) after the worker form migration. See [the rollout, API and verification guide](docs/service-posts.md).
+
+## Accessibility verification
+
+Run the local checks and follow the [accessibility and usability walkthrough](docs/accessibility-verification.md) for the worker forms and open service requests.

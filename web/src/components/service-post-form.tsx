@@ -130,19 +130,20 @@ export default function ServicePostForm({ initial = null, onFinish, onExit }: {
         ))}
       </div>}
       {form.step === 1 && <>
-        <fieldset id="post-subcategoria" tabIndex={-1} className="grid gap-3">
+        <fieldset id="post-subcategoria" tabIndex={-1} className="grid gap-3"
+          aria-describedby={"post-subcategoria-hint" + (form.errors.subcategoria ? " post-subcategoria-error" : "")}>
           <legend className="font-semibold">Serviço (obrigatório)</legend>
-          <p>Escolha uma opção. Por exemplo, Encanamento para uma torneira que pinga.</p>
+          <p id="post-subcategoria-hint">Escolha uma opção. Por exemplo, Encanamento para uma torneira que pinga.</p>
           {(Object.keys(CATEGORIAS) as ServiceCategory[]).map(category => <div key={category} className="grid gap-2">
             <p className="font-semibold">{CATEGORIAS[category].label}</p>
             {CATEGORIAS[category].subcategorias.map(service => <label key={service.value}
               className="flex min-h-12 cursor-pointer flex-wrap items-center gap-2 rounded-xl border-2 border-zinc-600 p-2">
-              <input type="radio" name="service" className="h-6 w-6 accent-petroleo" checked={values.subcategoria === service.value}
+              <input type="radio" name="service" required className="h-6 w-6 accent-petroleo" checked={values.subcategoria === service.value}
                 onChange={() => form.chooseService(category, service.value, "Preciso de " + service.label.toLowerCase())} />
               <span aria-hidden="true">{ICONS[service.value]}</span>{service.label}
             </label>)}
           </div>)}
-          {form.errors.subcategoria && <p className="font-semibold text-red-800">{form.errors.subcategoria}</p>}
+          {form.errors.subcategoria && <p id="post-subcategoria-error" className="font-semibold text-red-800">{form.errors.subcategoria}</p>}
         </fieldset>
         <PostField name="titulo" label="Título (obrigatório)" hint="Você pode usar o título sugerido. Por exemplo, Preciso de encanamento." error={form.errors.titulo}>
           <input {...field("titulo")} maxLength={80} value={values.titulo} onChange={event => form.update("titulo", event.target.value)} />
@@ -156,22 +157,25 @@ export default function ServicePostForm({ initial = null, onFinish, onExit }: {
             {options.areas.map(area => <option value={area.id} key={area.id}>{area.name}</option>)}
           </select>
         </PostField>
-        <fieldset id="post-urgencia" tabIndex={-1} className="grid gap-2">
+        <fieldset id="post-urgencia" tabIndex={-1} className="grid gap-2"
+          aria-describedby={"post-urgencia-hint" + (form.errors.urgencia ? " post-urgencia-error" : "")}>
           <legend className="font-semibold">Quando precisa do serviço? (obrigatório)</legend>
-          <p>Por exemplo, marque Hoje se precisar de ajuda agora.</p>
+          <p id="post-urgencia-hint">Por exemplo, marque Hoje se precisar de ajuda agora.</p>
           {selectGroup(URGENCY_LABELS).map(([value, label]) => <label key={value} className="flex min-h-12 items-center gap-2">
-            <input type="radio" className="h-6 w-6 accent-petroleo" name="urgencia" checked={values.urgencia === value}
+            <input type="radio" className="h-6 w-6 accent-petroleo" name="urgencia" required checked={values.urgencia === value}
               onChange={() => form.update("urgencia", value)} />{label}
           </label>)}
-          {form.errors.urgencia && <p className="font-semibold text-red-800">{form.errors.urgencia}</p>}
+          {form.errors.urgencia && <p id="post-urgencia-error" className="font-semibold text-red-800">{form.errors.urgencia}</p>}
         </fieldset>
-        <fieldset id="post-horarios" tabIndex={-1} className="grid gap-2">
+        <fieldset id="post-horarios" tabIndex={-1} className="grid gap-2"
+          aria-describedby={"post-horarios-hint" + (form.errors.horarios ? " post-horarios-error" : "")}>
           <legend className="font-semibold">Qual horário funciona? (obrigatório)</legend>
-          <p>Por exemplo, marque À tarde. Se preferir decidir depois, marque A combinar.</p>
+          <p id="post-horarios-hint">Por exemplo, marque À tarde. Se preferir decidir depois, marque A combinar.</p>
           {selectGroup(TIME_LABELS).map(([value, label]) => <label key={value} className="flex min-h-12 items-center gap-2">
             <input type="checkbox" className="h-6 w-6 accent-petroleo" checked={values.horarios.includes(value)}
               onChange={() => toggleTime(value)} />{label}
           </label>)}
+          {form.errors.horarios && <p id="post-horarios-error" className="font-semibold text-red-800">{form.errors.horarios}</p>}
         </fieldset>
         <PostField name="prazo" label="Data limite (opcional)" hint="Escolha uma data se houver um último dia para fazer o serviço." error={form.errors.prazo}>
           <input {...field("prazo")} type="date" value={values.prazo ?? ""} onChange={event => form.update("prazo", event.target.value || null)} />

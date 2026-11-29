@@ -93,11 +93,11 @@ export default function ServicePostPhotoFields({ postId, photos, onChange, onBus
       </li>)}
     </ul>
     {photos.length < 3 && <div className="flex flex-wrap gap-2">
-      <label className={photoControl}>Tirar foto
+      <label className={photoControl + " focus-within:outline-3 focus-within:outline-offset-2"}>Tirar foto
         <input type="file" className="sr-only" aria-label="Tirar foto do pedido" accept="image/*" capture="environment" disabled={busy}
           onChange={event => { choose(event.target.files?.[0]); event.target.value = ""; }} />
       </label>
-      <label className={photoControl}>Escolher foto
+      <label className={photoControl + " focus-within:outline-3 focus-within:outline-offset-2"}>Escolher foto
         <input type="file" className="sr-only" aria-label="Escolher foto do pedido" accept="image/*" disabled={busy}
           onChange={event => { choose(event.target.files?.[0]); event.target.value = ""; }} />
       </label>

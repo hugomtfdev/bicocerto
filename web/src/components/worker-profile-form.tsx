@@ -90,6 +90,8 @@ function AccountForm({ onAccount, onExit }: { onAccount: (account: Account) => v
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmation, setConfirmation] = useState(false);
+  const confirmationHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (confirmation) confirmationHeading.current?.focus(); }, [confirmation]);
   const entered = Boolean(email || password) && !confirmation;
   useLeaveWarning(entered);
 
@@ -123,14 +125,14 @@ function AccountForm({ onAccount, onExit }: { onAccount: (account: Account) => v
   }
 
   if (confirmation) return <section className="grid gap-4 rounded-2xl bg-white p-5">
-    <h2 className="text-2xl font-bold text-petroleo">Confirme seu e-mail</h2>
+    <h2 ref={confirmationHeading} tabIndex={-1} className="text-2xl font-bold text-petroleo">Confirme seu e-mail</h2>
     <p role="status">Abra a mensagem que enviamos para {email}. Toque no link da mensagem e volte para terminar seu cadastro.</p>
     <Link href="/login?oferecer=1" className="acao justify-self-start">Entrar depois de confirmar</Link>
   </section>;
 
   return <form onSubmit={register} noValidate className="grid gap-5 rounded-2xl bg-white p-5">
     <a className="worker-skip-link" href="#worker-email">Pular para o formulário</a>
-    <div><p>Etapa 1 de 4</p><h2 className="text-2xl font-bold text-petroleo">Sua conta</h2></div>
+    <div><p>Etapa 1 de 5</p><h2 className="text-2xl font-bold text-petroleo">Sua conta</h2></div>
     <ErrorSummary errors={errors} message={message} onField={field => document.getElementById("worker-" + field)?.focus()} />
     <Field field="email" label="E-mail (obrigatório)" hint="Você usa este e-mail para entrar. Por exemplo, maria@exemplo.com." error={errors.email}>
       <input {...inputProps("email", errors)} name="email" type="email" autoComplete="email" required
@@ -312,7 +314,8 @@ function WorkerWizard({ account, editing, onExit, onRegistered }: {
 
   const values = form.values;
   const chosen = form.media.filter(photo => values.media_ids.includes(photo.id));
-  const stepLabel = editing ? form.step - 1 : Math.min(form.step, 4) - (form.step === 4 ? 1 : 0);
+  const stepNumber = editing ? form.step - 1 : form.step;
+  const totalSteps = editing ? 4 : 5;
   const titles: Record<number, string> = {
     2: "Seu nome e telefone", 3: "Onde e com o que você trabalha", 4: "Fotos do seu trabalho", 5: "Confira seus dados",
   };
@@ -327,7 +330,7 @@ function WorkerWizard({ account, editing, onExit, onRegistered }: {
     <a className="worker-skip-link" href="#worker-form-content">Pular para o formulário</a>
     <form id="worker-form-content" onSubmit={submit} noValidate className="grid gap-5 rounded-2xl bg-white p-5" tabIndex={-1}>
       <div>
-        <p id="worker-progress">Etapa {stepLabel} de 4{!editing && form.step === 4 ? " · Fotos (opcional)" : ""}</p>
+        <p id="worker-progress">Etapa {stepNumber} de {totalSteps}</p>
         <h2 ref={heading} tabIndex={-1} aria-describedby="worker-progress" className="text-2xl font-bold text-petroleo">{titles[form.step]}</h2>
       </div>
       <ErrorSummary errors={errors} message={message} onField={focusField} />

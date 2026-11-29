@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
@@ -21,6 +21,8 @@ function Formulario() {
 
   const router = useRouter();
   const [role, setRole] = useState<Role>(!id && busca.get("oferecer") === "1" ? "trabalhador" : "contratante");
+  const title = useRef<HTMLHeadingElement>(null);
+  const shouldFocusTitle = useRef(false);
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -39,6 +41,18 @@ function Formulario() {
       }
     });
   }, [id]);
+
+  useEffect(() => {
+    if (!shouldFocusTitle.current) return;
+    shouldFocusTitle.current = false;
+    title.current?.focus();
+  }, [role]);
+
+  function chooseRole(nextRole: Role) {
+    if (nextRole === role) return;
+    shouldFocusTitle.current = true;
+    setRole(nextRole);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -74,19 +88,19 @@ function Formulario() {
   }
 
   if (role === "trabalhador") return <main className="mx-auto w-full max-w-3xl px-4 py-8">
-    <h1 className="mb-4 text-3xl font-bold text-petroleo">Oferecer meu trabalho</h1>
-    <WorkerProfileForm onExit={() => setRole("contratante")} onRegistered={() => router.replace("/painel")} />
+    <h1 ref={title} tabIndex={-1} className="mb-4 text-3xl font-bold text-petroleo">Oferecer meu trabalho</h1>
+    <WorkerProfileForm onExit={() => chooseRole("contratante")} onRegistered={() => router.replace("/painel")} />
   </main>;
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
-      <h1 className="text-3xl font-bold text-petroleo">{completar ? "Completar perfil" : "Criar conta"}</h1>
+      <h1 ref={title} tabIndex={-1} className="text-3xl font-bold text-petroleo">{completar ? "Completar perfil" : "Criar conta"}</h1>
       <p className="mt-2 text-zinc-700">Escolha como você quer usar o BicoCerto.</p>
 
       <div
         role="group"
         aria-label="Tipo de conta"
-        className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-white p-2 shadow-sm"
+        className="mt-6 grid gap-2 rounded-2xl bg-white p-2 shadow-sm min-[32rem]:grid-cols-2"
       >
         {(["contratante", "trabalhador"] as const).map((r) => {
           const ativo = r === "contratante";
@@ -95,7 +109,7 @@ function Formulario() {
               key={r}
               type="button"
               aria-pressed={ativo}
-              onClick={() => setRole(r)}
+              onClick={() => chooseRole(r)}
               className={`min-h-12 rounded-xl px-3 font-bold transition ${
                 ativo
                   ? "bg-petroleo text-white"

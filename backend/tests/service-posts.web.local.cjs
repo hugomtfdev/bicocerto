@@ -5,7 +5,7 @@ const { spawn } = require("node:child_process");
 const { setTimeout: delay } = require("node:timers/promises");
 const path = require("node:path");
 const sharp = require("sharp");
-const { chromium } = require("playwright-core");
+const { openTestBrowser, assertVisibleFocus } = require("./fixtures/web-accessibility.cjs");
 const { apiLocal } = require("./fixtures/api-local.cjs");
 const { setupPostDatabase } = require("./fixtures/service-post-db.cjs");
 
@@ -33,10 +33,10 @@ test("resident publishes and selects a proposal at 200 percent text size", { tim
     if (!ready) await delay(150);
   }
   assert.ok(ready);
-  const browser = await chromium.launch({ executablePath: process.env.BICOCERTO_BROWSER, headless: true });
-  t.after(() => browser.close());
+  const { browser, snapshot, verify } = await openTestBrowser(t);
   const errors = [];
   let offline = false;
+  let slowSave = false;
 
   async function login(user, expected) {
     const context = await browser.newContext({ viewport: { width: 320, height: 740 }, serviceWorkers: "block" });
@@ -60,7 +60,10 @@ test("resident publishes and selects a proposal at 200 percent text size", { tim
         api.photos.set(staged[1], new Blob([png]));
         return route.fulfill({ json: { Key: staged[1] } });
       }
-      if (offline && user.id === resident.id && url.pathname.includes("/service-requests/posts/") && request.method() === "PATCH") return route.abort();
+      if (user.id === resident.id && url.pathname.includes("/service-requests/posts/") && request.method() === "PATCH") {
+        if (offline) return route.abort();
+        if (slowSave) await delay(800);
+      }
       if (!url.pathname.startsWith("/api/")) return route.fulfill({ status: 404, json: {} });
       const authed = request.headers().authorization === "Bearer " + jwt;
       const reply = await api.chamar(url.pathname.slice(5) + url.search, {
@@ -87,20 +90,33 @@ test("resident publishes and selects a proposal at 200 percent text size", { tim
   await owner.getByRole("link", { name: "Publicar pedido", exact: true }).click();
   await owner.getByRole("heading", { name: "O que você precisa?" }).waitFor();
   await owner.getByRole("radio", { name: "Encanamento", exact: true }).check();
+  await width(owner);
+  await snapshot(owner, "Post service selection");
   assert.equal(await owner.getByLabel("Título (obrigatório)").inputValue(), "Preciso de encanamento");
   const proceed = () => owner.getByRole("button", { name: "Continuar", exact: true }).click();
   await proceed();
   await owner.getByLabel("Bairro do serviço (obrigatório)").selectOption("centro");
   await owner.getByRole("radio", { name: "Hoje", exact: true }).check();
   await owner.getByRole("checkbox", { name: "À tarde", exact: true }).check();
+  await width(owner);
+  await snapshot(owner, "Post area and time");
   await proceed();
   const description = owner.getByLabel("O que precisa ser feito? (obrigatório)");
   await proceed();
-  await owner.getByRole("alert").getByRole("link", { name: /10 caracteres/ }).press("Enter");
-  assert.equal(await description.evaluate(node => node === document.activeElement), true);
+  const descriptionError = owner.getByRole("alert").getByRole("link", { name: /10 caracteres/ });
+  await owner.keyboard.press("Tab");
+  await assertVisibleFocus(descriptionError);
+  await owner.keyboard.press("Enter");
+  await assertVisibleFocus(description);
+  assert.equal(await description.getAttribute("aria-invalid"), "true");
+  await snapshot(owner, "Post description error");
   await description.fill("A torneira da cozinha está pingando.");
   await owner.getByLabel("Orçamento mínimo (opcional)").fill("80,00");
   await owner.getByLabel("Orçamento máximo (opcional)").fill("150,00");
+  await owner.keyboard.press("Tab");
+  await assertVisibleFocus(owner.getByLabel("Tirar foto do pedido"));
+  await owner.keyboard.press("Tab");
+  await assertVisibleFocus(owner.getByLabel("Escolher foto do pedido"));
   await owner.getByLabel("Escolher foto do pedido").setInputFiles({ name: "sample.png", mimeType: "image/png", buffer: png });
   await owner.getByLabel("Descrição da foto (opcional)").fill("Torneira com vazamento");
   await owner.getByRole("button", { name: "Adicionar foto", exact: true }).click();
@@ -111,26 +127,48 @@ test("resident publishes and selects a proposal at 200 percent text size", { tim
   await owner.getByRole("alert").getByText(/Não foi possível conectar/).waitFor();
   assert.equal(await description.inputValue(), "A torneira da cozinha está pingando.");
   offline = false;
+  slowSave = true;
   await width(owner);
   await proceed();
+  const saving = owner.getByRole("button", { name: "Salvando…", exact: true });
+  await saving.waitFor();
+  assert.equal(await saving.isDisabled(), true);
   await owner.getByRole("heading", { name: "Confira seu pedido" }).waitFor();
+  slowSave = false;
   await width(owner);
+  await snapshot(owner, "Post review");
   await helper.getByRole("link", { name: "Pedidos na sua região" }).click();
   await helper.getByText(/Nenhum pedido combina/).waitFor();
   await owner.getByRole("button", { name: "Publicar pedido", exact: true }).click();
   await owner.getByRole("heading", { name: "Seu pedido foi publicado" }).waitFor();
   await owner.getByRole("link", { name: "Ver meu pedido" }).click();
   await owner.getByRole("heading", { name: "Preciso de encanamento" }).waitFor();
+  await owner.getByRole("button", { name: "Editar pedido", exact: true }).click();
+  await owner.getByRole("heading", { name: "O que você precisa?" }).waitFor();
+  await proceed();
+  await owner.getByRole("checkbox", { name: "À tarde", exact: true }).uncheck();
+  await owner.getByRole("checkbox", { name: "De manhã", exact: true }).check();
+  await proceed();
+  assert.equal(await description.inputValue(), "A torneira da cozinha está pingando.");
+  await proceed();
+  await owner.getByText("Hoje · De manhã", { exact: true }).waitFor();
+  await owner.getByRole("button", { name: "Salvar alterações", exact: true }).click();
+  await owner.getByText("Alterações salvas.", { exact: true }).waitFor();
 
   await helper.reload();
   await helper.getByRole("heading", { name: "Preciso de encanamento" }).waitFor();
   await helper.getByLabel("Bairro", { exact: true }).selectOption("jardim_canada");
   await helper.getByText(/Nenhum pedido combina/).waitFor();
   await helper.getByLabel("Bairro", { exact: true }).selectOption("centro");
-  await helper.getByRole("link", { name: "Ver pedido de Preciso de encanamento" }).click();
+  const feedLink = helper.getByRole("link", { name: "Ver pedido de Preciso de encanamento" });
+  await feedLink.waitFor();
+  await width(helper);
+  await snapshot(helper, "Worker filtered feed");
+  await feedLink.click();
   await helper.getByRole("img", { name: "Torneira com vazamento" }).waitFor();
   const workerPost = helper.url();
   assert.equal(await helper.getByRole("heading", { name: "Contato compartilhado" }).count(), 0);
+  await snapshot(helper, "Worker post details and proposal");
   await helper.getByRole("button", { name: "Tenho interesse", exact: true }).click();
   await helper.getByText("Sua proposta foi enviada.", { exact: true }).waitFor();
   await owner.getByRole("button", { name: "Atualizar pedido", exact: true }).click();
@@ -140,13 +178,44 @@ test("resident publishes and selects a proposal at 200 percent text size", { tim
   await owner.getByText("Compartilhar endereço ou telefone", { exact: true }).click();
   await owner.getByLabel("Endereço (opcional)", { exact: true }).fill("Rua das Flores, 20");
   await owner.getByRole("checkbox", { name: "Quero que o profissional escolhido veja os dados acima." }).check();
+  await snapshot(owner, "Resident consent and contact fields");
   await owner.getByRole("button", { name: "Compartilhar dados", exact: true }).click();
   await owner.getByText("Dados compartilhados com o profissional escolhido.", { exact: true }).waitFor();
   await helper.goto(workerPost);
   await helper.getByText("Rua das Flores, 20", { exact: true }).waitFor();
   await helper.getByRole("link", { name: "Abrir conversa" }).waitFor();
+  await snapshot(helper, "Worker assignment and approved contact");
+  await owner.getByRole("button", { name: "Retirar compartilhamento", exact: true }).click();
+  await owner.getByText("Compartilhamento retirado.", { exact: true }).waitFor();
+  await helper.reload();
+  await helper.getByText("O morador ainda não compartilhou telefone ou endereço.", { exact: true }).waitFor();
+  assert.equal(await helper.getByText("Rua das Flores, 20", { exact: true }).count(), 0);
   await helper.getByRole("button", { name: "Iniciar serviço", exact: true }).click();
   await helper.getByRole("button", { name: "Concluir serviço", exact: true }).click();
   await helper.getByText("Concluído", { exact: true }).waitFor();
+
+  const fields = {
+    titulo: "Arrumar a pia", descricao: "A pia da área de serviço está pingando.",
+    categoria: "manutencao_residencial", subcategoria: "hidraulica", bairro: "centro", urgencia: "hoje", horarios: ["manha"],
+  };
+  const second = await api.chamar("service-requests/posts", {
+    user: resident, method: "POST", body: { client_draft_id: randomUUID(), ...fields },
+  });
+  assert.equal(second.status, 201, JSON.stringify(second.body));
+  const secondPath = "service-requests/posts/" + second.body.id;
+  const edited = await api.chamar(secondPath, {
+    user: resident, method: "PATCH", body: { expected_revision: second.body.revision, ...fields },
+  });
+  assert.equal(edited.status, 200, JSON.stringify(edited.body));
+  const published = await api.chamar(secondPath + "/publish", {
+    user: resident, method: "POST", body: { expected_revision: edited.body.revision },
+  });
+  assert.equal(published.status, 200, JSON.stringify(published.body));
+  await owner.goto(origin + "/minhas-solicitacoes/publicacoes/" + second.body.id);
+  await owner.getByRole("button", { name: "Cancelar pedido", exact: true }).click();
+  await owner.getByText("Pedido cancelado.", { exact: true }).waitFor();
+  const canceled = await api.chamar(secondPath, { user: resident });
+  assert.equal(canceled.body.status, "cancelado");
   assert.deepEqual(errors, []);
+  await verify();
 });

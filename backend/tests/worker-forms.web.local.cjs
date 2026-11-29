@@ -5,7 +5,7 @@ const { spawn } = require("node:child_process");
 const { setTimeout: delay } = require("node:timers/promises");
 const path = require("node:path");
 const sharp = require("sharp");
-const { chromium } = require("playwright-core");
+const { openTestBrowser, assertVisibleFocus } = require("./fixtures/web-accessibility.cjs");
 const { apiLocal } = require("./fixtures/api-local.cjs");
 
 test("worker resumes registration and edits a profile at 200 percent text size", { timeout: 120000 }, async t => {
@@ -27,8 +27,7 @@ test("worker resumes registration and edits a profile at 200 percent text size",
     if (!ready) await delay(150);
   }
   assert.ok(ready);
-  const browser = await chromium.launch({ executablePath: process.env.BICOCERTO_BROWSER, headless: true });
-  t.after(() => browser.close());
+  const { browser, snapshot, verify } = await openTestBrowser(t);
   const context = await browser.newContext({ viewport: { width: 320, height: 740 }, serviceWorkers: "block" });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
@@ -77,22 +76,36 @@ test("worker resumes registration and edits a profile at 200 percent text size",
   }
 
   const next = () => page.getByRole("button", { name: "Continuar", exact: true }).click();
-  await page.goto(origin + "/cadastro?oferecer=1");
+  await page.goto(origin + "/cadastro");
+  const workerRole = page.getByRole("button", { name: "Sou trabalhador" });
+  await workerRole.waitFor();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await assertVisibleFocus(workerRole);
+  await page.keyboard.press("Enter");
   await page.getByRole("heading", { name: "Sua conta" }).waitFor();
+  await assertVisibleFocus(page.getByRole("heading", { name: "Oferecer meu trabalho" }));
+  await page.getByText("Etapa 1 de 5", { exact: true }).waitFor();
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Pular para o formulário");
   await page.keyboard.press("Enter");
   const email = page.getByLabel("E-mail (obrigatório)");
-  assert.equal(await email.evaluate(node => document.activeElement === node), true);
+  await assertVisibleFocus(email);
   await email.fill(worker.email);
   const password = page.getByLabel("Senha (obrigatória)");
+  await page.keyboard.press("Tab");
+  await assertVisibleFocus(password);
   await password.fill("senha-ficticia");
   await page.getByRole("button", { name: "Mostrar senha" }).click();
   assert.equal(await password.getAttribute("type"), "text");
   await page.getByRole("button", { name: "Ocultar senha" }).click();
   await checkWidth();
+  await snapshot(page, "Worker account");
   await next();
-  await page.getByRole("heading", { name: "Confirme seu e-mail" }).waitFor();
+  const confirmation = page.getByRole("heading", { name: "Confirme seu e-mail" });
+  await confirmation.waitFor();
+  assert.equal(await confirmation.evaluate(node => node === document.activeElement), true);
+  await snapshot(page, "Worker email confirmation");
   assert.ok(confirmedIntent);
   await page.getByRole("link", { name: "Entrar depois de confirmar" }).click();
   await page.getByLabel("E-mail", { exact: true }).fill(worker.email);
@@ -105,8 +118,14 @@ test("worker resumes registration and edits a profile at 200 percent text size",
   await name.fill("Maria de Sá");
   await phone.fill("123");
   await next();
-  await page.getByRole("alert").getByRole("link", { name: /Telefone com DDD/ }).click();
-  assert.equal(await phone.evaluate(node => document.activeElement === node), true);
+  const phoneError = page.getByRole("alert").getByRole("link", { name: /Telefone com DDD/ });
+  await page.keyboard.press("Tab");
+  await assertVisibleFocus(phoneError);
+  await page.keyboard.press("Enter");
+  await assertVisibleFocus(phone);
+  assert.equal(await phone.getAttribute("aria-invalid"), "true");
+  assert.match(await phone.getAttribute("aria-describedby"), /worker-telefone-error/);
+  await snapshot(page, "Worker phone error");
   await phone.fill("+55 (16) 91234-5678");
   await phone.press("Tab");
   await page.getByText("Rascunho salvo.", { exact: true }).waitFor();
@@ -126,23 +145,31 @@ test("worker resumes registration and edits a profile at 200 percent text size",
   await page.getByRole("button", { name: "Tentar salvar rascunho novamente" }).click();
   await page.getByText("Rascunho salvo.", { exact: true }).waitFor();
   await checkWidth();
+  await snapshot(page, "Worker services and area");
   await next();
 
   await page.getByRole("heading", { name: "Fotos do seu trabalho" }).waitFor();
+  await page.getByText("Etapa 4 de 5", { exact: true }).waitFor();
   await page.getByLabel("Escolher foto", { exact: true }).setInputFiles({ name: "sample.png", mimeType: "image/png", buffer: photo });
   await page.getByLabel("Descrição da foto (obrigatória se enviar)").fill("Teste de torneira");
   await page.getByRole("button", { name: "Adicionar foto", exact: true }).click();
   await page.getByText("Foto adicionada.", { exact: false }).waitFor();
   await checkWidth();
+  await snapshot(page, "Worker photo and description");
   await next();
   await page.getByRole("heading", { name: "Confira seus dados" }).waitFor();
+  await page.getByText("Etapa 5 de 5", { exact: true }).waitFor();
   await checkWidth();
+  await snapshot(page, "Worker profile review");
   await page.getByRole("button", { name: "Criar meu perfil" }).click();
   await page.waitForURL("**/painel");
 
-  await page.goto(origin + "/meu-perfil/editar");
+  await page.getByRole("link", { name: "Editar meu perfil" }).click();
+  await page.getByRole("link", { name: "Editar meus dados" }).click();
   await page.getByRole("heading", { name: "Seu nome e telefone" }).waitFor();
+  await page.getByText("Etapa 1 de 4", { exact: true }).waitFor();
   assert.equal(await phone.inputValue(), "(16) 91234-5678");
+  await snapshot(page, "Worker profile editing");
   await phone.fill("16911112222");
   await next();
   await next();
@@ -157,4 +184,5 @@ test("worker resumes registration and edits a profile at 200 percent text size",
   assert.equal(await page.getByRole("img", { name: "Teste de torneira" }).count(), 1);
   assert.equal(await page.getByText(privateProfile.telefone, { exact: true }).count(), 0);
   assert.deepEqual(browserErrors, []);
+  await verify();
 });

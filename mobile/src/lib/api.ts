@@ -6,7 +6,12 @@ import { supabase } from "./supabase";
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3333";
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  constructor(
+    public status: number,
+    message: string,
+    public code?: string,
+    public fieldErrors?: Record<string, string>,
+  ) { super(message); }
 }
 
 async function authHeaders(): Promise<Record<string, string>> {
@@ -35,7 +40,7 @@ async function requisitar<T>(path: string, options: RequestInit, autorizacao: Re
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, body.error ?? `Erro ${res.status} ao chamar ${path}`);
+    throw new ApiError(res.status, body.error ?? `Erro ${res.status} ao chamar ${path}`, body.code, body.fieldErrors);
   }
 
   if (res.status === 204) return undefined as T;

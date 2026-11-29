@@ -11,7 +11,7 @@ test("migração local preserva perfis, preferência e RLS", async t => {
   const der = fs.readFileSync(path.join(raiz, "docs/DER.md"), "utf8");
   const esquema = der.split("```sql")[1].split("```")[0];
   const migracao = fs.readFileSync(path.join(raiz, "backend/migrations/20261128_preferencia_whatsapp.sql"), "utf8");
-  await db.exec("create schema auth; create table auth.users (id uuid primary key)");
+  await db.exec("create role service_role bypassrls; create schema auth; create table auth.users (id uuid primary key)");
   await db.exec(esquema);
   const criar = `with u as (insert into auth.users values (gen_random_uuid()) returning id)
     insert into workers (id, nome, email, telefone, categorias)
@@ -28,6 +28,8 @@ test("migração local preserva perfis, preferência e RLS", async t => {
   await db.exec(migracao);
   assert.deepEqual((await db.query(opcoes + " where id = $1", [antigo])).rows[0],
     { prefere_whatsapp: true });
-  await db.exec("create role visitante; grant select on workers to visitante; set role visitante");
+  await db.exec("set role service_role");
+  assert.equal((await db.query("select id from workers")).rows.length, 2);
+  await db.exec("reset role; create role visitante; grant select on workers to visitante; set role visitante");
   assert.equal((await db.query("select id from workers")).rows.length, 0);
 });

@@ -68,6 +68,7 @@ export default function PainelTrabalhadorPage() {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-3xl font-bold text-petroleo">Pedidos recebidos</h1>
+            <Link href="/painel/pedidos-abertos" className="acao my-3">Pedidos na sua região</Link>
             <p className="mt-1 text-zinc-700">
               Veja quem pediu seus serviços, responda e combine os detalhes pelo chat.
             </p>

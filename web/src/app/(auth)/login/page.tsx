@@ -12,7 +12,9 @@ export default function LoginPage() {
 }
 
 function Formulario() {
-  const parametro = useSearchParams().get("profissional") ?? "";
+  const parameters = useSearchParams();
+  const parametro = parameters.get("profissional") ?? "";
+  const useWorkerIntent = parameters.get("oferecer") === "1";
   const id = /^[a-zA-Z0-9-]+$/.test(parametro) ? parametro : "";
   const muralOuPedido = id ? `/trabalhadores/${id}/pedido` : "/trabalhadores";
 
@@ -27,7 +29,7 @@ function Formulario() {
     setErro(null);
     setCarregando(true);
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password: senha });
 
     if (error) {
       setCarregando(false);
@@ -45,7 +47,8 @@ function Formulario() {
       }
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
-        router.replace(id ? "/cadastro?profissional=" + id : "/cadastro");
+        const worker = useWorkerIntent || data.user?.user_metadata?.onboarding_role === "trabalhador";
+        router.replace(id ? "/cadastro?profissional=" + id : worker ? "/cadastro?oferecer=1" : "/cadastro");
       } else {
         setErro(err instanceof Error ? err.message : "Não foi possível abrir sua conta. Tente novamente.");
       }
@@ -107,7 +110,7 @@ function Formulario() {
 
       <p className="mt-6 text-center">
         Ainda não tem conta?{" "}
-        <Link href={id ? "/cadastro?profissional=" + id : "/cadastro"} className="font-bold text-petroleo underline">
+        <Link href={id ? "/cadastro?profissional=" + id : useWorkerIntent ? "/cadastro?oferecer=1" : "/cadastro"} className="font-bold text-petroleo underline">
           Criar conta
         </Link>
       </p>

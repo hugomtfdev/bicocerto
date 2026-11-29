@@ -23,7 +23,7 @@ require.cache[configPath] = { id: configPath, filename: configPath, loaded: true
 const { updateServiceRequestStatus } = require('../dist/controllers/service-requests.controller');
 
 async function attempt(user, status, initial = 'pendente', concurrentStatus) {
-  existing = { id: 'pedido', trabalhador_id: 'worker', contratante_id: 'contractor', status: initial };
+  existing = { id: 'pedido', request_kind: 'direct', trabalhador_id: 'worker', contratante_id: 'contractor', status: initial };
   current = { ...existing, status: concurrentStatus ?? initial }; changed = null;
   let body, error;
   await updateServiceRequestStatus({ user: { id: user }, params: { id: 'pedido' }, body: { status } },

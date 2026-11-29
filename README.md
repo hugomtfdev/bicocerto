@@ -109,3 +109,15 @@ Se o Turbopack apresentar erro neste Windows, usar `npm run dev -- --webpack` ou
 | `mobile/` | `npx expo export --platform android` | gera bundle Android com Hermes |
 
 O mural e os perfis abrem sem conta. O trabalhador pode informar no perfil que prefere conversar pelo WhatsApp. O [registro de validação e roteiro da banca](docs/validacao.md) descreve a aplicação da migração e os testes locais.
+
+## Worker profile forms
+
+Apply [the worker form migration](backend/migrations/20261129_worker_profile_forms.sql) after the WhatsApp migration. See [setup, rollback and verification](docs/worker-profile-forms.md) for the new web and Android forms.
+
+## Open service requests
+
+Apply [the service post migration](backend/migrations/20261129_service_posts.sql) after the worker form migration. See [the rollout, API and verification guide](docs/service-posts.md).
+
+## Accessibility verification
+
+Run the local checks and follow the [accessibility and usability walkthrough](docs/accessibility-verification.md) for the worker forms and open service requests.

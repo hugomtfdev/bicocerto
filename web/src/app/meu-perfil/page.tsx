@@ -16,19 +16,6 @@ import type { ServiceCategory, WorkerProfile, WorkerService } from "@/lib/types"
 // e monta o seu "cardápio" de serviços específicos (sem preço, pois o valor
 // é combinado diretamente pela conversa).
 
-const OPCOES_CATEGORIAS: { value: ServiceCategory; label: string; exemplos: string }[] = [
-  {
-    value: "manutencao_residencial",
-    label: "Manutenção residencial",
-    exemplos: "Elétrica, hidráulica, pequenos reparos",
-  },
-  {
-    value: "servicos_domesticos",
-    label: "Serviços domésticos",
-    exemplos: "Faxina, jardinagem",
-  },
-];
-
 export default function MeuPerfilPage() {
   useExigirLogin();
   const router = useRouter();
@@ -42,12 +29,6 @@ export default function MeuPerfilPage() {
   const [compartilhamento, setCompartilhamento] = useState("");
   const [editando, setEditando] = useState("");
   const [detalhes, setDetalhes] = useState("");
-  const [bio, setBio] = useState("");
-  const [categorias, setCategorias] = useState<ServiceCategory[]>([]);
-  const [salvandoPerfil, setSalvandoPerfil] = useState(false);
-  const [mensagemPerfil, setMensagemPerfil] = useState<string | null>(null);
-  const [erroPerfil, setErroPerfil] = useState<string | null>(null);
-
   // Campos para adicionar novo serviço (POST /api/workers/me/services)
   const [novaCategoria, setNovaCategoria] = useState<ServiceCategory>("manutencao_residencial");
   const [novaSubcategoria, setNovaSubcategoria] = useState("eletrica");
@@ -74,8 +55,6 @@ export default function MeuPerfilPage() {
         // 2. Busca o perfil completo (com lista de serviços e avaliações).
         const dados = await apiFetch<WorkerProfile>(`/api/workers/${eu.id}`);
         setPerfil(dados);
-        setBio(dados.bio ?? "");
-        setCategorias(dados.categorias);
       } catch (err) {
         setErroCarregamento(err instanceof Error ? err.message : "Erro ao carregar seu perfil.");
       } finally {
@@ -92,45 +71,9 @@ export default function MeuPerfilPage() {
     }
   }, [perfil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  function alternarCategoria(cat: ServiceCategory) {
-    setCategorias((atuais) =>
-      atuais.includes(cat) ? atuais.filter((c) => c !== cat) : [...atuais, cat]
-    );
-  }
-
   function trocarCategoriaNovoServico(cat: ServiceCategory) {
     setNovaCategoria(cat);
     setNovaSubcategoria(CATEGORIAS[cat].subcategorias[0].value);
-  }
-
-  async function salvarPerfil(e: FormEvent) {
-    e.preventDefault();
-    setErroPerfil(null);
-    setMensagemPerfil(null);
-
-    if (categorias.length === 0) {
-      setErroPerfil("Marque pelo menos uma categoria de atendimento.");
-      return;
-    }
-
-    setSalvandoPerfil(true);
-    try {
-      await apiFetch("/api/workers/me", {
-        method: "PUT",
-        body: JSON.stringify({
-          bio: bio.trim() || null,
-          categorias,
-        }),
-      });
-      setMensagemPerfil("Suas informações foram salvas com sucesso!");
-      setPerfil((anterior) =>
-        anterior ? { ...anterior, bio: bio.trim() || null, categorias } : anterior
-      );
-    } catch (err) {
-      setErroPerfil(err instanceof Error ? err.message : "Erro ao salvar alterações.");
-    } finally {
-      setSalvandoPerfil(false);
-    }
   }
 
   async function adicionarServico(e: FormEvent) {
@@ -262,83 +205,10 @@ export default function MeuPerfilPage() {
             </div>
             <PreferenciaWhatsApp inicial={perfil.prefere_whatsapp === true} />
 
-            {/* Formulário de Apresentação e Categorias */}
-            <section className="rounded-2xl border-2 border-zinc-200 bg-white p-6 shadow-sm">
+            <section className="grid gap-3 rounded-2xl border-2 border-zinc-200 bg-white p-6">
               <h2 className="text-xl font-bold text-petroleo">Sua apresentação</h2>
-              <p className="mt-1 text-zinc-600">
-                Escolha os tipos de trabalho que você faz e conte um pouco sobre a sua experiência.
-              </p>
-
-              <form onSubmit={salvarPerfil} className="mt-5 space-y-5">
-                <fieldset>
-                  <legend className="mb-2 block font-semibold text-zinc-900">
-                    Categorias que você atende
-                  </legend>
-                  <div className="space-y-2">
-                    {OPCOES_CATEGORIAS.map((cat) => {
-                      const marcada = categorias.includes(cat.value);
-                      return (
-                        <label
-                          key={cat.value}
-                          className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition ${
-                            marcada
-                              ? "border-petroleo bg-petroleo/5"
-                              : "border-zinc-300 bg-white hover:border-zinc-400"
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={marcada}
-                            onChange={() => alternarCategoria(cat.value)}
-                            className="h-5 w-5 accent-petroleo"
-                          />
-                          <div>
-                            <span className="block font-semibold text-zinc-900">{cat.label}</span>
-                            <span className="text-sm text-zinc-600">{cat.exemplos}</span>
-                          </div>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-
-                <div>
-                  <label htmlFor="bio" className="mb-1 block font-semibold text-zinc-900">
-                    Sobre você (aparece no seu perfil)
-                  </label>
-                  <textarea
-                    id="bio"
-                    rows={3}
-                    value={bio}
-                    onChange={(e) => setBio(e.target.value)}
-                    placeholder="Ex.: Trabalho com elétrica residencial há 10 anos em Morro Agudo. Atendimento rápido e cuidadoso."
-                    className="w-full rounded-xl border-2 border-zinc-300 px-4 py-3"
-                  />
-                </div>
-
-                {erroPerfil && (
-                  <p role="alert" className="rounded-xl bg-red-50 p-3 font-medium text-red-800">
-                    {erroPerfil}
-                  </p>
-                )}
-
-                {mensagemPerfil && (
-                  <p
-                    role="status"
-                    className="rounded-xl bg-emerald-50 p-3 font-medium text-emerald-900"
-                  >
-                    {mensagemPerfil}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={salvandoPerfil}
-                  className="min-h-12 rounded-xl bg-petroleo px-6 py-3 font-bold text-white hover:bg-petroleo-escuro disabled:opacity-50"
-                >
-                  {salvandoPerfil ? "Salvando..." : "Salvar apresentação"}
-                </button>
-              </form>
+              <p>{perfil.bio || "Você pode contar sobre seu trabalho no perfil."}</p>
+              <Link href="/meu-perfil/editar" className="acao justify-self-start">Editar meus dados</Link>
             </section>
 
             {/* Catálogo de Serviços do Trabalhador */}

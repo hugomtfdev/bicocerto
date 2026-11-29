@@ -3,6 +3,9 @@ import { supabase } from "../config/supabase";
 import { HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
 import { SUBCATEGORIAS_POR_CATEGORIA, type ServiceCategory } from "../types";
+import { listWorkerMedia } from "../lib/image-uploads";
+import { SERVICE_NEIGHBORHOODS } from "../lib/worker-profile-validation";
+import { submitWorkerForm } from "./worker-drafts.controller";
 
 const COLUNAS_PUBLICAS = "id, nome, cidade, categorias, bio, criado_em";
 
@@ -71,7 +74,7 @@ export async function getWorker(req: Request, res: Response, next: NextFunction)
       throw new HttpError(404, "Trabalhador não encontrado.");
     }
     const { data: worker, error } = await supabase.from("workers")
-      .select("id, nome, cidade, categorias, bio, criado_em, prefere_whatsapp").eq("id", id).maybeSingle();
+      .select("id, nome, cidade, categorias, bio, criado_em, prefere_whatsapp, service_neighborhoods").eq("id", id).maybeSingle();
     if (error) throw new HttpError(503, "Não foi possível carregar o perfil.");
     if (!worker) throw new HttpError(404, "Trabalhador não encontrado.");
 
@@ -83,11 +86,15 @@ export async function getWorker(req: Request, res: Response, next: NextFunction)
     if (servicos.error || avaliacoes.error) throw new HttpError(503, "Não foi possível carregar serviços e avaliações.");
     res.set("Cache-Control", "no-store");
     const listaAvaliacoes = avaliacoes.data ?? [];
+    const media = await listWorkerMedia(worker.id, ["published"]).catch(() => []);
+    const areas = SERVICE_NEIGHBORHOODS.filter(area => worker.service_neighborhoods?.includes(area.id)).map(area => area.name);
 
     return res.json({
       id: worker.id, nome: worker.nome, cidade: worker.cidade,
       categorias: worker.categorias, bio: worker.bio, criado_em: worker.criado_em,
       ...(worker.prefere_whatsapp === true ? { prefere_whatsapp: true } : {}),
+      ...(media.length ? { media } : {}),
+      ...(areas.length ? { service_areas: areas } : {}),
       servicos: servicos.data ?? [],
       avaliacoes: listaAvaliacoes,
       nota_media: calcularMedia(listaAvaliacoes.map((a) => a.nota)),
@@ -111,6 +118,10 @@ async function exigirTrabalhador(userId: string) {
 export async function updateMyWorkerProfile(req: Request, res: Response, next: NextFunction) {
   try {
     const user = (req as AuthenticatedRequest).user;
+    if (req.body?.draft_version !== undefined) {
+      const profile = await submitWorkerForm(req, true);
+      return res.set("Cache-Control", "no-store").json(profile);
+    }
     await exigirTrabalhador(user.id);
 
     const { bio, categorias, prefere_whatsapp } = req.body ?? {};

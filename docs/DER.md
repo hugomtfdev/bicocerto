@@ -179,3 +179,7 @@ alter table reviews enable row level security;
 ## Worker form extension
 
 The [worker form migration](../backend/migrations/20261129_worker_profile_forms.sql) adds `service_neighborhoods` and `profile_revision` to `workers`. It adds `worker_form_drafts` and `worker_media`, both keyed to the owner's `auth.users` account. Draft and media records have row-level security. The API returns signed photo URLs only after applying the draft or public-profile authorization rules. See the [setup and rollback guide](worker-profile-forms.md).
+
+## Open service request extension
+
+The [open request migration](../backend/migrations/20261129_service_posts.sql) extends `service_requests` with a request kind, open post status values, presentation fields, area, schedule and revision. The related tables hold proposals, explicitly shared contact information, media metadata, reports and rate-limit counters. See [the service post guide](service-posts.md).

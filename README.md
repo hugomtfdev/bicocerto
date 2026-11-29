@@ -113,3 +113,7 @@ O mural e os perfis abrem sem conta. O trabalhador pode informar no perfil que p
 ## Worker profile forms
 
 Apply [the worker form migration](backend/migrations/20261129_worker_profile_forms.sql) after the WhatsApp migration. See [setup, rollback and verification](docs/worker-profile-forms.md) for the new web and Android forms.
+
+## Open service requests
+
+Apply [the service post migration](backend/migrations/20261129_service_posts.sql) after the worker form migration. See [the rollout, API and verification guide](docs/service-posts.md).

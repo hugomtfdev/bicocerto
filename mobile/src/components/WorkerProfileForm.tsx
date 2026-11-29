@@ -52,10 +52,10 @@ export function Secondary({ label, onPress }: { label: string; onPress: () => vo
   </Pressable>;
 }
 
-function Choice({ label, icon, selected, onPress }: {
-  label: string; icon?: string; selected: boolean; onPress: () => void;
+function Choice({ label, icon, selected, single = false, onPress }: {
+  label: string; icon?: string; selected: boolean; single?: boolean; onPress: () => void;
 }) {
-  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked: selected }}
+  return <Pressable accessibilityRole={single ? "radio" : "checkbox"} accessibilityLabel={label} accessibilityState={{ checked: selected }}
     onPress={onPress} style={[styles.choice, selected && ui.selecionado]}>
     <Text style={styles.text}>{selected ? "✓  " : ""}{icon ? icon + "  " : ""}{label}</Text>
   </Pressable>;
@@ -138,7 +138,7 @@ function WorkerAccount({ onAccount, onExit }: { onAccount: (account: Account) =>
   </>;
 
   return <>
-    <Text style={styles.text}>Etapa 1 de 4</Text>
+    <Text style={styles.text}>Etapa 1 de 5</Text>
     <Text accessibilityRole="header" style={ui.titulo}>Sua conta</Text>
     <Summary errors={errors} message={message} onField={field => inputs.current[field]?.focus()} />
     <Field title="E-mail (obrigatório)" hint="Você usa este e-mail para entrar. Por exemplo, maria@exemplo.com."
@@ -197,7 +197,17 @@ function WorkerWizard({ account, editing, onExit, onRegistered, scrollToStart }:
   const [looking, setLooking] = useState(false);
   const heading = useRef<ComponentRef<typeof Text>>(null);
   const inputs = useRef<Record<string, TextInput | null>>({});
+  const groupHeadings = useRef<Record<string, ComponentRef<typeof Text> | null>>({});
   const pendingFocus = useRef<string | null>(null);
+  const moveFocus = useCallback((field: string | null) => {
+    const input = field ? inputs.current[field] : null;
+    if (input) {
+      input.focus();
+      return;
+    }
+    const target = (field ? groupHeadings.current[field] : null) ?? heading.current;
+    if (target) AccessibilityInfo.sendAccessibilityEvent(target, "focus");
+  }, []);
   useExitWarning((form.dirty || photoBusy) && !done);
 
   const saveMessage = {
@@ -215,13 +225,11 @@ function WorkerWizard({ account, editing, onExit, onRegistered, scrollToStart }:
     if (!form.loaded) return;
     scrollToStart();
     const focus = requestAnimationFrame(() => {
-      if (pendingFocus.current && inputs.current[pendingFocus.current]) {
-        inputs.current[pendingFocus.current]?.focus();
-      } else if (heading.current) AccessibilityInfo.sendAccessibilityEvent(heading.current, "focus");
+      moveFocus(pendingFocus.current);
       pendingFocus.current = null;
     });
     return () => cancelAnimationFrame(focus);
-  }, [done, form.loaded, form.step, scrollToStart]);
+  }, [done, form.loaded, form.step, moveFocus, scrollToStart]);
 
   function update<K extends keyof typeof form.values>(field: K, value: (typeof form.values)[K]) {
     form.setValues(current => ({ ...current, [field]: value }));
@@ -232,8 +240,7 @@ function WorkerWizard({ account, editing, onExit, onRegistered, scrollToStart }:
     if (target !== form.step) {
       pendingFocus.current = field;
       form.setStep(target);
-    } else if (inputs.current[field]) inputs.current[field]?.focus();
-    else if (heading.current) AccessibilityInfo.sendAccessibilityEvent(heading.current, "focus");
+    } else moveFocus(field);
   }
 
   async function findArea() {
@@ -320,11 +327,14 @@ function WorkerWizard({ account, editing, onExit, onRegistered, scrollToStart }:
 
   const fields = form.values;
   const photos = form.media.filter(photo => fields.media_ids.includes(photo.id));
-  const stepLabel = editing ? form.step - 1 : Math.min(form.step, 4) - (form.step === 4 ? 1 : 0);
+  const stepNumber = editing ? form.step - 1 : form.step;
+  const totalSteps = editing ? 4 : 5;
 
   return <>
-    <Text style={styles.text}>Etapa {stepLabel} de 4{!editing && form.step === 4 ? " · Fotos (opcional)" : ""}</Text>
-    <Text ref={heading} accessible accessibilityRole="header" accessibilityLabel={"Etapa " + stepLabel + " de 4. " + stepTitles[form.step]} style={ui.titulo}>{stepTitles[form.step]}</Text>
+    <Text importantForAccessibility="no" accessibilityElementsHidden style={styles.text}>
+      Etapa {stepNumber} de {totalSteps}
+    </Text>
+    <Text ref={heading} accessible accessibilityRole="header" accessibilityLabel={"Etapa " + stepNumber + " de " + totalSteps + ". " + stepTitles[form.step]} style={ui.titulo}>{stepTitles[form.step]}</Text>
     <Summary errors={errors} message={message} onField={focusField} />
     {form.step === 2 && <>
       <Field title="Nome (obrigatório)" hint="Este nome aparece no seu perfil. Por exemplo, Maria da Silva."
@@ -340,21 +350,29 @@ function WorkerWizard({ account, editing, onExit, onRegistered, scrollToStart }:
       {account.email && <Text style={styles.text}>Seu e-mail de acesso é {account.email}.</Text>}
     </>}
     {form.step === 3 && <>
-      <Text accessibilityRole="header" style={ui.rotulo}>Que tipo de trabalho você faz? (obrigatório)</Text>
+      <Text ref={node => { groupHeadings.current.categorias = node; }} accessible accessibilityRole="header" style={ui.rotulo}>
+        Que tipo de trabalho você faz? (obrigatório)
+      </Text>
       <Text style={styles.text}>Marque uma ou mais opções. Por exemplo, faxina é um serviço doméstico.</Text>
       {IDS_CATEGORIAS.map(category => <Choice key={category} label={CATEGORIAS[category].nome}
         icon={category === "servicos_domesticos" ? "🧹" : "🛠"} selected={fields.categorias.includes(category)}
         onPress={() => update("categorias", fields.categorias.includes(category)
           ? fields.categorias.filter(item => item !== category) : [...fields.categorias, category])} />)}
       {errors.categorias && <Text style={ui.erro}>{errors.categorias}</Text>}
-      <Text accessibilityRole="header" style={ui.rotulo}>Cidade onde trabalha (obrigatória)</Text>
+      <Text ref={node => { groupHeadings.current.cidade = node; }} accessible accessibilityRole="header" style={ui.rotulo}>
+        Cidade onde trabalha (obrigatória)
+      </Text>
       <Text style={styles.text}>Por exemplo, Morro Agudo. A cidade aparece no seu perfil.</Text>
       {[...new Set([PILOT_CITY, form.original.cidade])].map(city => (
-        <Choice key={city} label={city} icon="📍" selected={fields.cidade === city}
-          onPress={() => form.setValues(values => ({ ...values, cidade: city, service_neighborhoods: [] }))} />
+        <Choice key={city} label={city} icon="📍" single selected={fields.cidade === city}
+          onPress={() => {
+            if (fields.cidade !== city) form.setValues(values => ({ ...values, cidade: city, service_neighborhoods: [] }));
+          }} />
       ))}
       {fields.cidade === PILOT_CITY && <>
-        <Text accessibilityRole="header" style={ui.rotulo}>Em quais bairros você trabalha? (opcional)</Text>
+        <Text ref={node => { groupHeadings.current.service_neighborhoods = node; }} accessible accessibilityRole="header" style={ui.rotulo}>
+          Em quais bairros você trabalha? (opcional)
+        </Text>
         <Text style={styles.text}>Escolha a cidade toda ou marque bairros. Por exemplo, Centro.</Text>
         <Choice label="Toda a cidade" selected={fields.service_neighborhoods.length === 0}
           onPress={() => update("service_neighborhoods", [])} />

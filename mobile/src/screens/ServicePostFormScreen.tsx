@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { AccessibilityInfo, ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { usePreventRemove } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -52,7 +52,17 @@ function PostEditor({ initial, options, navigation }: { initial: PostDetail | nu
   const scroll = useRef<ScrollView>(null);
   const heading = useRef<ComponentRef<typeof Text>>(null);
   const inputs = useRef<Record<string, TextInput | null>>({});
+  const groupHeadings = useRef<Record<string, ComponentRef<typeof Text> | null>>({});
   const focus = useRef<string | null>(null);
+  const moveFocus = useCallback((field: string | null) => {
+    const input = field ? inputs.current[field] : null;
+    if (input) {
+      input.focus();
+      return;
+    }
+    const target = (field ? groupHeadings.current[field] : null) ?? heading.current;
+    if (target) AccessibilityInfo.sendAccessibilityEvent(target, "focus");
+  }, []);
   const [photoBusy, setPhotoBusy] = useState(false);
   usePreventRemove((form.dirty || photoBusy) && !finished, ({ data }) => Alert.alert(
     "Sair do formulário?", "Você tem mudanças que ainda não foram salvas.",
@@ -66,12 +76,11 @@ function PostEditor({ initial, options, navigation }: { initial: PostDetail | nu
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
     const frame = requestAnimationFrame(() => {
-      if (focus.current && inputs.current[focus.current]) inputs.current[focus.current]?.focus();
-      else if (heading.current) AccessibilityInfo.sendAccessibilityEvent(heading.current, "focus");
+      moveFocus(focus.current);
       focus.current = null;
     });
     return () => cancelAnimationFrame(frame);
-  }, [form.step]);
+  }, [form.step, moveFocus]);
 
   const field = (name: string) => ({
     error: form.errors[name], inputRef: (input: TextInput | null) => { inputs.current[name] = input; },
@@ -79,8 +88,7 @@ function PostEditor({ initial, options, navigation }: { initial: PostDetail | nu
   function goTo(name: string) {
     const step = stepForPostField(name);
     if (step !== form.step) { focus.current = name; form.setStep(step); }
-    else if (inputs.current[name]) inputs.current[name]?.focus();
-    else if (heading.current) AccessibilityInfo.sendAccessibilityEvent(heading.current, "focus");
+    else moveFocus(name);
   }
   function toggleTime(time: PostFields["horarios"][number]) {
     const times = form.fields.horarios.filter(item => item !== "combinar");
@@ -95,7 +103,7 @@ function PostEditor({ initial, options, navigation }: { initial: PostDetail | nu
   const editingOpen = form.post?.status === "aberto";
   const waiting = form.busy || photoBusy;
   return <ScrollView ref={scroll} contentContainerStyle={ui.conteudo} keyboardShouldPersistTaps="handled" style={ui.tela}>
-    <Text style={styles.text}>Etapa {form.step} de 4</Text>
+    <Text importantForAccessibility="no" accessibilityElementsHidden style={styles.text}>Etapa {form.step} de 4</Text>
     <Text ref={heading} accessible accessibilityRole="header" style={ui.titulo}
       accessibilityLabel={"Etapa " + form.step + " de 4. " + titles[form.step]}>{titles[form.step]}</Text>
     {(form.message || Object.keys(form.errors).length > 0) && <View style={ui.card}>
@@ -103,7 +111,9 @@ function PostEditor({ initial, options, navigation }: { initial: PostDetail | nu
       {Object.entries(form.errors).map(([name, message]) => <Secondary key={name} label={message} onPress={() => goTo(name)} />)}
     </View>}
     {form.step === 1 && <>
-      <Text style={ui.rotulo}>Serviço (obrigatório)</Text>
+      <Text ref={node => { groupHeadings.current.subcategoria = node; }} accessible accessibilityRole="header" style={ui.rotulo}>
+        Serviço (obrigatório)
+      </Text>
       <Text style={styles.text}>Escolha uma opção. Por exemplo, Encanamento para uma torneira que pinga.</Text>
       {IDS_CATEGORIAS.map(group => <View key={group} style={styles.group}>
         <Text accessibilityRole="header" style={ui.rotulo}>{CATEGORIAS[group].nome}</Text>
@@ -115,20 +125,27 @@ function PostEditor({ initial, options, navigation }: { initial: PostDetail | nu
         value={details.titulo} maxLength={80} onChangeText={value => form.update("titulo", value)} />
     </>}
     {form.step === 2 && <>
-      <Text style={ui.rotulo}>Bairro do serviço (obrigatório)</Text>
+      <Text ref={node => { groupHeadings.current.bairro = node; }} accessible accessibilityRole="header" style={ui.rotulo}>
+        Bairro do serviço (obrigatório)
+      </Text>
       <Text style={styles.text}>{options.cidade}. Por exemplo, Centro. Compartilhe rua e número após escolher um profissional.</Text>
       {options.areas.map(area => <PostChoice key={area.id} name={area.name} icon="📍" single selected={details.bairro === area.id}
         onPress={() => form.update("bairro", area.id)} />)}
       {form.errors.bairro && <Text style={ui.erro}>{form.errors.bairro}</Text>}
-      <Text style={ui.rotulo}>Quando precisa? (obrigatório)</Text>
+      <Text ref={node => { groupHeadings.current.urgencia = node; }} accessible accessibilityRole="header" style={ui.rotulo}>
+        Quando precisa? (obrigatório)
+      </Text>
       <Text style={styles.text}>Por exemplo, toque em Hoje se precisar de ajuda agora.</Text>
       {keys(URGENCY_LABELS).map(value => <PostChoice key={value} name={URGENCY_LABELS[value]} single selected={details.urgencia === value}
         onPress={() => form.update("urgencia", value)} />)}
       {form.errors.urgencia && <Text style={ui.erro}>{form.errors.urgencia}</Text>}
-      <Text style={ui.rotulo}>Qual horário funciona? (obrigatório)</Text>
+      <Text ref={node => { groupHeadings.current.horarios = node; }} accessible accessibilityRole="header" style={ui.rotulo}>
+        Qual horário funciona? (obrigatório)
+      </Text>
       <Text style={styles.text}>Por exemplo, marque À tarde. Se preferir decidir depois, marque A combinar.</Text>
       {keys(TIME_LABELS).map(value => <PostChoice key={value} name={TIME_LABELS[value]} selected={details.horarios.includes(value)}
         onPress={() => toggleTime(value)} />)}
+      {form.errors.horarios && <Text style={ui.erro}>{form.errors.horarios}</Text>}
       <Field {...field("prazo")} title="Data limite (opcional)" hint="Digite dia, mês e ano, por exemplo 15/12/2027."
         maxLength={10} value={details.prazo?.includes("-") ? dateText(details.prazo) : details.prazo || ""}
         onChangeText={value => form.update("prazo", value ? dateInput(value) : null)} />

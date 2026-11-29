@@ -4,6 +4,10 @@ import { HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
 import { SUBCATEGORIAS_POR_CATEGORIA, type ServiceCategory, type ServiceRequestStatus } from "../types";
 
+const DIRECT_FIELDS = "id, contratante_id, trabalhador_id, servico_id, categoria, subcategoria, descricao, status, criado_em, atualizado_em" as const;
+const DIRECT_AUTHOR_FIELDS = DIRECT_FIELDS + ", trabalhador:workers(nome), avaliacao:reviews(nota, comentario)";
+const DIRECT_WORKER_FIELDS = "id, contratante_id, trabalhador_id, servico_id, categoria, subcategoria, descricao, status, criado_em, atualizado_em, contratante:contractors(nome), servico:worker_services(titulo)" as const;
+
 // RF02 — Solicitação de Atendimento
 // O contratante escolhe UM trabalhador e envia a proposta. Ele pode:
 //  (a) apontar um serviço do cardápio do trabalhador (servico_id), ou
@@ -91,7 +95,7 @@ export async function createServiceRequest(req: Request, res: Response, next: Ne
         descricao,
         status: "pendente",
       })
-      .select()
+      .select(DIRECT_FIELDS)
       .single();
 
     if (error) throw new HttpError(400, error.message);
@@ -110,7 +114,8 @@ export async function listMyRequestsAsContractor(req: Request, res: Response, ne
 
     const { data, error } = await supabase
       .from("service_requests")
-      .select("*, trabalhador:workers(nome), avaliacao:reviews(nota, comentario)")
+      .select(DIRECT_AUTHOR_FIELDS)
+      .eq("request_kind", "direct")
       .eq("contratante_id", user.id)
       .order("criado_em", { ascending: false });
 
@@ -140,7 +145,8 @@ export async function listRequestsForWorker(req: Request, res: Response, next: N
 
     const { data, error } = await supabase
       .from("service_requests")
-      .select("*, contratante:contractors(nome), servico:worker_services(titulo)")
+      .select(DIRECT_WORKER_FIELDS)
+      .eq("request_kind", "direct")
       .eq("trabalhador_id", worker.id)
       .order("criado_em", { ascending: false });
 
@@ -180,7 +186,8 @@ export async function updateServiceRequestStatus(req: Request, res: Response, ne
     const { id } = req.params;
     const { data: existing, error: readError } = await supabase
       .from("service_requests")
-      .select("*")
+      .select(DIRECT_FIELDS)
+      .eq("request_kind", "direct")
       .eq("id", id)
       .maybeSingle();
 
@@ -215,9 +222,10 @@ export async function updateServiceRequestStatus(req: Request, res: Response, ne
         atualizado_em: new Date().toISOString(),
       })
       .eq("id", id)
+      .eq("request_kind", "direct")
       // Só grava se ninguém mudou o estado desde a leitura acima.
       .eq("status", existing.status)
-      .select()
+      .select(DIRECT_FIELDS)
       .maybeSingle();
 
     if (error) throw new HttpError(400, error.message);

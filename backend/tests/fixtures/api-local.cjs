@@ -3,9 +3,9 @@ const express = require("express");
 const { randomUUID } = require("node:crypto");
 const { once } = require("node:events");
 
-async function apiLocal() {
+async function apiLocal(database) {
   const tabelas = Object.fromEntries(
-    ["workers", "contractors", "worker_services", "service_requests", "messages", "reviews", "worker_form_drafts", "worker_media"].map(t => [t, []])
+    ["workers", "contractors", "worker_services", "service_requests", "messages", "reviews", "worker_form_drafts", "worker_media", "service_request_proposals", "service_request_media", "service_request_contact", "service_request_reports"].map(t => [t, []])
   );
   const usuarios = new Map();
   const photos = new Map();
@@ -28,6 +28,8 @@ async function apiLocal() {
           contratante: () => tabelas.contractors.find(c => c.id === linha.contratante_id),
           trabalhador: () => tabelas.workers.find(t => t.id === linha.trabalhador_id),
           servico: () => tabelas.worker_services.find(s => s.id === linha.servico_id),
+          worker: () => tabelas.workers.find(w => w.id === linha.worker_id),
+          post: () => tabelas.service_requests.find(r => r.id === linha.request_id),
         };
         if (!(tabela in tabelas)) throw Error("Relação inesperada: " + tabela);
         const itens = relacoes[alias]();
@@ -39,18 +41,30 @@ async function apiLocal() {
 
   function from(tabela) {
     const filtros = [];
-    let campos = "*", insercao, mudancas, excluir, ordem;
+    let campos = "*", insercao, mudancas, excluir, limit;
+    const ordering = [];
     function executar() {
       let linhas = tabelas[tabela].filter(l => filtros.every(f => f(l)));
       if (insercao) {
         const nova = { id: randomUUID(), criado_em: new Date().toISOString(), ...insercao };
+        if (tabela === "service_requests") {
+          nova.request_kind ??= "direct";
+          nova.atualizado_em ??= nova.criado_em;
+        }
         if (tabela === "workers") Object.assign(nova, { profile_revision: 0, service_neighborhoods: [], prefere_whatsapp: false });
         tabelas[tabela].push(nova);
         linhas = [nova];
       }
       if (mudancas) linhas.forEach(l => Object.assign(l, mudancas));
       if (excluir) tabelas[tabela] = tabelas[tabela].filter(l => !linhas.includes(l));
-      if (ordem) linhas.sort((a, b) => String(a[ordem.campo]).localeCompare(String(b[ordem.campo])) * ordem.sinal);
+      if (ordering.length) linhas.sort((first, second) => {
+        for (const { campo, sinal } of ordering) {
+          if (first[campo] === second[campo]) continue;
+          return (first[campo] < second[campo] ? -1 : 1) * sinal;
+        }
+        return 0;
+      });
+      if (limit !== undefined) linhas = linhas.slice(0, limit);
       return linhas.map(l => projetar(l, campos));
     }
     const consulta = {
@@ -59,7 +73,15 @@ async function apiLocal() {
       gt(k, v) { filtros.push(l => l[k] > v); return consulta; },
       in(k, valores) { filtros.push(l => valores.includes(l[k])); return consulta; },
       contains(k, valores) { filtros.push(l => valores.every(v => l[k].includes(v))); return consulta; },
-      order(campo, { ascending }) { ordem = { campo, sinal: ascending ? 1 : -1 }; return consulta; },
+      order(campo, { ascending }) { ordering.push({ campo, sinal: ascending ? 1 : -1 }); return consulta; },
+      limit(maximum) { limit = maximum; return consulta; },
+      or(filter) {
+        const match = filter.match(/^(\w+)\.lt\.([^,]+),and\(\1\.eq\.\2,id\.lt\.([^)]+)\)$/);
+        if (!match) throw new Error("Unexpected test cursor");
+        const [, field, timestamp, id] = match;
+        filtros.push(row => row[field] < timestamp || (row[field] === timestamp && row.id < id));
+        return consulta;
+      },
       insert(v) { insercao = v; return consulta; },
       update(v) { mudancas = v; return consulta; },
       delete() { excluir = true; return consulta; },
@@ -70,7 +92,15 @@ async function apiLocal() {
     return consulta;
   }
 
+  async function sync() {
+    if (database) await database.sync(tabelas);
+  }
   async function rpc(name, options) {
+    if (database) {
+      const result = await database.rpc(name, options);
+      await sync();
+      return result;
+    }
     const { owner_id: owner } = options;
     const userIsResident = tabelas.contractors.some(row => row.id === owner);
     const worker = tabelas.workers.find(row => row.id === owner);
@@ -144,7 +174,7 @@ async function apiLocal() {
     }, body: JSON.stringify(body) });
     return { status: res.status, body: res.status === 204 ? null : await res.json(), headers: res.headers };
   }
-  return { identidade, chamar, photos, fechar: () => new Promise(resolve => server.close(resolve)) };
+  return { identidade, chamar, photos, sync, fechar: () => new Promise(resolve => server.close(resolve)) };
 }
 
 module.exports = { apiLocal };

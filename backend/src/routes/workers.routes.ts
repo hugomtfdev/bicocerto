@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../middlewares/auth.middleware";
+import { getPrivateWorker } from "../controllers/worker-drafts.controller";
 import {
   listWorkers,
   getWorker,
@@ -15,6 +16,7 @@ export const workersRouter = Router();
 // Senão o Express acharia que "me" é um id de trabalhador.
 
 // Trabalhador logado mexendo no próprio perfil e cardápio
+workersRouter.get("/me", requireAuth, getPrivateWorker);
 workersRouter.put("/me", requireAuth, updateMyWorkerProfile);
 workersRouter.patch("/me/services/:id", requireAuth, updateServiceDescription);
 workersRouter.post("/me/services", requireAuth, addMyService);

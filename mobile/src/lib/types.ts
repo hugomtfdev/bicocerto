@@ -1,3 +1,5 @@
+import type { WorkerPhoto } from "./worker-form-draft";
+
 // Tipos usados só dentro do app mobile. Campos em snake_case de propósito
 // — é o formato que a API do backend devolve (mesmo formato do banco).
 
@@ -66,6 +68,8 @@ export interface Review {
 
 export interface WorkerProfile extends WorkerSummary {
   prefere_whatsapp?: true;
+  media?: WorkerPhoto[];
+  service_areas?: string[];
   servicos: WorkerService[];
   avaliacoes: (Review & { criado_em: string })[];
 }

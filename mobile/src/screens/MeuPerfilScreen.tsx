@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import { ActivityIndicator, Alert, Share, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
@@ -19,8 +20,6 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
   const [editando, setEditando] = useState("");
   const [detalhes, setDetalhes] = useState("");
   const [perfil, setPerfil] = useState<WorkerProfile | null>(null);
-  const [bio, setBio] = useState("");
-  const [categorias, setCategorias] = useState<ServiceCategory[]>([]);
   const [categoria, setCategoria] = useState<ServiceCategory>("manutencao_residencial");
   const [subcategoria, setSubcategoria] = useState("eletrica");
   const [titulo, setTitulo] = useState("");
@@ -32,7 +31,7 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
   const [tentativa, setTentativa] = useState(0);
   const alteracaoEmCurso = useRef(false);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const controller = new AbortController();
     const options = { signal: controller.signal };
 
@@ -46,8 +45,6 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
         const dados = await apiFetch<WorkerProfile>(`/api/workers/${conta.id}`, options);
         if (controller.signal.aborted) return;
         setPerfil(dados);
-        setBio(dados.bio ?? "");
-        setCategorias(dados.categorias);
       } catch (err) {
         if (!controller.signal.aborted) setErro(err instanceof Error ? err.message : "Erro ao carregar seu perfil.");
       } finally {
@@ -57,7 +54,7 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
 
     void carregar();
     return () => controller.abort();
-  }, [tentativa]);
+  }, [tentativa]));
 
   async function alterar(chave: string, mensagem: string, executar: () => Promise<void>) {
     if (alteracaoEmCurso.current) return;
@@ -74,22 +71,6 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
       alteracaoEmCurso.current = false;
       setAlteracao(null);
     }
-  }
-
-  function salvarPerfil() {
-    if (categorias.length === 0) {
-      setConfirmacao(null);
-      setErro("Selecione pelo menos uma categoria de atendimento.");
-      return;
-    }
-    void alterar("perfil", "Perfil atualizado.", async () => {
-      const salvo = await apiFetch<Pick<WorkerProfile, "bio" | "categorias">>("/api/workers/me", {
-        method: "PUT",
-        body: JSON.stringify({ bio: bio.trim() || null, categorias }),
-      });
-      setBio(salvo.bio ?? "");
-      setCategorias(salvo.categorias);
-    });
   }
 
   function publicarServico() {
@@ -167,21 +148,9 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
         }} />
         <PreferenciaWhatsApp inicial={perfil.prefere_whatsapp === true} />
 
-        <Text style={ui.rotulo}>Apresentação</Text>
-        <TextInput accessibilityLabel="Apresentação" style={ui.campo} value={bio} onChangeText={setBio}
-          editable={!ocupado} multiline maxLength={500} />
-        <Text style={ui.rotulo}>Categorias que atendo</Text>
-        {IDS_CATEGORIAS.map((id) => {
-          const marcada = categorias.includes(id);
-          return <Pressable key={id} accessibilityRole="checkbox" accessibilityState={{ checked: marcada }}
-            disabled={ocupado} style={[ui.card, marcada && ui.selecionado]}
-            onPress={() => setCategorias((atuais) => atuais.includes(id) ? atuais.filter((item) => item !== id) : [...atuais, id])}>
-            <Text>{CATEGORIAS[id].nome}</Text>
-          </Pressable>;
-        })}
-        <Pressable accessibilityRole="button" style={ui.botao} disabled={ocupado} onPress={salvarPerfil}>
-          <Text style={ui.textoBotao}>{alteracao === "perfil" ? "Salvando…" : "Salvar perfil"}</Text>
-        </Pressable>
+        <Text accessibilityRole="header" style={ui.rotulo}>Sua apresentação</Text>
+        <Text>{perfil.bio || "Você pode contar sobre seu trabalho no perfil."}</Text>
+        <Acao texto="Editar meus dados" onPress={() => navigation.navigate("EditarPerfil")} />
 
         <Text style={ui.titulo}>Meu catálogo</Text>
         {perfil.servicos.length === 0 && <Text>Você ainda não publicou serviços.</Text>}

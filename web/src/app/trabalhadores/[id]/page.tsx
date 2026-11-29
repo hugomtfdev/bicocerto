@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import type { WorkerProfile } from "@/lib/types";
 import { lerPublico } from "@/lib/api";
@@ -29,6 +30,8 @@ export default function PerfilTrabalhadorPage() {
     return () => controller.abort();
   }, [id]);
 
+  const portrait = perfil?.media?.find(photo => photo.kind === "avatar" && photo.url);
+  const portfolio = perfil?.media?.filter(photo => photo.kind === "portfolio" && photo.url) ?? [];
   const primeiroNome = perfil ? perfil.nome.split(" ")[0] : "";
 
   return (
@@ -49,7 +52,9 @@ export default function PerfilTrabalhadorPage() {
         {perfil && perfil.id === id && (
           <>
             <section className="mt-6 flex flex-col items-center rounded-2xl bg-white p-6 text-center shadow-sm">
-              <Avatar nome={perfil.nome} tamanho="grande" />
+              {portrait?.url ? <Image unoptimized src={portrait.url} alt={portrait.description}
+                width={96} height={96} className="aspect-square rounded-full object-cover" />
+                : <Avatar nome={perfil.nome} tamanho="grande" />}
               <h1 className="mt-4 text-3xl font-bold text-petroleo">{perfil.nome}</h1>
               <p className="mt-1 text-zinc-700">{perfil.categorias.map(nomeCategoria).join(" · ")}</p>
               <p className="mt-2 text-lg">
@@ -58,7 +63,18 @@ export default function PerfilTrabalhadorPage() {
               <p className="mt-1 text-zinc-700">
                 <span aria-hidden="true">📍</span> {perfil.cidade}
               </p>
+
+              {!!perfil.service_areas?.length && <p className="mt-2">Atende em {perfil.service_areas.join(", ")}</p>}
               {perfil.bio && <p className="mt-4 text-lg text-zinc-800">{perfil.bio}</p>}
+              {portfolio.length > 0 && <section className="mt-4 grid w-full gap-3">
+                <h2 className="font-bold">Fotos de trabalhos</h2>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {portfolio.map(photo => <li key={photo.id}>
+                    <Image unoptimized src={photo.url!} alt={photo.description} width={280} height={180}
+                      className="w-full rounded-lg object-contain" />
+                  </li>)}
+                </ul>
+              </section>}
 
               {perfil.prefere_whatsapp && (
                 <p className="mt-4 font-semibold text-petroleo">Prefere conversar pelo WhatsApp</p>

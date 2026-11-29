@@ -5,21 +5,9 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { apiFetch } from "@/lib/api";
+import WorkerProfileForm from "@/components/worker-profile-form";
 
 type Role = "trabalhador" | "contratante";
-
-const CATEGORIAS = [
-  {
-    value: "manutencao_residencial",
-    label: "Manutenção residencial",
-    exemplos: "Elétrica, hidráulica, pequenos reparos",
-  },
-  {
-    value: "servicos_domesticos",
-    label: "Serviços domésticos",
-    exemplos: "Faxina, jardinagem",
-  },
-] as const;
 
 export default function CadastroPage() {
   return <Suspense fallback={<p>Carregando…</p>}><Formulario /></Suspense>;
@@ -37,8 +25,6 @@ function Formulario() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [telefone, setTelefone] = useState("");
-  const [categorias, setCategorias] = useState<string[]>([]);
-  const [bio, setBio] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
 
@@ -49,24 +35,14 @@ function Formulario() {
       if (data.session) {
         setCompletar(true);
         setEmail(data.session.user.email ?? "");
+        if (!id && data.session.user.user_metadata?.onboarding_role === "trabalhador") setRole("trabalhador");
       }
     });
-  }, []);
-
-  function toggleCategoria(value: string) {
-    setCategorias((prev) =>
-      prev.includes(value) ? prev.filter((c) => c !== value) : [...prev, value]
-    );
-  }
+  }, [id]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErro(null);
-
-    if (role === "trabalhador" && categorias.length === 0) {
-      setErro("Marque pelo menos uma categoria que você atende.");
-      return;
-    }
 
     setCarregando(true);
 
@@ -86,27 +62,21 @@ function Formulario() {
       // 2. Cria a linha de perfil (worker/contractor) via API.
       await apiFetch("/api/users/profile", {
         method: "POST",
-        body: JSON.stringify(
-          role === "trabalhador"
-            ? {
-                role,
-                nome,
-                telefone,
-                cidade: "Morro Agudo - SP",
-                categorias,
-                bio: bio.trim() || null,
-              }
-            : { role, nome, telefone, cidade: "Morro Agudo - SP" }
-        ),
+        body: JSON.stringify({ role: "contratante", nome, telefone, cidade: "Morro Agudo - SP" }),
       });
 
-      router.push(role === "trabalhador" ? "/painel" : muralOuPedido);
+      router.push(muralOuPedido);
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Erro ao criar conta.");
     } finally {
       setCarregando(false);
     }
   }
+
+  if (role === "trabalhador") return <main className="mx-auto w-full max-w-3xl px-4 py-8">
+    <h1 className="mb-4 text-3xl font-bold text-petroleo">Oferecer meu trabalho</h1>
+    <WorkerProfileForm onExit={() => setRole("contratante")} onRegistered={() => router.replace("/painel")} />
+  </main>;
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
@@ -119,7 +89,7 @@ function Formulario() {
         className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-white p-2 shadow-sm"
       >
         {(["contratante", "trabalhador"] as const).map((r) => {
-          const ativo = role === r;
+          const ativo = r === "contratante";
           return (
             <button
               key={r}
@@ -202,52 +172,6 @@ function Formulario() {
             required
           />
         </div>
-
-        {role === "trabalhador" && (
-          <>
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 font-semibold">Categorias que você atende</legend>
-              {CATEGORIAS.map((c) => {
-                const marcada = categorias.includes(c.value);
-                return (
-                  <label
-                    key={c.value}
-                    className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 p-3 transition ${
-                      marcada
-                        ? "border-petroleo bg-petroleo/5"
-                        : "border-zinc-300 bg-white hover:border-zinc-400"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={marcada}
-                      onChange={() => toggleCategoria(c.value)}
-                      className="h-5 w-5 accent-petroleo"
-                    />
-                    <div>
-                      <span className="block font-semibold text-zinc-900">{c.label}</span>
-                      <span className="text-sm text-zinc-600">{c.exemplos}</span>
-                    </div>
-                  </label>
-                );
-              })}
-            </fieldset>
-
-            <div className="flex flex-col gap-2">
-              <label htmlFor="bio" className="font-semibold">
-                Sobre seu trabalho (opcional)
-              </label>
-              <textarea
-                id="bio"
-                rows={3}
-                placeholder="Ex.: Faço serviços elétricos e reparos em geral há 5 anos."
-                className="rounded-xl border-2 border-zinc-300 px-4 py-3 focus:border-petroleo"
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-              />
-            </div>
-          </>
-        )}
 
         {aguardaEmail && <p role="status">Confirme o e-mail e use o botão Entrar abaixo para completar seu perfil.</p>}
         {erro && (

@@ -25,8 +25,11 @@ export default function LoginScreen({ navigation, route }: Props) {
         navigation.reset({ index: 0, routes: [{ name: perfil.role === "trabalhador" ? "PainelTrabalhador" : "MinhasSolicitacoes" }] });
       }
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) navigation.replace("Cadastro", route.params);
-      else setErro(err instanceof Error ? err.message : "Erro ao carregar perfil.");
+      if (err instanceof ApiError && err.status === 404) {
+        const { data } = await supabase.auth.getSession();
+        const worker = route.params?.oferecer || data.session?.user.user_metadata?.onboarding_role === "trabalhador";
+        navigation.replace("Cadastro", { ...route.params, oferecer: worker });
+      } else setErro(err instanceof Error ? err.message : "Erro ao carregar perfil.");
     }
   }
 

@@ -111,6 +111,10 @@ export default function MinhasSolicitacoesPage() {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-3xl font-bold text-petroleo">Meus pedidos</h1>
+            <nav aria-label="Publicações de serviço" className="my-3 flex flex-wrap gap-2">
+              <Link href="/minhas-solicitacoes/publicacoes/nova" className="acao">Publicar pedido</Link>
+              <Link href="/minhas-solicitacoes/publicacoes" className="inline-flex min-h-12 items-center px-2 font-semibold text-petroleo underline">Minhas publicações</Link>
+            </nav>
             <p className="mt-1 text-zinc-700">
               Acompanhe seus pedidos, converse com o trabalhador e avalie o atendimento.
             </p>

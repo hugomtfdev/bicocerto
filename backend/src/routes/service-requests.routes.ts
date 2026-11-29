@@ -9,7 +9,10 @@ import {
 import { listMessages, createMessage } from "../controllers/messages.controller";
 import { createReview } from "../controllers/reviews.controller";
 
+import { servicePostsRouter } from "./service-posts.routes";
+
 export const serviceRequestsRouter = Router();
+serviceRequestsRouter.use("/posts", servicePostsRouter);
 
 // RF02 — contratante
 serviceRequestsRouter.post("/", requireAuth, createServiceRequest);

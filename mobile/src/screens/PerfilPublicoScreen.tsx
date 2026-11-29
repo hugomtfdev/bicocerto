@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { Image, ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
@@ -30,7 +30,14 @@ export default function PerfilPublicoScreen({ route, navigation }: NativeStackSc
       <Text accessibilityRole="header" style={ui.titulo}>{perfil.nome}</Text>
       <Text>{perfil.cidade}</Text>
       <Text>{perfil.categorias.map(c => CATEGORIAS[c].nome).join(" · ")}</Text>
+      {!!perfil.service_areas?.length && <Text>Atende em {perfil.service_areas.join(", ")}</Text>}
       {!!perfil.bio && <Text>{perfil.bio}</Text>}
+      {!!perfil.media?.length && <>
+        <Text accessibilityRole="header" style={ui.rotulo}>Fotos de trabalhos</Text>
+        {perfil.media.map(photo => photo.url && <Image key={photo.id} accessible accessibilityRole="image"
+          accessibilityLabel={photo.description} source={{ uri: photo.url }}
+          style={{ width: "100%", height: photo.kind === "avatar" ? 112 : 180, borderRadius: 8, resizeMode: "contain" }} />)}
+      </>}
       <Text accessibilityRole="header" style={ui.rotulo}>Serviços</Text>
       {perfil.servicos.length === 0 && <Text>Ainda sem ofertas. Você pode descrever o que precisa em um pedido.</Text>}
       {perfil.servicos.map(s => <View key={s.id} style={ui.card}><Text style={ui.rotulo}>{s.titulo}</Text>

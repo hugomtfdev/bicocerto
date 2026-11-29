@@ -7,6 +7,7 @@ import { CATEGORIAS, nomeTipo } from "../lib/categorias";
 import { ROTULO_STATUS, podeAbrirConversa, type ServiceRequest } from "../lib/types";
 import { apiFetch } from "../lib/api";
 import BottomMenu from "../components/BottomMenu";
+import Acao from "../components/Acao";
 
 type Props = NativeStackScreenProps<RootStackParamList, "MinhasSolicitacoes">;
 
@@ -55,6 +56,8 @@ export default function MinhasSolicitacoesScreen({ navigation }: Props) {
     <View style={styles.wrapper}>
       <View style={styles.content}>
         <Text style={styles.title}>Meus pedidos</Text>
+        <Acao texto="Publicar pedido" onPress={() => navigation.navigate("ServicePostForm", undefined)} />
+        <Acao texto="Minhas publicações" onPress={() => navigation.navigate("OpenServicePosts", { mode: "author" })} />
         <Text style={styles.subtitle}>
           Acompanhe o status dos serviços que você solicitou.
         </Text>

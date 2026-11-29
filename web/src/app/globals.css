@@ -56,3 +56,28 @@ main :where(input, textarea, select, button, a) { max-inline-size: 100%; }
   }
   main :where(.flex.items-center) { flex-wrap: wrap; }
 }
+
+.worker-skip-link {
+  position: absolute;
+  top: .5rem;
+  left: .5rem;
+  z-index: 10;
+  transform: translateY(-200%);
+  background: white;
+  border-radius: .5rem;
+  color: var(--color-petroleo);
+  padding: .75rem;
+  font-weight: 700;
+}
+
+.worker-skip-link:focus {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #worker-form-content *, #worker-form-content *::before, #worker-form-content *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto;
+  }
+}

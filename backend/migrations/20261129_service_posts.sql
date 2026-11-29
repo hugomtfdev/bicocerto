@@ -108,6 +108,13 @@ alter table public.service_request_media enable row level security;
 alter table public.service_request_reports enable row level security;
 alter table public.service_post_rate_limits enable row level security;
 
+revoke all on table public.service_request_proposals, public.service_request_contact,
+  public.service_request_media, public.service_request_reports, public.service_post_rate_limits
+  from public, anon, authenticated;
+grant select, insert, update, delete on table public.service_request_proposals, public.service_request_contact,
+  public.service_request_media, public.service_request_reports, public.service_post_rate_limits
+  to service_role;
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('bicocerto-service-post-media', 'bicocerto-service-post-media', false, 2097152, array['image/jpeg','image/png']);
 
@@ -360,17 +367,17 @@ begin
 end;
 $$;
 
-revoke all on function public.worker_matches_service_post(uuid,text,text,text) from public;
-revoke all on function public.consume_service_post_action(uuid,text,text,integer) from public;
-revoke all on function public.create_service_post_draft(uuid,uuid,text,text,text) from public;
-revoke all on function public.change_service_post(uuid,uuid,integer,text,jsonb) from public;
-revoke all on function public.send_service_post_proposal(uuid,uuid,integer,text) from public;
-revoke all on function public.accept_service_post_proposal(uuid,uuid,uuid,integer) from public;
-revoke all on function public.service_post_contact(uuid,uuid,text,text,text) from public;
-revoke all on function public.report_service_post(uuid,uuid,text,text) from public;
-revoke all on function public.reserve_service_post_media(uuid,uuid,text) from public;
-revoke all on function public.change_service_post_media(uuid,uuid,uuid,text,integer) from public;
-revoke all on function public.prepare_service_post_cleanup(integer) from public;
+revoke all on function public.worker_matches_service_post(uuid,text,text,text) from public, anon, authenticated;
+revoke all on function public.consume_service_post_action(uuid,text,text,integer) from public, anon, authenticated;
+revoke all on function public.create_service_post_draft(uuid,uuid,text,text,text) from public, anon, authenticated;
+revoke all on function public.change_service_post(uuid,uuid,integer,text,jsonb) from public, anon, authenticated;
+revoke all on function public.send_service_post_proposal(uuid,uuid,integer,text) from public, anon, authenticated;
+revoke all on function public.accept_service_post_proposal(uuid,uuid,uuid,integer) from public, anon, authenticated;
+revoke all on function public.service_post_contact(uuid,uuid,text,text,text) from public, anon, authenticated;
+revoke all on function public.report_service_post(uuid,uuid,text,text) from public, anon, authenticated;
+revoke all on function public.reserve_service_post_media(uuid,uuid,text) from public, anon, authenticated;
+revoke all on function public.change_service_post_media(uuid,uuid,uuid,text,integer) from public, anon, authenticated;
+revoke all on function public.prepare_service_post_cleanup(integer) from public, anon, authenticated;
 
 grant execute on function public.worker_matches_service_post(uuid,text,text,text) to service_role;
 grant execute on function public.consume_service_post_action(uuid,text,text,integer) to service_role;

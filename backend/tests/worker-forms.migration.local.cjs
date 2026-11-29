@@ -13,6 +13,8 @@ test("worker form migration preserves legacy records and guards the transaction"
   const db = new PGlite();
   t.after(() => db.close());
   await db.exec(`create role service_role bypassrls;
+    create role anon;
+    create role authenticated;
     create role visitor;
     create schema auth;
     create table auth.users (id uuid primary key);

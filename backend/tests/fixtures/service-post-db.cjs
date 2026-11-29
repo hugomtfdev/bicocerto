@@ -12,15 +12,21 @@ const functions = new Set([
   "service_post_contact", "report_service_post", "reserve_service_post_media", "change_service_post_media",
 ]);
 
-async function setupPostDatabase() {
+async function setupPostDatabase({ automaticDataApiGrants = false } = {}) {
   const db = new PGlite();
   await db.exec(`create role service_role bypassrls;
+    create role anon;
+    create role authenticated;
     create role visitor;
     create schema auth;
     create table auth.users (id uuid primary key);
     create schema storage;
     create table storage.buckets (id text primary key, name text, public boolean, file_size_limit integer, allowed_mime_types text[]);
     create table storage.objects (bucket_id text)`);
+  if (automaticDataApiGrants) {
+    await db.exec(`alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+      alter default privileges in schema public grant execute on functions to anon, authenticated, service_role`);
+  }
   const schema = readFileSync(path.join(root, "docs/DER.md"), "utf8").split("```sql")[1].split("```")[0];
   await db.exec(schema);
   for (const name of ["20261128_preferencia_whatsapp", "20261129_worker_profile_forms", phase]) {
@@ -43,8 +49,11 @@ async function setupPostDatabase() {
       const values = Object.entries(fields);
       if (values.some(([field]) => !/^[a-z_]+$/.test(field))) throw Error("Unknown parameter name");
       const params = values.map(([field], index) => field + " => $" + (index + 1)).join(", ");
-      const { rows } = await db.query("select " + name + "(" + params + ") as result",
-        values.map(([, value]) => typeof value === "object" && value !== null ? JSON.stringify(value) : value));
+      const { rows } = await db.transaction(async transaction => {
+        await transaction.exec("set local role service_role");
+        return transaction.query("select " + name + "(" + params + ") as result",
+          values.map(([, value]) => typeof value === "object" && value !== null ? JSON.stringify(value) : value));
+      });
       return { data: rows[0].result, error: null };
     },
     async sync(target) {

@@ -174,6 +174,10 @@ alter table worker_services enable row level security;
 alter table service_requests enable row level security;
 alter table messages enable row level security;
 alter table reviews enable row level security;
+
+-- Allow the backend to use the base tables when automatic Data API grants are disabled.
+grant select, insert, update, delete on table public.workers, public.contractors,
+  public.worker_services, public.service_requests, public.messages, public.reviews to service_role;
 ```
 
 ## Worker form extension

@@ -30,6 +30,9 @@ create index worker_media_owner_idx on public.worker_media (user_id, created_at 
 create index worker_media_cleanup_idx on public.worker_media (status, updated_at);
 alter table public.worker_media enable row level security;
 
+revoke all on table public.worker_form_drafts, public.worker_media from public, anon, authenticated;
+grant select, insert, update, delete on table public.worker_form_drafts, public.worker_media to service_role;
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('bicocerto-worker-media', 'bicocerto-worker-media', false, 2097152, array['image/jpeg','image/png']);
 
@@ -169,11 +172,11 @@ begin
 end;
 $$;
 
-revoke all on function public.enforce_single_profile() from public;
-revoke all on function public.advance_worker_revision() from public;
-revoke all on function public.save_worker_form_draft(uuid, integer, jsonb, integer) from public;
-revoke all on function public.reserve_worker_media(uuid, text, text) from public;
-revoke all on function public.commit_worker_form(uuid, text, boolean, integer, integer, jsonb, uuid[]) from public;
+revoke all on function public.enforce_single_profile() from public, anon, authenticated;
+revoke all on function public.advance_worker_revision() from public, anon, authenticated;
+revoke all on function public.save_worker_form_draft(uuid, integer, jsonb, integer) from public, anon, authenticated;
+revoke all on function public.reserve_worker_media(uuid, text, text) from public, anon, authenticated;
+revoke all on function public.commit_worker_form(uuid, text, boolean, integer, integer, jsonb, uuid[]) from public, anon, authenticated;
 grant execute on function public.save_worker_form_draft(uuid, integer, jsonb, integer) to service_role;
 grant execute on function public.reserve_worker_media(uuid, text, text) to service_role;
 grant execute on function public.commit_worker_form(uuid, text, boolean, integer, integer, jsonb, uuid[]) to service_role;
@@ -207,7 +210,7 @@ begin
 end;
 $$;
 
-revoke all on function public.prepare_worker_form_cleanup(integer) from public;
+revoke all on function public.prepare_worker_form_cleanup(integer) from public, anon, authenticated;
 grant execute on function public.prepare_worker_form_cleanup(integer) to service_role;
 
 commit;

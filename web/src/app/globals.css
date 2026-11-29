@@ -75,7 +75,8 @@ main :where(input, textarea, select, button, a) { max-inline-size: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #worker-form-content *, #worker-form-content *::before, #worker-form-content *::after {
+  #worker-form-content *, #worker-form-content *::before, #worker-form-content *::after,
+  #post-form *, #post-form *::before, #post-form *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto;

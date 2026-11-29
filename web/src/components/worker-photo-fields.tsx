@@ -7,7 +7,7 @@ import { WORKER_DRAFT, WORKER_MEDIA_BUCKET, workerFetch, workerError, type Worke
 
 const photoButton = "inline-flex min-h-12 cursor-pointer items-center rounded-xl border-2 border-petroleo px-3 py-2 font-semibold text-petroleo focus-within:outline-3";
 
-async function compressPhoto(file: File) {
+export async function compressPhoto(file: File) {
   const input = URL.createObjectURL(file);
   try {
     const image = new window.Image();

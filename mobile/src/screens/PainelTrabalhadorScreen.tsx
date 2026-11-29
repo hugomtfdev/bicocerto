@@ -81,6 +81,7 @@ export default function PainelTrabalhadorScreen({ navigation }: Props) {
       <FlatList
         ListHeaderComponent={<View>
           <Text accessibilityRole="header" style={styles.title}>Painel do trabalhador</Text>
+          <Acao texto="Pedidos na sua região" onPress={() => navigation.navigate("OpenServicePosts", { mode: "worker" })} />
           <Text style={styles.subtitle}>Aceite o pedido para conversar com o cliente e combinar o serviço.</Text>
           {erro && <><Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>
             <Acao texto="Tentar novamente" onPress={carregar} /></>}

@@ -6,7 +6,7 @@ import { supabase } from "../lib/supabase";
 import { WORKER_DRAFT, WORKER_MEDIA_BUCKET, workerError, workerFetch, type WorkerPhoto } from "../lib/worker-form-draft";
 import { ui } from "../lib/ui";
 
-async function preparePhoto(asset: ImagePicker.ImagePickerAsset) {
+export async function preparePhoto(asset: ImagePicker.ImagePickerAsset) {
   const context = ImageManipulator.manipulate(asset.uri);
   const longest = Math.max(asset.width, asset.height);
   if (longest > 1600) {

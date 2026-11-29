@@ -12,6 +12,9 @@ import PainelTrabalhadorScreen from "../screens/PainelTrabalhadorScreen";
 import ConversaPedidoScreen from "../screens/ConversaPedidoScreen";
 import MeuPerfilScreen from "../screens/MeuPerfilScreen";
 import EditarPerfilScreen from "../screens/EditarPerfilScreen";
+import OpenServicePostsScreen from "../screens/OpenServicePostsScreen";
+import ServicePostFormScreen from "../screens/ServicePostFormScreen";
+import ServicePostDetailsScreen from "../screens/ServicePostDetailsScreen";
 import AvaliarPedidoScreen from "../screens/AvaliarPedidoScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -49,6 +52,10 @@ export default function RootNavigation() {
           />
           <Stack.Screen name="MeuPerfil" component={MeuPerfilScreen} options={{ title: "Meu perfil" }} />
           <Stack.Screen name="EditarPerfil" component={EditarPerfilScreen} options={{ title: "Editar meu perfil", animation: "none" }} />
+          <Stack.Screen name="OpenServicePosts" component={OpenServicePostsScreen}
+            options={({ route }) => ({ title: route.params.mode === "author" ? "Minhas publicações" : "Pedidos na sua região", animation: "none" })} />
+          <Stack.Screen name="ServicePostForm" component={ServicePostFormScreen} options={{ title: "Pedido de serviço", animation: "none" }} />
+          <Stack.Screen name="ServicePostDetails" component={ServicePostDetailsScreen} options={{ title: "Detalhes do pedido", animation: "none" }} />
           <Stack.Screen name="AvaliarPedido" component={AvaliarPedidoScreen} options={{ title: "Avaliar serviço" }} />
         </Stack.Navigator>
       </NavigationContainer>

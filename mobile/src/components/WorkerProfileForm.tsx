@@ -46,7 +46,7 @@ function useExitWarning(dirty: boolean) {
   usePreventRemove(dirty, ({ data }) => confirmLeave(() => navigation.dispatch(data.action)));
 }
 
-function Secondary({ label, onPress }: { label: string; onPress: () => void }) {
+export function Secondary({ label, onPress }: { label: string; onPress: () => void }) {
   return <Pressable accessibilityRole="button" onPress={onPress} style={styles.secondary}>
     <Text style={styles.secondaryText}>{label}</Text>
   </Pressable>;
@@ -61,7 +61,7 @@ function Choice({ label, icon, selected, onPress }: {
   </Pressable>;
 }
 
-function Field({ title, hint, error, inputRef, ...props }: TextInputProps & {
+export function Field({ title, hint, error, inputRef, ...props }: TextInputProps & {
   title: string; hint: string; error?: string; inputRef?: (ref: TextInput | null) => void;
 }) {
   const [focused, setFocused] = useState(false);

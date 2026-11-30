@@ -2,41 +2,27 @@ import type { Request, Response, NextFunction } from "express";
 import { supabase } from "../config/supabase";
 import { HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
-import type { ServiceCategory } from "../types";
+import { validarDadosCadastroCompleto, validarDadosPerfil } from "../validators/cadastro.validator";
 
 // RF01 — Cadastro de Usuários
 // O cadastro de e-mail/senha acontece direto no Supabase Auth, chamado pelo
-// próprio front-end (web/mobile). Depois disso, o cliente chama este
-// endpoint UMA vez pra criar a linha de perfil (worker ou contractor)
-// vinculada ao id do usuário que acabou de se cadastrar.
+// próprio front-end (web/mobile) após validação das regras na API. Depois disso,
+// o cliente chama POST /api/users/profile UMA vez pra criar a linha de perfil
+// (worker ou contractor) vinculada ao id do usuário que acabou de se cadastrar.
 
-const CATEGORIAS_VALIDAS: ServiceCategory[] = ["manutencao_residencial", "servicos_domesticos"];
-
-// Confere os campos do corpo da requisição "na mão", sem biblioteca de
-// validação. Devolve uma mensagem de erro (string) se algo estiver
-// errado, ou null se estiver tudo certo.
-function validarCadastro(body: any): string | null {
-  if (body.role !== "trabalhador" && body.role !== "contratante") {
-    return "role precisa ser 'trabalhador' ou 'contratante'.";
-  }
-  if (typeof body.nome !== "string" || body.nome.trim().length < 2) {
-    return "Informe um nome válido.";
-  }
-  if (typeof body.telefone !== "string" || body.telefone.trim().length < 8) {
-    return "Informe um telefone válido.";
-  }
-
-  if (body.role === "trabalhador") {
-    if (!Array.isArray(body.categorias) || body.categorias.length === 0) {
-      return "Selecione ao menos uma categoria de atendimento.";
+export async function validateSignup(req: Request, res: Response, next: NextFunction) {
+  try {
+    const body = (req.body && typeof req.body === "object" ? req.body : {}) as Record<string, unknown>;
+    const { errors, telefoneLimpo } = validarDadosCadastroCompleto(body);
+    const primeiraMensagem = Object.values(errors)[0];
+    if (primeiraMensagem) {
+      throw new HttpError(400, primeiraMensagem, errors);
     }
-    const categoriaInvalida = body.categorias.some((c: unknown) => !CATEGORIAS_VALIDAS.includes(c as ServiceCategory));
-    if (categoriaInvalida) {
-      return "Categoria de atendimento inválida.";
-    }
-  }
 
-  return null;
+    return res.json({ ok: true, telefone: telefoneLimpo });
+  } catch (err) {
+    next(err);
+  }
 }
 
 export async function createProfile(req: Request, res: Response, next: NextFunction) {
@@ -44,12 +30,16 @@ export async function createProfile(req: Request, res: Response, next: NextFunct
     // O middleware requireAuth já garantiu que existe um usuário logado e
     // preencheu req.user — esse cast só avisa o TypeScript disso.
     const user = (req as AuthenticatedRequest).user;
+    const body = (req.body && typeof req.body === "object" ? req.body : {}) as Record<string, unknown>;
 
-    const erro = validarCadastro(req.body);
-    if (erro) throw new HttpError(400, erro);
+    const { errors, telefoneLimpo } = validarDadosPerfil(body);
+    const primeiraMensagem = Object.values(errors)[0];
+    if (primeiraMensagem) {
+      throw new HttpError(400, primeiraMensagem, errors);
+    }
 
-    const { role, nome, telefone, categorias, bio } = req.body;
-    const cidade = req.body.cidade || "Morro Agudo - SP";
+    const { role, nome, categorias, bio } = req.body;
+    const cidade = typeof req.body.cidade === "string" && req.body.cidade.trim() ? req.body.cidade.trim() : "Morro Agudo - SP";
     const table = role === "trabalhador" ? "workers" : "contractors";
 
     const perfis = await Promise.all([
@@ -64,10 +54,12 @@ export async function createProfile(req: Request, res: Response, next: NextFunct
       .insert({
         id: user.id,
         email: user.email,
-        nome,
-        telefone,
+        nome: String(nome).trim(),
+        telefone: telefoneLimpo,
         cidade,
-        ...(role === "trabalhador" ? { categorias, bio: bio ?? null } : {}),
+        ...(role === "trabalhador"
+          ? { categorias, bio: typeof bio === "string" && bio.trim() ? bio.trim() : null }
+          : {}),
       })
       .select()
       .single();

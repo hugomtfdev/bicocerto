@@ -6,7 +6,13 @@ import { supabase } from "./supabase";
 const API_URL = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3333";
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  constructor(
+    public status: number,
+    message: string,
+    public fields?: Record<string, string>
+  ) {
+    super(message);
+  }
 }
 
 async function authHeaders(): Promise<Record<string, string>> {
@@ -19,7 +25,7 @@ export async function apiFetch<T = unknown>(path: string, options: RequestInit =
   return requisitar<T>(path, options, await authHeaders());
 }
 
-export function lerPublico<T>(path: string, options: Pick<RequestInit, "signal"> = {}): Promise<T> {
+export function lerPublico<T>(path: string, options: RequestInit = {}): Promise<T> {
   return requisitar<T>(path, options, {});
 }
 
@@ -35,7 +41,7 @@ async function requisitar<T>(path: string, options: RequestInit, autorizacao: Re
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, body.error ?? `Erro ${res.status} ao chamar ${path}`);
+    throw new ApiError(res.status, body.error ?? `Erro ${res.status} ao chamar ${path}`, body.fields);
   }
 
   if (res.status === 204) return undefined as T;

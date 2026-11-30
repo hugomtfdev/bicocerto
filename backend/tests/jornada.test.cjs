@@ -27,7 +27,7 @@ test("jornada de Morro Agudo pela API HTTP com dados fictícios", async t => {
       await chamar(201, "users/profile", "POST", user, { nome: "Pessoa de teste", role, telefone,
         categorias: [categoria], prefere_whatsapp: true });
     }
-    assert.equal((await chamar(200, "users/me", "GET", worker)).telefone, telefone);
+    assert.equal((await chamar(200, "users/me", "GET", worker)).telefone, "16000000000");
     const publico = await chamar(200, perfil);
     assert.equal(publico.prefere_whatsapp, undefined);
     assert.deepEqual(publico.avaliacoes, []);
@@ -58,7 +58,7 @@ test("jornada de Morro Agudo pela API HTTP com dados fictícios", async t => {
       assert.equal(resumo.email, undefined);
       assert.equal(resumo.prefere_whatsapp, undefined);
       const privado = await chamar(200, "users/me", "GET", worker);
-      assert.equal(privado.telefone, telefone);
+      assert.equal(privado.telefone, "16000000000");
       assert.equal(privado.prefere_whatsapp, ativa);
     }
     await preferencia("false", worker, 400);

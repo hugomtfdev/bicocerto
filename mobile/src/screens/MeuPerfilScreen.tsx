@@ -4,9 +4,10 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import Acao from "../components/Acao";
 import PreferenciaWhatsApp from "../components/PreferenciaWhatsApp";
+import SeletorAreasServico from "../components/SeletorAreasServico";
 import BottomMenu from "../components/BottomMenu";
 import { apiFetch } from "../lib/api";
-import { CATEGORIAS, IDS_CATEGORIAS, nomeTipo } from "../lib/categorias";
+import { CATEGORIAS, IDS_CATEGORIAS, areasDoTrabalhador, nomeTipo } from "../lib/categorias";
 import type { ServiceCategory, WorkerProfile, WorkerService } from "../lib/types";
 import { ui } from "../lib/ui";
 
@@ -21,6 +22,9 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
   const [perfil, setPerfil] = useState<WorkerProfile | null>(null);
   const [bio, setBio] = useState("");
   const [categorias, setCategorias] = useState<ServiceCategory[]>([]);
+  const [subcategorias, setSubcategorias] = useState<string[]>([]);
+  const [semAreasSalvas, setSemAreasSalvas] = useState(false);
+  const [errosAreas, setErrosAreas] = useState<{ categorias?: string; subcategorias?: string }>({});
   const [categoria, setCategoria] = useState<ServiceCategory>("manutencao_residencial");
   const [subcategoria, setSubcategoria] = useState("eletrica");
   const [titulo, setTitulo] = useState("");
@@ -48,6 +52,15 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
         setPerfil(dados);
         setBio(dados.bio ?? "");
         setCategorias(dados.categorias);
+        const areas = areasDoTrabalhador(dados);
+        setSubcategorias(areas);
+        setSemAreasSalvas((dados.subcategorias ?? []).length === 0);
+        // O formulário de novo serviço já começa na área do próprio trabalhador.
+        const cat = dados.categorias.find((c) => CATEGORIAS[c].tipos.some((t) => areas.includes(t.id))) ?? dados.categorias[0];
+        if (cat) {
+          setCategoria(cat);
+          setSubcategoria(areas.find((a) => CATEGORIAS[cat].tipos.some((t) => t.id === a)) ?? CATEGORIAS[cat].tipos[0].id);
+        }
       } catch (err) {
         if (!controller.signal.aborted) setErro(err instanceof Error ? err.message : "Erro ao carregar seu perfil.");
       } finally {
@@ -77,18 +90,27 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
   }
 
   function salvarPerfil() {
+    setErrosAreas({});
     if (categorias.length === 0) {
       setConfirmacao(null);
-      setErro("Selecione pelo menos uma categoria de atendimento.");
+      setErrosAreas({ categorias: "Marque pelo menos um tipo de trabalho que você faz." });
+      return;
+    }
+    const semArea = IDS_CATEGORIAS.find((id) => categorias.includes(id) && !CATEGORIAS[id].tipos.some((t) => subcategorias.includes(t.id)));
+    if (semArea) {
+      setConfirmacao(null);
+      setErrosAreas({ subcategorias: `Escolha pelo menos uma área em ${CATEGORIAS[semArea].nome}.` });
       return;
     }
     void alterar("perfil", "Perfil atualizado.", async () => {
-      const salvo = await apiFetch<Pick<WorkerProfile, "bio" | "categorias">>("/api/workers/me", {
+      const salvo = await apiFetch<Pick<WorkerProfile, "bio" | "categorias" | "subcategorias">>("/api/workers/me", {
         method: "PUT",
-        body: JSON.stringify({ bio: bio.trim() || null, categorias }),
+        body: JSON.stringify({ bio: bio.trim() || null, categorias, subcategorias }),
       });
       setBio(salvo.bio ?? "");
       setCategorias(salvo.categorias);
+      setSubcategorias(salvo.subcategorias);
+      setSemAreasSalvas(false);
     });
   }
 
@@ -170,15 +192,12 @@ export default function MeuPerfilScreen({ navigation }: NativeStackScreenProps<R
         <Text style={ui.rotulo}>Apresentação</Text>
         <TextInput accessibilityLabel="Apresentação" style={ui.campo} value={bio} onChangeText={setBio}
           editable={!ocupado} multiline maxLength={500} />
-        <Text style={ui.rotulo}>Categorias que atendo</Text>
-        {IDS_CATEGORIAS.map((id) => {
-          const marcada = categorias.includes(id);
-          return <Pressable key={id} accessibilityRole="checkbox" accessibilityState={{ checked: marcada }}
-            disabled={ocupado} style={[ui.card, marcada && ui.selecionado]}
-            onPress={() => setCategorias((atuais) => atuais.includes(id) ? atuais.filter((item) => item !== id) : [...atuais, id])}>
-            <Text>{CATEGORIAS[id].nome}</Text>
-          </Pressable>;
-        })}
+        {semAreasSalvas && <Text accessibilityLiveRegion="polite" style={ui.rotulo}>
+          Escolha abaixo o que você faz. Assim os moradores encontram você mais fácil na busca.
+        </Text>}
+        <SeletorAreasServico categorias={categorias} subcategorias={subcategorias} desabilitado={ocupado}
+          onChange={(novasCategorias, novasAreas) => { setCategorias(novasCategorias); setSubcategorias(novasAreas); setErrosAreas({}); }}
+          erroCategorias={errosAreas.categorias} erroSubcategorias={errosAreas.subcategorias} />
         <Pressable accessibilityRole="button" style={ui.botao} disabled={ocupado} onPress={salvarPerfil}>
           <Text style={ui.textoBotao}>{alteracao === "perfil" ? "Salvando…" : "Salvar perfil"}</Text>
         </Pressable>

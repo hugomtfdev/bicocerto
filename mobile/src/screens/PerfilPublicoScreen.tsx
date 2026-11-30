@@ -4,7 +4,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { lerPublico } from "../lib/api";
-import { CATEGORIAS } from "../lib/categorias";
+import { CATEGORIAS, resumoAreas } from "../lib/categorias";
 import type { WorkerProfile } from "../lib/types";
 import { ui } from "../lib/ui";
 import Acao from "../components/Acao";
@@ -29,6 +29,7 @@ export default function PerfilPublicoScreen({ route, navigation }: NativeStackSc
       : !perfil ? <ActivityIndicator accessibilityLabel="Carregando perfil" /> : <>
       <Text accessibilityRole="header" style={ui.titulo}>{perfil.nome}</Text>
       <Text>{perfil.cidade}</Text>
+      <Text accessibilityLabel={"Áreas de serviço: " + resumoAreas(perfil)} style={ui.rotulo}>{resumoAreas(perfil)}</Text>
       <Text>{perfil.categorias.map(c => CATEGORIAS[c].nome).join(" · ")}</Text>
       {!!perfil.bio && <Text>{perfil.bio}</Text>}
       <Text accessibilityRole="header" style={ui.rotulo}>Serviços</Text>

@@ -28,6 +28,18 @@ test("migração local preserva perfis, preferência e RLS", async t => {
   await db.exec(migracao);
   assert.deepEqual((await db.query(opcoes + " where id = $1", [antigo])).rows[0],
     { prefere_whatsapp: true });
+
+  const areas = fs.readFileSync(path.join(raiz, "backend/migrations/20261130_areas_servico_trabalhador.sql"), "utf8");
+  await db.query(`insert into worker_services (trabalhador_id, categoria, subcategoria, titulo)
+    values ($1, 'manutencao_residencial', 'eletrica', 'Troca de tomada'), ($1, 'manutencao_residencial', 'hidraulica', 'Torneira')`, [antigo]);
+  await db.exec(areas);
+  const listar = "select id, subcategorias from workers order by subcategorias";
+  const depois = (await db.query(listar)).rows;
+  assert.deepEqual(depois.find(r => r.id === antigo).subcategorias, ["eletrica", "hidraulica"]);
+  assert.deepEqual(depois.find(r => r.id !== antigo).subcategorias, []);
+  await db.query("update workers set subcategorias = array['eletrica'] where id = $1", [antigo]);
+  await db.exec(areas);
+  assert.deepEqual((await db.query("select subcategorias from workers where id = $1", [antigo])).rows[0].subcategorias, ["eletrica"]);
   await db.exec("create role visitante; grant select on workers to visitante; set role visitante");
   assert.equal((await db.query("select id from workers")).rows.length, 0);
 });

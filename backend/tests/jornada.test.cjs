@@ -25,7 +25,7 @@ test("jornada de Morro Agudo pela API HTTP com dados fictícios", async t => {
   await t.test("a conta é privada e o cadastro ignora preferência enviada no cadastro", async () => {
     for (const [user, role] of [[worker, "trabalhador"], [morador, "contratante"], [vizinho, "contratante"]]) {
       await chamar(201, "users/profile", "POST", user, { nome: "Pessoa de teste", role, telefone,
-        categorias: [categoria], prefere_whatsapp: true });
+        categorias: [categoria], subcategorias: ["hidraulica"], prefere_whatsapp: true });
     }
     assert.equal((await chamar(200, "users/me", "GET", worker)).telefone, "16000000000");
     const publico = await chamar(200, perfil);

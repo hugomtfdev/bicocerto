@@ -46,6 +46,7 @@ export interface WorkerSummary {
   nome: string;
   cidade: string;
   categorias: ServiceCategory[];
+  subcategorias: string[]; // áreas de serviço, ex.: "eletrica"
   bio: string | null;
   nota_media: number | null;
   total_avaliacoes: number;

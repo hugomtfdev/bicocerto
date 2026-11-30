@@ -5,6 +5,8 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { ApiError, apiFetch, lerPublico } from "@/lib/api";
+import SeletorAreasServico from "@/components/seletor-areas-servico";
+import type { ServiceCategory } from "@/lib/types";
 import {
   avaliarRequisitosSenha,
   formatarTelefone,
@@ -16,18 +18,7 @@ import {
 
 type Role = "trabalhador" | "contratante";
 
-const CATEGORIAS = [
-  {
-    value: "manutencao_residencial",
-    label: "Manutenção residencial",
-    exemplos: "Elétrica, hidráulica, pequenos reparos",
-  },
-  {
-    value: "servicos_domesticos",
-    label: "Serviços domésticos",
-    exemplos: "Faxina, jardinagem",
-  },
-] as const;
+
 
 export default function CadastroPage() {
   return <Suspense fallback={<p>Carregando…</p>}><Formulario /></Suspense>;
@@ -46,7 +37,8 @@ function Formulario() {
   const [senha, setSenha] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [telefone, setTelefone] = useState("");
-  const [categorias, setCategorias] = useState<string[]>([]);
+  const [categorias, setCategorias] = useState<ServiceCategory[]>([]);
+  const [subcategorias, setSubcategorias] = useState<string[]>([]);
   const [bio, setBio] = useState("");
   const [errosCampos, setErrosCampos] = useState<CamposErroCadastro>({});
   const [tentouEnviar, setTentouEnviar] = useState(false);
@@ -86,13 +78,6 @@ function Formulario() {
     });
   }
 
-  function toggleCategoria(value: string) {
-    setCategorias((prev) =>
-      prev.includes(value) ? prev.filter((c) => c !== value) : [...prev, value]
-    );
-    limparErroCampo("categorias");
-  }
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErro(null);
@@ -105,6 +90,7 @@ function Formulario() {
       email,
       senha,
       categorias,
+      subcategorias,
       bio,
       completar,
     });
@@ -128,6 +114,7 @@ function Formulario() {
             telefone: telefoneLimpo,
             cidade: "Morro Agudo - SP",
             categorias,
+            subcategorias,
             bio: bio.trim() || null,
           }
         : {
@@ -197,6 +184,7 @@ function Formulario() {
               onClick={() => {
                 setRole(r);
                 limparErroCampo("categorias");
+                limparErroCampo("subcategorias");
               }}
               className={`min-h-12 rounded-xl px-3 font-bold transition ${
                 ativo
@@ -399,40 +387,18 @@ function Formulario() {
 
         {role === "trabalhador" && (
           <>
-            <fieldset className="flex flex-col gap-2" aria-describedby={errosCampos.categorias ? "erro-categorias" : undefined}>
-              <legend className="mb-1 font-semibold">Categorias que você atende</legend>
-              {CATEGORIAS.map((c) => {
-                const marcada = categorias.includes(c.value);
-                return (
-                  <label
-                    key={c.value}
-                    className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 p-3 transition ${
-                      marcada
-                        ? "border-petroleo bg-petroleo/5"
-                        : errosCampos.categorias
-                        ? "border-red-600 bg-white"
-                        : "border-zinc-300 bg-white hover:border-zinc-400"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={marcada}
-                      onChange={() => toggleCategoria(c.value)}
-                      className="h-5 w-5 accent-petroleo"
-                    />
-                    <div>
-                      <span className="block font-semibold text-zinc-900">{c.label}</span>
-                      <span className="text-sm text-zinc-600">{c.exemplos}</span>
-                    </div>
-                  </label>
-                );
-              })}
-              {errosCampos.categorias && (
-                <p id="erro-categorias" role="alert" className="text-sm font-medium text-red-700">
-                  {errosCampos.categorias}
-                </p>
-              )}
-            </fieldset>
+            <SeletorAreasServico
+              categorias={categorias}
+              subcategorias={subcategorias}
+              onChange={(novasCategorias, novasAreas) => {
+                setCategorias(novasCategorias);
+                setSubcategorias(novasAreas);
+                limparErroCampo("categorias");
+                limparErroCampo("subcategorias");
+              }}
+              erroCategorias={errosCampos.categorias}
+              erroSubcategorias={errosCampos.subcategorias}
+            />
 
             <div className="flex flex-col gap-2">
               <label htmlFor="bio" className="font-semibold">

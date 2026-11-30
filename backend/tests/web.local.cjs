@@ -15,7 +15,7 @@ test("duas sessões web do primeiro serviço ao histórico", { timeout: 120000 }
   const morador = api.identidade("rui");
   for (const [user, nome, role] of [[worker, "Lia Demonstração", "trabalhador"], [morador, "Rui Demonstração", "contratante"]]) {
     const r = await api.chamar("users/profile", { method: "POST", user, body: {
-      nome, role, telefone: "(16) 00000-0000", categorias: ["manutencao_residencial"],
+      nome, role, telefone: "(16) 00000-0000", categorias: ["manutencao_residencial"], subcategorias: ["hidraulica"],
     } });
     assert.equal(r.status, 201);
   }
@@ -115,6 +115,7 @@ test("duas sessões web do primeiro serviço ao histórico", { timeout: 120000 }
   await botao(m, "Buscar").click();
   await m.getByText(/Nenhum profissional encontrado para sem resultado/).waitFor();
   await botao(m, "Ver todos os profissionais").click();
+  await botao(m, "Manutenção residencial").click();
   await botao(m, "Encanamento").click();
   await ampliar(m, "Mural");
   const ver = link(m, /Ver perfil/);

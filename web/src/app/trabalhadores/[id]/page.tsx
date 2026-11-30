@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { WorkerProfile } from "@/lib/types";
 import { lerPublico } from "@/lib/api";
-import { nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
+import { areasDoTrabalhador, nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
+import BadgesAreasServico from "@/components/badges-areas-servico";
 import Nota from "@/components/nota";
 
 export default function PerfilTrabalhadorPage() {
@@ -51,7 +52,10 @@ export default function PerfilTrabalhadorPage() {
             <section className="mt-6 flex flex-col items-center rounded-2xl bg-white p-6 text-center shadow-sm">
               <Avatar nome={perfil.nome} tamanho="grande" />
               <h1 className="mt-4 text-3xl font-bold text-petroleo">{perfil.nome}</h1>
-              <p className="mt-1 text-zinc-700">{perfil.categorias.map(nomeCategoria).join(" · ")}</p>
+              <div className="mt-2">
+                <BadgesAreasServico areas={areasDoTrabalhador(perfil)} categorias={perfil.categorias} centralizado />
+              </div>
+              <p className="mt-2 text-sm text-zinc-600">{perfil.categorias.map(nomeCategoria).join(" · ")}</p>
               <p className="mt-2 text-lg">
                 <Nota nota={perfil.nota_media} total={perfil.total_avaliacoes} />
               </p>

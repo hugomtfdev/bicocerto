@@ -48,6 +48,7 @@ export interface WorkerResumo {
   nome: string;
   cidade: string;
   categorias: ServiceCategory[];
+  subcategorias: string[]; // áreas de serviço, ex.: "eletrica"
   bio: string | null;
   criado_em: string;
   nota_media: number | null; // null = ainda sem avaliações

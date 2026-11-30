@@ -4,6 +4,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { ServiceCategory } from "../lib/types";
 import type { RootStackParamList } from "../navigation/types";
 import { supabase } from "../lib/supabase";
+import SeletorAreasServico from "../components/SeletorAreasServico";
 import { ApiError, apiFetch, lerPublico } from "../lib/api";
 import {
   avaliarRequisitosSenha,
@@ -18,10 +19,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Cadastro">;
 
 type Role = "trabalhador" | "contratante";
 
-const CATEGORIAS: { value: ServiceCategory; label: string }[] = [
-  { value: "manutencao_residencial", label: "Manutenção residencial" },
-  { value: "servicos_domesticos", label: "Serviços domésticos" },
-];
+
 
 function IconeOlho({ visivel }: { visivel: boolean }) {
   return (
@@ -42,6 +40,7 @@ export default function CadastroScreen({ navigation, route }: Props) {
   const [senha, setSenha] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [categorias, setCategorias] = useState<ServiceCategory[]>([]);
+  const [subcategorias, setSubcategorias] = useState<string[]>([]);
   const [errosCampos, setErrosCampos] = useState<CamposErroCadastro>({});
   const [tentouEnviar, setTentouEnviar] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -78,13 +77,6 @@ export default function CadastroScreen({ navigation, route }: Props) {
     });
   }
 
-  function toggleCategoria(value: ServiceCategory) {
-    setCategorias((prev) =>
-      prev.includes(value) ? prev.filter((c) => c !== value) : [...prev, value]
-    );
-    limparErroCampo("categorias");
-  }
-
   async function handleCadastro() {
     setErro(null);
     setTentouEnviar(true);
@@ -96,6 +88,7 @@ export default function CadastroScreen({ navigation, route }: Props) {
       email,
       senha,
       categorias,
+      subcategorias,
       completar,
     });
 
@@ -112,7 +105,7 @@ export default function CadastroScreen({ navigation, route }: Props) {
     const emailLimpo = email.trim();
     const corpoPerfil =
       role === "trabalhador"
-        ? { role, nome: nomeLimpo, telefone: telefoneLimpo, cidade: "Morro Agudo - SP", categorias }
+        ? { role, nome: nomeLimpo, telefone: telefoneLimpo, cidade: "Morro Agudo - SP", categorias, subcategorias }
         : { role, nome: nomeLimpo, telefone: telefoneLimpo, cidade: "Morro Agudo - SP" };
 
     try {
@@ -202,6 +195,7 @@ export default function CadastroScreen({ navigation, route }: Props) {
             onPress={() => {
               setRole(r);
               limparErroCampo("categorias");
+              limparErroCampo("subcategorias");
             }}
             style={[styles.roleOption, role === r && styles.roleOptionActive]}
           >
@@ -372,26 +366,18 @@ export default function CadastroScreen({ navigation, route }: Props) {
       </View>
 
       {role === "trabalhador" && (
-        <View style={styles.categorias}>
-          <Text style={styles.legend}>Categorias que você atende</Text>
-          {CATEGORIAS.map((c) => (
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: categorias.includes(c.value) }}
-              key={c.value}
-              onPress={() => toggleCategoria(c.value)}
-              style={styles.checkboxRow}
-            >
-              <View style={[styles.checkbox, categorias.includes(c.value) && styles.checkboxChecked]} />
-              <Text>{c.label}</Text>
-            </Pressable>
-          ))}
-          {errosCampos.categorias && (
-            <Text accessibilityLiveRegion="polite" style={styles.fieldError}>
-              {errosCampos.categorias}
-            </Text>
-          )}
-        </View>
+        <SeletorAreasServico
+          categorias={categorias}
+          subcategorias={subcategorias}
+          onChange={(novasCategorias, novasAreas) => {
+            setCategorias(novasCategorias);
+            setSubcategorias(novasAreas);
+            limparErroCampo("categorias");
+            limparErroCampo("subcategorias");
+          }}
+          erroCategorias={errosCampos.categorias}
+          erroSubcategorias={errosCampos.subcategorias}
+        />
       )}
 
       {erro && (

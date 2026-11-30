@@ -2,18 +2,20 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { WorkerResumo } from "@/lib/types";
+import type { ServiceCategory, WorkerResumo } from "@/lib/types";
 import { lerPublico } from "@/lib/api";
-import { CATEGORIAS, nomeCategoria } from "@/lib/categorias";
+import { CATEGORIAS, IDS_CATEGORIAS, areasDoTrabalhador, nomeSubcategoria } from "@/lib/categorias";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
+import BadgesAreasServico from "@/components/badges-areas-servico";
 import Nota from "@/components/nota";
 
-const FILTROS = Object.values(CATEGORIAS).flatMap(c => c.subcategorias);
+type Filtro = { busca: string; categoria: ServiceCategory | ""; subcategoria: string };
+const SEM_FILTRO: Filtro = { busca: "", categoria: "", subcategoria: "" };
 
 export default function BuscarTrabalhadoresPage() {
   const [texto, setTexto] = useState("");
-  const [filtro, setFiltro] = useState({ busca: "", subcategoria: "" });
+  const [filtro, setFiltro] = useState<Filtro>(SEM_FILTRO);
   const [trabalhadores, setTrabalhadores] = useState<WorkerResumo[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -27,16 +29,33 @@ export default function BuscarTrabalhadoresPage() {
     return () => controller.abort();
   }, [filtro]);
 
-  function buscar(busca: string, subcategoria: string) {
+  function buscar(proximo: Filtro) {
     setErro(null);
     setCarregando(true);
-    setFiltro({ busca: busca.trim(), subcategoria });
+    setFiltro({ ...proximo, busca: proximo.busca.trim() });
   }
 
   function limpar() {
     setTexto("");
-    buscar("", "");
+    buscar(SEM_FILTRO);
   }
+
+  function escolherCategoria(categoria: ServiceCategory | "") {
+    buscar({ busca: texto, categoria, subcategoria: "" });
+  }
+
+  const areasDaCategoria = filtro.categoria ? CATEGORIAS[filtro.categoria].subcategorias : [];
+  const trilha = [
+    filtro.categoria && CATEGORIAS[filtro.categoria].label,
+    filtro.subcategoria && nomeSubcategoria(filtro.subcategoria),
+  ].filter(Boolean).join(" › ");
+
+  const botaoFiltro = (ativo: boolean) =>
+    `min-h-12 rounded-full border-2 px-5 font-semibold ${
+      ativo
+        ? "border-petroleo bg-petroleo text-white"
+        : "border-zinc-300 bg-white text-zinc-800 hover:border-petroleo"
+    }`;
 
   return (
     <>
@@ -45,33 +64,51 @@ export default function BuscarTrabalhadoresPage() {
         <h1 className="text-3xl font-bold text-petroleo">Qual serviço você precisa?</h1>
         <p className="mt-2 text-zinc-700">Encontre profissionais em Morro Agudo e veja como falar com eles.</p>
 
-        <form className="mt-5 grid gap-2" onSubmit={e => { e.preventDefault(); buscar(texto, filtro.subcategoria); }}>
+        <form className="mt-5 grid gap-2" onSubmit={e => { e.preventDefault(); buscar({ ...filtro, busca: texto }); }}>
           <label htmlFor="busca" className="font-semibold">Nome do profissional ou serviço</label>
           <input id="busca" type="search" value={texto} onChange={e => setTexto(e.target.value)}
             placeholder="Ex.: Troca de torneira" className="min-h-12 rounded-xl border bg-white px-4" />
           <button className="acao">Buscar</button>
         </form>
-        <div role="group" aria-label="Filtrar por tipo de serviço" className="mt-6 flex flex-wrap gap-3">
-          {FILTROS.map((f) => (
-            <button
-              key={f.value}
-              type="button"
-              onClick={() => buscar(texto, filtro.subcategoria === f.value ? "" : f.value)}
-              aria-pressed={filtro.subcategoria === f.value}
-              className={`min-h-12 rounded-full border-2 px-5 font-semibold ${
-                filtro.subcategoria === f.value
-                  ? "border-petroleo bg-petroleo text-white"
-                  : "border-zinc-300 bg-white text-zinc-800 hover:border-petroleo"
-              }`}
-            >
-              {f.label}
+
+        <div role="group" aria-label="Filtrar por tipo de trabalho" className="mt-6 flex flex-wrap gap-3">
+          <button type="button" onClick={() => escolherCategoria("")} aria-pressed={filtro.categoria === ""} className={botaoFiltro(filtro.categoria === "")}>
+            Todos
+          </button>
+          {IDS_CATEGORIAS.map((id) => (
+            <button key={id} type="button" onClick={() => escolherCategoria(filtro.categoria === id ? "" : id)}
+              aria-pressed={filtro.categoria === id} className={botaoFiltro(filtro.categoria === id)}>
+              <span aria-hidden="true">{CATEGORIAS[id].icone}</span> {CATEGORIAS[id].label}
             </button>
           ))}
         </div>
 
+        {filtro.categoria && (
+          <div role="group" aria-label={`Áreas de ${CATEGORIAS[filtro.categoria].label}`} className="mt-3 flex flex-wrap gap-3">
+            <button type="button" onClick={() => buscar({ ...filtro, busca: texto, subcategoria: "" })}
+              aria-pressed={filtro.subcategoria === ""} className={botaoFiltro(filtro.subcategoria === "")}>
+              Todas
+            </button>
+            {areasDaCategoria.map((f) => (
+              <button key={f.value} type="button"
+                onClick={() => buscar({ ...filtro, busca: texto, subcategoria: filtro.subcategoria === f.value ? "" : f.value })}
+                aria-pressed={filtro.subcategoria === f.value} className={botaoFiltro(filtro.subcategoria === f.value)}>
+                <span aria-hidden="true">{f.icone}</span> {f.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {trilha && (
+          <p className="mt-4 flex flex-wrap items-center gap-3 font-semibold text-petroleo">
+            Mostrando: {trilha}
+            <button type="button" className="underline" onClick={limpar}>Limpar filtros</button>
+          </p>
+        )}
+
         {erro && (
           <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
-            {erro} <button className="acao" onClick={() => buscar(filtro.busca, filtro.subcategoria)}>Tentar novamente</button>
+            {erro} <button className="acao" onClick={() => buscar(filtro)}>Tentar novamente</button>
           </p>
         )}
         {carregando && <p className="mt-6 text-zinc-700">Carregando...</p>}
@@ -83,7 +120,12 @@ export default function BuscarTrabalhadoresPage() {
                 <Avatar nome={t.nome} />
                 <div>
                   <h2 className="text-xl font-bold">{t.nome}</h2>
-                  <p className="text-zinc-700">{t.servicos.map(s => s.titulo).join(" · ") || t.categorias.map(nomeCategoria).join(" · ")}</p>
+                  <div className="mt-1">
+                    <BadgesAreasServico areas={areasDoTrabalhador(t)} categorias={t.categorias} />
+                  </div>
+                  {t.servicos.length > 0 && (
+                    <p className="mt-1 text-sm text-zinc-700">{t.servicos.map(s => s.titulo).join(" · ")}</p>
+                  )}
                 </div>
               </div>
 
@@ -104,9 +146,7 @@ export default function BuscarTrabalhadoresPage() {
 
         {!carregando && !erro && trabalhadores.length === 0 && (
           <p className="mt-6 rounded-xl bg-white p-5 text-zinc-700">
-            Nenhum profissional encontrado para {[
-              filtro.busca, FILTROS.find(f => f.value === filtro.subcategoria)?.label
-            ].filter(Boolean).join(" · ") || "todos os serviços"}.
+            Nenhum profissional encontrado para {[filtro.busca, trilha].filter(Boolean).join(" · ") || "todos os serviços"}.
             <button className="acao mt-3 block" onClick={limpar}>Ver todos os profissionais</button>
           </p>
         )}

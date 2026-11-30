@@ -13,6 +13,15 @@ export const SUBCATEGORIAS_POR_CATEGORIA: Record<ServiceCategory, string[]> = {
   servicos_domesticos: ["faxina", "jardinagem"],
 };
 
+// Nomes legíveis das áreas, usados na busca por texto (ex.: "eletric" acha "eletrica").
+export const ROTULOS_SUBCATEGORIAS: Record<string, string> = {
+  eletrica: "Eletricidade Elétrica",
+  hidraulica: "Encanamento Hidráulica",
+  pequenos_reparos: "Pequenos reparos",
+  faxina: "Faxina Diarista",
+  jardinagem: "Jardinagem",
+};
+
 export interface WorkerRow {
   id: string; // igual ao id do Supabase Auth
   nome: string;
@@ -20,6 +29,7 @@ export interface WorkerRow {
   telefone: string;
   cidade: string;
   categorias: ServiceCategory[];
+  subcategorias: string[]; // áreas de serviço (ex.: "eletrica"), sempre dentro das categorias
   bio: string | null;
   criado_em: string;
 }

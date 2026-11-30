@@ -7,27 +7,15 @@ import PreferenciaWhatsApp from "@/components/preferencia-whatsapp";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
 import Nota from "@/components/nota";
+import SeletorAreasServico from "@/components/seletor-areas-servico";
 import { apiFetch } from "@/lib/api";
-import { CATEGORIAS, nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
+import { CATEGORIAS, IDS_CATEGORIAS, areasDoTrabalhador, nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
 import { useExigirLogin } from "@/lib/use-exigir-login";
 import type { ServiceCategory, WorkerProfile, WorkerService } from "@/lib/types";
 
-// Tela onde o próprio trabalhador edita sua apresentação (bio e categorias)
-// e monta o seu "cardápio" de serviços específicos (sem preço, pois o valor
-// é combinado diretamente pela conversa).
-
-const OPCOES_CATEGORIAS: { value: ServiceCategory; label: string; exemplos: string }[] = [
-  {
-    value: "manutencao_residencial",
-    label: "Manutenção residencial",
-    exemplos: "Elétrica, hidráulica, pequenos reparos",
-  },
-  {
-    value: "servicos_domesticos",
-    label: "Serviços domésticos",
-    exemplos: "Faxina, jardinagem",
-  },
-];
+// Tela onde o próprio trabalhador edita sua apresentação (bio, categorias e
+// áreas de serviço) e monta o seu "cardápio" de serviços específicos (sem
+// preço, pois o valor é combinado diretamente pela conversa).
 
 export default function MeuPerfilPage() {
   useExigirLogin();
@@ -44,6 +32,9 @@ export default function MeuPerfilPage() {
   const [detalhes, setDetalhes] = useState("");
   const [bio, setBio] = useState("");
   const [categorias, setCategorias] = useState<ServiceCategory[]>([]);
+  const [subcategorias, setSubcategorias] = useState<string[]>([]);
+  const [semAreasSalvas, setSemAreasSalvas] = useState(false);
+  const [errosAreas, setErrosAreas] = useState<{ categorias?: string; subcategorias?: string }>({});
   const [salvandoPerfil, setSalvandoPerfil] = useState(false);
   const [mensagemPerfil, setMensagemPerfil] = useState<string | null>(null);
   const [erroPerfil, setErroPerfil] = useState<string | null>(null);
@@ -76,6 +67,15 @@ export default function MeuPerfilPage() {
         setPerfil(dados);
         setBio(dados.bio ?? "");
         setCategorias(dados.categorias);
+        const areas = areasDoTrabalhador(dados);
+        setSubcategorias(areas);
+        setSemAreasSalvas((dados.subcategorias ?? []).length === 0);
+        // O formulário de novo serviço já começa na área do próprio trabalhador.
+        if (dados.categorias.length > 0) {
+          const cat = dados.categorias.find((c) => CATEGORIAS[c].subcategorias.some((s) => areas.includes(s.value))) ?? dados.categorias[0];
+          setNovaCategoria(cat);
+          setNovaSubcategoria(areas.find((a) => CATEGORIAS[cat].subcategorias.some((s) => s.value === a)) ?? CATEGORIAS[cat].subcategorias[0].value);
+        }
       } catch (err) {
         setErroCarregamento(err instanceof Error ? err.message : "Erro ao carregar seu perfil.");
       } finally {
@@ -92,12 +92,6 @@ export default function MeuPerfilPage() {
     }
   }, [perfil?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  function alternarCategoria(cat: ServiceCategory) {
-    setCategorias((atuais) =>
-      atuais.includes(cat) ? atuais.filter((c) => c !== cat) : [...atuais, cat]
-    );
-  }
-
   function trocarCategoriaNovoServico(cat: ServiceCategory) {
     setNovaCategoria(cat);
     setNovaSubcategoria(CATEGORIAS[cat].subcategorias[0].value);
@@ -107,9 +101,17 @@ export default function MeuPerfilPage() {
     e.preventDefault();
     setErroPerfil(null);
     setMensagemPerfil(null);
+    setErrosAreas({});
 
     if (categorias.length === 0) {
-      setErroPerfil("Marque pelo menos uma categoria de atendimento.");
+      setErrosAreas({ categorias: "Marque pelo menos um tipo de trabalho que você faz." });
+      return;
+    }
+    const semArea = IDS_CATEGORIAS.find(
+      (id) => categorias.includes(id) && !CATEGORIAS[id].subcategorias.some((s) => subcategorias.includes(s.value))
+    );
+    if (semArea) {
+      setErrosAreas({ subcategorias: `Escolha pelo menos uma área em ${CATEGORIAS[semArea].label}.` });
       return;
     }
 
@@ -120,11 +122,13 @@ export default function MeuPerfilPage() {
         body: JSON.stringify({
           bio: bio.trim() || null,
           categorias,
+          subcategorias,
         }),
       });
       setMensagemPerfil("Suas informações foram salvas com sucesso!");
+      setSemAreasSalvas(false);
       setPerfil((anterior) =>
-        anterior ? { ...anterior, bio: bio.trim() || null, categorias } : anterior
+        anterior ? { ...anterior, bio: bio.trim() || null, categorias, subcategorias } : anterior
       );
     } catch (err) {
       setErroPerfil(err instanceof Error ? err.message : "Erro ao salvar alterações.");
@@ -270,37 +274,23 @@ export default function MeuPerfilPage() {
               </p>
 
               <form onSubmit={salvarPerfil} className="mt-5 space-y-5">
-                <fieldset>
-                  <legend className="mb-2 block font-semibold text-zinc-900">
-                    Categorias que você atende
-                  </legend>
-                  <div className="space-y-2">
-                    {OPCOES_CATEGORIAS.map((cat) => {
-                      const marcada = categorias.includes(cat.value);
-                      return (
-                        <label
-                          key={cat.value}
-                          className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition ${
-                            marcada
-                              ? "border-petroleo bg-petroleo/5"
-                              : "border-zinc-300 bg-white hover:border-zinc-400"
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={marcada}
-                            onChange={() => alternarCategoria(cat.value)}
-                            className="h-5 w-5 accent-petroleo"
-                          />
-                          <div>
-                            <span className="block font-semibold text-zinc-900">{cat.label}</span>
-                            <span className="text-sm text-zinc-600">{cat.exemplos}</span>
-                          </div>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </fieldset>
+                {semAreasSalvas && (
+                  <p role="status" className="rounded-xl bg-amber-50 p-3 font-medium text-amber-900">
+                    Escolha abaixo o que você faz. Assim os moradores encontram você mais fácil na busca.
+                  </p>
+                )}
+                <SeletorAreasServico
+                  categorias={categorias}
+                  subcategorias={subcategorias}
+                  onChange={(novasCategorias, novasAreas) => {
+                    setCategorias(novasCategorias);
+                    setSubcategorias(novasAreas);
+                    setErrosAreas({});
+                  }}
+                  erroCategorias={errosAreas.categorias}
+                  erroSubcategorias={errosAreas.subcategorias}
+                  desabilitado={salvandoPerfil}
+                />
 
                 <div>
                   <label htmlFor="bio" className="mb-1 block font-semibold text-zinc-900">

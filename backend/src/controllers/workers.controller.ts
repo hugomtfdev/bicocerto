@@ -2,9 +2,10 @@ import type { Request, Response, NextFunction } from "express";
 import { supabase } from "../config/supabase";
 import { HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
-import { SUBCATEGORIAS_POR_CATEGORIA, type ServiceCategory } from "../types";
+import { ROTULOS_SUBCATEGORIAS, SUBCATEGORIAS_POR_CATEGORIA, type ServiceCategory } from "../types";
+import { validarAreasTrabalhador } from "../validators/cadastro.validator";
 
-const COLUNAS_PUBLICAS = "id, nome, cidade, categorias, bio, criado_em";
+const COLUNAS_PUBLICAS = "id, nome, cidade, categorias, subcategorias, bio, criado_em";
 
 function paraBusca(valor: string) {
   return valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -23,8 +24,9 @@ function calcularMedia(notas: number[]): number | null {
 export async function listWorkers(req: Request, res: Response, next: NextFunction) {
   try {
     const categoria = req.query.categoria;
+    const subcategoria = req.query.subcategoria;
 
-    let consulta = supabase.from("workers").select("id, nome, cidade, categorias, bio, criado_em, servicos:worker_services(titulo, subcategoria)").order("criado_em", { ascending: false });
+    let consulta = supabase.from("workers").select("id, nome, cidade, categorias, subcategorias, bio, criado_em, servicos:worker_services(titulo, subcategoria)").order("criado_em", { ascending: false });
 
     if (typeof categoria === "string" && categoria !== "") {
       if (!Object.keys(SUBCATEGORIAS_POR_CATEGORIA).includes(categoria)) {
@@ -33,16 +35,27 @@ export async function listWorkers(req: Request, res: Response, next: NextFunctio
       // "contains" no array: trabalhadores cujo array `categorias` inclui essa categoria
       consulta = consulta.contains("categorias", [categoria]);
     }
+    if (typeof subcategoria === "string" && subcategoria !== "") {
+      const todas = Object.values(SUBCATEGORIAS_POR_CATEGORIA).flat();
+      if (!todas.includes(subcategoria)) throw new HttpError(400, "Área de serviço inválida.");
+      if (typeof categoria === "string" && categoria !== "" &&
+        !SUBCATEGORIAS_POR_CATEGORIA[categoria as ServiceCategory].includes(subcategoria)) {
+        throw new HttpError(400, "A área de serviço não pertence à categoria informada.");
+      }
+    }
 
     const { data: workers, error } = await consulta;
     if (error) throw new HttpError(503, "Não foi possível carregar o mural.");
 
     const busca = typeof req.query.busca === "string" ? paraBusca(req.query.busca) : "";
-    const tipo = req.query.subcategoria;
+    const tipo = typeof subcategoria === "string" ? subcategoria : "";
     const encontrados = (workers ?? []).filter(w => {
       const ofertas = w.servicos.filter(s => !tipo || s.subcategoria === tipo);
-      return (!tipo || ofertas.length > 0) &&
-        (paraBusca(w.nome).includes(busca) || ofertas.some(s => paraBusca(s.titulo).includes(busca)));
+      const temArea = !tipo || w.subcategorias.includes(tipo) || ofertas.length > 0;
+      const nomesAreas = (w.subcategorias as string[]).map((a) => paraBusca(ROTULOS_SUBCATEGORIAS[a] ?? a));
+      return temArea &&
+        (paraBusca(w.nome).includes(busca) || ofertas.some(s => paraBusca(s.titulo).includes(busca)) ||
+          nomesAreas.some((n) => n.includes(busca)));
     });
     const ids = encontrados.map((w) => w.id);
     const { data: avaliacoes, error: erroNotas } = ids.length
@@ -71,7 +84,7 @@ export async function getWorker(req: Request, res: Response, next: NextFunction)
       throw new HttpError(404, "Trabalhador não encontrado.");
     }
     const { data: worker, error } = await supabase.from("workers")
-      .select("id, nome, cidade, categorias, bio, criado_em, prefere_whatsapp").eq("id", id).maybeSingle();
+      .select("id, nome, cidade, categorias, subcategorias, bio, criado_em, prefere_whatsapp").eq("id", id).maybeSingle();
     if (error) throw new HttpError(503, "Não foi possível carregar o perfil.");
     if (!worker) throw new HttpError(404, "Trabalhador não encontrado.");
 
@@ -86,7 +99,7 @@ export async function getWorker(req: Request, res: Response, next: NextFunction)
 
     return res.json({
       id: worker.id, nome: worker.nome, cidade: worker.cidade,
-      categorias: worker.categorias, bio: worker.bio, criado_em: worker.criado_em,
+      categorias: worker.categorias, subcategorias: worker.subcategorias, bio: worker.bio, criado_em: worker.criado_em,
       ...(worker.prefere_whatsapp === true ? { prefere_whatsapp: true } : {}),
       servicos: servicos.data ?? [],
       avaliacoes: listaAvaliacoes,
@@ -113,10 +126,12 @@ export async function updateMyWorkerProfile(req: Request, res: Response, next: N
     const user = (req as AuthenticatedRequest).user;
     await exigirTrabalhador(user.id);
 
-    const { bio, categorias, prefere_whatsapp } = req.body ?? {};
+    const { bio, categorias, subcategorias, prefere_whatsapp } = req.body ?? {};
 
     // Só mexemos no que foi enviado
-    const mudancas: { bio?: string | null; categorias?: ServiceCategory[]; prefere_whatsapp?: boolean } = {};
+    const mudancas: {
+      bio?: string | null; categorias?: ServiceCategory[]; subcategorias?: string[]; prefere_whatsapp?: boolean;
+    } = {};
 
     if (bio !== undefined) {
       if (bio !== null && (typeof bio !== "string" || bio.length > 500)) {
@@ -125,12 +140,13 @@ export async function updateMyWorkerProfile(req: Request, res: Response, next: N
       mudancas.bio = bio === null || bio.trim() === "" ? null : bio.trim();
     }
 
-    if (categorias !== undefined) {
-      const validas = Object.keys(SUBCATEGORIAS_POR_CATEGORIA);
-      if (!Array.isArray(categorias) || categorias.length === 0 || categorias.some((c: unknown) => !validas.includes(c as string))) {
-        throw new HttpError(400, "Selecione ao menos uma categoria válida.");
-      }
-      mudancas.categorias = categorias;
+    if (categorias !== undefined || subcategorias !== undefined) {
+      const { data: atual } = await supabase.from("workers").select("categorias, subcategorias").eq("id", user.id).maybeSingle();
+      const areas = validarAreasTrabalhador(categorias ?? atual?.categorias, subcategorias ?? atual?.subcategorias);
+      const mensagem = Object.values(areas.erros)[0];
+      if (mensagem) throw new HttpError(400, mensagem, areas.erros as Record<string, string>);
+      mudancas.categorias = areas.categorias;
+      mudancas.subcategorias = areas.subcategorias;
     }
 
     if (prefere_whatsapp !== undefined) {

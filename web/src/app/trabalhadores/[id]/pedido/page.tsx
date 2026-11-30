@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
 import { apiFetch } from "@/lib/api";
-import { CATEGORIAS, nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
+import { CATEGORIAS, areasDoTrabalhador, nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
 import { useExigirLogin } from "@/lib/use-exigir-login";
 import type { ServiceCategory, WorkerProfile } from "@/lib/types";
 
@@ -43,7 +43,7 @@ export default function EnviarPedidoPage() {
         if (dados.categorias.length > 0) {
           const primeiraCat = dados.categorias[0];
           setCategoria(primeiraCat);
-          setSubcategoria(CATEGORIAS[primeiraCat].subcategorias[0].value);
+          setSubcategoria(areasDaCategoria(dados, primeiraCat)[0].value);
         }
       })
       .catch((err) =>
@@ -52,9 +52,16 @@ export default function EnviarPedidoPage() {
       .finally(() => setCarregando(false));
   }, [id]);
 
+  // Áreas que o trabalhador atende dentro da categoria (perfil antigo: todas da categoria).
+  function areasDaCategoria(dados: WorkerProfile, cat: ServiceCategory) {
+    const atendidas = areasDoTrabalhador(dados);
+    const daCategoria = CATEGORIAS[cat].subcategorias.filter((s) => atendidas.includes(s.value));
+    return daCategoria.length > 0 ? daCategoria : CATEGORIAS[cat].subcategorias;
+  }
+
   function trocarCategoria(novaCat: ServiceCategory) {
     setCategoria(novaCat);
-    setSubcategoria(CATEGORIAS[novaCat].subcategorias[0].value);
+    if (perfil) setSubcategoria(areasDaCategoria(perfil, novaCat)[0].value);
   }
 
   async function enviarPedido(e: FormEvent) {
@@ -120,7 +127,9 @@ export default function EnviarPedidoPage() {
               <div>
                 <p className="text-sm font-medium text-zinc-600">Novo pedido para</p>
                 <h1 className="text-2xl font-bold text-petroleo">{perfil.nome}</h1>
-                <p className="text-zinc-600">{perfil.categorias.map(nomeCategoria).join(" · ")}</p>
+                <p className="text-zinc-600">
+                  {areasDoTrabalhador(perfil).map(nomeSubcategoria).join(" · ") || perfil.categorias.map(nomeCategoria).join(" · ")}
+                </p>
               </div>
             </section>
 
@@ -219,7 +228,7 @@ export default function EnviarPedidoPage() {
                       onChange={(e) => setSubcategoria(e.target.value)}
                       className="min-h-12 w-full rounded-xl border-2 border-zinc-300 bg-white px-3"
                     >
-                      {CATEGORIAS[categoria].subcategorias.map((sub) => (
+                      {areasDaCategoria(perfil, categoria).map((sub) => (
                         <option key={sub.value} value={sub.value}>
                           {sub.label}
                         </option>

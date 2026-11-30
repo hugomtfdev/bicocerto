@@ -1,3 +1,5 @@
+import { CATEGORIAS, IDS_CATEGORIAS } from "./categorias";
+
 export interface RequisitosSenha {
   minimo6: boolean;
   maiuscula: boolean;
@@ -5,7 +7,7 @@ export interface RequisitosSenha {
   numeroOuSimbolo: boolean;
 }
 
-export type CamposErroCadastro = Partial<Record<"nome" | "telefone" | "email" | "senha" | "categorias" | "bio", string>>;
+export type CamposErroCadastro = Partial<Record<"nome" | "telefone" | "email" | "senha" | "categorias" | "subcategorias" | "bio", string>>;
 
 export function limparTelefone(valor: string): string {
   return valor.replace(/[^0-9]/g, "");
@@ -40,11 +42,12 @@ export function validarCamposCadastro(params: {
   email: string;
   senha: string;
   categorias: string[];
+  subcategorias: string[];
   bio?: string;
   completar: boolean;
 }): CamposErroCadastro {
   const erros: CamposErroCadastro = {};
-  const { role, nome, telefone, email, senha, categorias, bio, completar } = params;
+  const { role, nome, telefone, email, senha, categorias, subcategorias, bio, completar } = params;
 
   if (nome.trim().length < 2) {
     erros.nome = "Informe seu nome completo (pelo menos 2 letras).";
@@ -74,7 +77,12 @@ export function validarCamposCadastro(params: {
 
   if (role === "trabalhador") {
     if (categorias.length === 0) {
-      erros.categorias = "Marque pelo menos uma categoria que você atende.";
+      erros.categorias = "Marque pelo menos um tipo de trabalho que você faz.";
+    } else {
+      const semArea = IDS_CATEGORIAS.find(
+        (id) => categorias.includes(id) && !CATEGORIAS[id].subcategorias.some((s) => subcategorias.includes(s.value))
+      );
+      if (semArea) erros.subcategorias = `Escolha pelo menos uma área em ${CATEGORIAS[semArea].label}.`;
     }
     if (bio && bio.length > 500) {
       erros.bio = "A descrição pode ter no máximo 500 caracteres.";

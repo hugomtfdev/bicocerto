@@ -34,6 +34,7 @@ Cada usuário do Supabase Auth corresponde a uma linha em `workers` ou em
 | prefere_whatsapp | boolean | Preferência opcional no perfil, padrão falso |
 | cidade | text | |
 | categorias | text[] | ex.: `{manutencao_residencial}` |
+| subcategorias | text[] | Áreas de serviço, ex.: `{eletrica,hidraulica}`. Cada área pertence a uma das `categorias` |
 | bio | text | opcional |
 | criado_em | timestamptz | |
 
@@ -99,7 +100,7 @@ Cada usuário do Supabase Auth corresponde a uma linha em `workers` ou em
 
 ## Esquema inicial
 
-Após o script inicial, aplique a [migração da preferência por WhatsApp](../backend/migrations/20261128_preferencia_whatsapp.sql). A migração também atende uma base que já contém as seis tabelas abaixo.
+Após o script inicial, aplique a [migração da preferência por WhatsApp](../backend/migrations/20261128_preferencia_whatsapp.sql) e depois a [migração das áreas de serviço](../backend/migrations/20261130_areas_servico_trabalhador.sql) (cria `workers.subcategorias` e preenche perfis antigos a partir do cardápio). As migrações também atendem uma base que já contém as seis tabelas abaixo.
 
 Executado no SQL Editor do Supabase (Project → SQL Editor → New query).
 

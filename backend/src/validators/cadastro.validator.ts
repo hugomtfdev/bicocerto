@@ -1,6 +1,47 @@
-import type { ServiceCategory } from "../types";
+import { SUBCATEGORIAS_POR_CATEGORIA, type ServiceCategory } from "../types";
 
 export const CATEGORIAS_VALIDAS: ServiceCategory[] = ["manutencao_residencial", "servicos_domesticos"];
+
+// Confere categorias + áreas de serviço do trabalhador. Devolve o erro por campo
+// (ou null) e as listas limpas (sem duplicatas) para gravar no banco.
+export function validarAreasTrabalhador(
+  categoriasBrutas: unknown,
+  subcategoriasBrutas: unknown
+): { erros: { categorias?: string; subcategorias?: string }; categorias: ServiceCategory[]; subcategorias: string[] } {
+  const erros: { categorias?: string; subcategorias?: string } = {};
+  let categorias: ServiceCategory[] = [];
+  let subcategorias: string[] = [];
+
+  if (!Array.isArray(categoriasBrutas) || categoriasBrutas.length === 0) {
+    erros.categorias = "Marque pelo menos um tipo de trabalho que você faz.";
+  } else if (categoriasBrutas.some((c) => !CATEGORIAS_VALIDAS.includes(c as ServiceCategory))) {
+    erros.categorias = "Tipo de trabalho inválido.";
+  } else {
+    categorias = [...new Set(categoriasBrutas as ServiceCategory[])];
+  }
+
+  if (!Array.isArray(subcategoriasBrutas) || subcategoriasBrutas.length === 0) {
+    erros.subcategorias = "Escolha pelo menos uma área de serviço.";
+  } else if (subcategoriasBrutas.some((s) => typeof s !== "string")) {
+    erros.subcategorias = "Área de serviço inválida.";
+  } else {
+    subcategorias = [...new Set(subcategoriasBrutas as string[])];
+    const permitidas = categorias.flatMap((c) => SUBCATEGORIAS_POR_CATEGORIA[c]);
+    if (!erros.categorias && subcategorias.some((s) => !permitidas.includes(s))) {
+      erros.subcategorias = "Escolha áreas de serviço que pertençam aos tipos de trabalho marcados.";
+    } else if (!erros.categorias) {
+      const semArea = categorias.find((c) => !SUBCATEGORIAS_POR_CATEGORIA[c].some((s) => subcategorias.includes(s)));
+      if (semArea) {
+        erros.subcategorias =
+          semArea === "manutencao_residencial"
+            ? "Escolha pelo menos uma área em Manutenção residencial."
+            : "Escolha pelo menos uma área em Serviços domésticos.";
+      }
+    }
+  }
+
+  return { erros, categorias, subcategorias };
+}
 
 export interface RequisitosSenha {
   minimo6: boolean;
@@ -12,6 +53,8 @@ export interface RequisitosSenha {
 export type ResultadoValidacao = {
   errors: Record<string, string>;
   telefoneLimpo: string;
+  categorias: ServiceCategory[];
+  subcategorias: string[];
 };
 
 export function limparTelefone(valor: string): string {
@@ -78,12 +121,13 @@ export function validarDadosPerfil(body: Record<string, unknown>): ResultadoVali
     errors.telefone = telefone.erro;
   }
 
+  let categorias: ServiceCategory[] = [];
+  let subcategorias: string[] = [];
   if (body.role === "trabalhador") {
-    if (!Array.isArray(body.categorias) || body.categorias.length === 0) {
-      errors.categorias = "Marque pelo menos uma categoria que você atende.";
-    } else if (body.categorias.some((c: unknown) => !CATEGORIAS_VALIDAS.includes(c as ServiceCategory))) {
-      errors.categorias = "Categoria de atendimento inválida.";
-    }
+    const areas = validarAreasTrabalhador(body.categorias, body.subcategorias);
+    Object.assign(errors, areas.erros);
+    categorias = areas.categorias;
+    subcategorias = areas.subcategorias;
 
     if (body.bio !== undefined && body.bio !== null && (typeof body.bio !== "string" || body.bio.length > 500)) {
       errors.bio = "A descrição pode ter no máximo 500 caracteres.";
@@ -93,11 +137,13 @@ export function validarDadosPerfil(body: Record<string, unknown>): ResultadoVali
   return {
     errors,
     telefoneLimpo: telefone.valido ? telefone.telefone : "",
+    categorias,
+    subcategorias,
   };
 }
 
 export function validarDadosCadastroCompleto(body: Record<string, unknown>): ResultadoValidacao {
-  const { errors, telefoneLimpo } = validarDadosPerfil(body);
+  const { errors, telefoneLimpo, categorias, subcategorias } = validarDadosPerfil(body);
 
   const erroEmail = validarEmail(body.email);
   if (erroEmail) {
@@ -109,5 +155,5 @@ export function validarDadosCadastroCompleto(body: Record<string, unknown>): Res
     errors.senha = erroSenha;
   }
 
-  return { errors, telefoneLimpo };
+  return { errors, telefoneLimpo, categorias, subcategorias };
 }

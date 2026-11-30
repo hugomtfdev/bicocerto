@@ -4,7 +4,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import type { ServiceCategory, WorkerProfile } from "../lib/types";
 import { apiFetch } from "../lib/api";
-import { CATEGORIAS, nomeTipo } from "../lib/categorias";
+import { CATEGORIAS, areasDoTrabalhador, nomeTipo, resumoAreas } from "../lib/categorias";
 import BottomMenu from "../components/BottomMenu";
 import { ui } from "../lib/ui";
 
@@ -35,7 +35,7 @@ export default function SolicitarServicoScreen({ navigation, route }: NativeStac
         setServicoId(dados.servicos[0]?.id ?? null);
         const inicial = dados.categorias[0];
         setCategoria(inicial);
-        setSubcategoria(CATEGORIAS[inicial].tipos[0].id);
+        setSubcategoria(tiposDaCategoria(dados, inicial)[0].id);
       })
       .catch((err) => {
         if (!controller.signal.aborted) setErroPerfil(err instanceof Error ? err.message : "Erro ao abrir o perfil.");
@@ -44,6 +44,13 @@ export default function SolicitarServicoScreen({ navigation, route }: NativeStac
   }, [selecionado, tentativaPerfil]);
 
   const perfilSelecionado = perfil?.id === selecionado ? perfil : null;
+
+  // Áreas que o trabalhador atende dentro da categoria (perfil antigo: todas da categoria).
+  function tiposDaCategoria(dados: WorkerProfile, cat: ServiceCategory) {
+    const atendidas = areasDoTrabalhador(dados);
+    const daCategoria = CATEGORIAS[cat].tipos.filter((t) => atendidas.includes(t.id));
+    return daCategoria.length > 0 ? daCategoria : CATEGORIAS[cat].tipos;
+  }
 
   async function enviar() {
     if (!perfilSelecionado || envioEmCurso.current) return;
@@ -75,7 +82,7 @@ export default function SolicitarServicoScreen({ navigation, route }: NativeStac
         <View style={ui.card}>
           <Text style={ui.rotulo}>{perfilSelecionado.nome}</Text>
           <Text>{perfilSelecionado.cidade}</Text>
-          <Text>{perfilSelecionado.categorias.map((id) => CATEGORIAS[id].nome).join(" · ")}</Text>
+          <Text>{resumoAreas(perfilSelecionado)}</Text>
           {!!perfilSelecionado.bio && <Text>{perfilSelecionado.bio}</Text>}
         </View>
         <Text style={ui.rotulo}>Catálogo de {perfilSelecionado.nome}</Text>
@@ -100,9 +107,9 @@ export default function SolicitarServicoScreen({ navigation, route }: NativeStac
           <Text style={ui.rotulo}>Categoria</Text>
           {perfilSelecionado.categorias.map(c => <Pressable key={c} accessibilityRole="radio" accessibilityState={{ checked: categoria === c }}
             disabled={enviando} style={[ui.card, categoria === c && ui.selecionado]}
-            onPress={() => { setCategoria(c); setSubcategoria(CATEGORIAS[c].tipos[0].id); }}><Text>{CATEGORIAS[c].nome}</Text></Pressable>)}
+            onPress={() => { setCategoria(c); setSubcategoria(tiposDaCategoria(perfilSelecionado, c)[0].id); }}><Text>{CATEGORIAS[c].nome}</Text></Pressable>)}
           <Text style={ui.rotulo}>Tipo de serviço</Text>
-          {CATEGORIAS[categoria].tipos.map((tipo) => <Pressable key={tipo.id} accessibilityRole="radio"
+          {tiposDaCategoria(perfilSelecionado, categoria).map((tipo) => <Pressable key={tipo.id} accessibilityRole="radio"
             accessibilityState={{ checked: subcategoria === tipo.id }} disabled={enviando}
             style={[ui.card, subcategoria === tipo.id && ui.selecionado]} onPress={() => setSubcategoria(tipo.id)}>
             <Text>{tipo.nome}</Text>

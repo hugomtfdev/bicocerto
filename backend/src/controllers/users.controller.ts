@@ -32,13 +32,13 @@ export async function createProfile(req: Request, res: Response, next: NextFunct
     const user = (req as AuthenticatedRequest).user;
     const body = (req.body && typeof req.body === "object" ? req.body : {}) as Record<string, unknown>;
 
-    const { errors, telefoneLimpo } = validarDadosPerfil(body);
+    const { errors, telefoneLimpo, categorias, subcategorias } = validarDadosPerfil(body);
     const primeiraMensagem = Object.values(errors)[0];
     if (primeiraMensagem) {
       throw new HttpError(400, primeiraMensagem, errors);
     }
 
-    const { role, nome, categorias, bio } = req.body;
+    const { role, nome, bio } = req.body;
     const cidade = typeof req.body.cidade === "string" && req.body.cidade.trim() ? req.body.cidade.trim() : "Morro Agudo - SP";
     const table = role === "trabalhador" ? "workers" : "contractors";
 
@@ -58,7 +58,7 @@ export async function createProfile(req: Request, res: Response, next: NextFunct
         telefone: telefoneLimpo,
         cidade,
         ...(role === "trabalhador"
-          ? { categorias, bio: typeof bio === "string" && bio.trim() ? bio.trim() : null }
+          ? { categorias, subcategorias, bio: typeof bio === "string" && bio.trim() ? bio.trim() : null }
           : {}),
       })
       .select()

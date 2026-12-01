@@ -10,6 +10,12 @@ Para novas senhas, a política versionada em [config.toml](../supabase/config.to
 
 O app nativo persiste sessões no Expo SecureStore. Na primeira leitura de uma sessão legada, copia o valor para o cofre do sistema e remove a cópia do AsyncStorage após a gravação. O logout remove as duas cópias. O navegador usa o armazenamento de sessão do cliente Supabase e depende da segurança da origem web. Distribuir um novo build nativo com o módulo SecureStore incluído.
 
+### Recuperação de senha
+
+Na web, **Esqueci minha senha** abre `/redefinir-senha`. O Supabase Auth envia o link pelo modelo padrão **Reset password**. A página valida a sessão do link em um cliente em memória, remove os tokens do endereço e permite definir uma nova senha. A web e o app usam a mesma conta do Supabase, então a senha nova vale nos dois.
+
+No painel do Supabase, em **Authentication → URL Configuration → Redirect URLs**, adicione `https://bicocerto.vercel.app/redefinir-senha` para o site publicado. Para ensaiar na web local, adicione `http://localhost:3000/redefinir-senha` e abra o site nesse mesmo endereço. Use uma conta de teste com um e-mail autorizado da equipe do projeto, pois o envio padrão do Supabase é restrito a esses destinatários. [URLs de redirecionamento](https://supabase.com/docs/guides/auth/redirect-urls) · [Limites do envio padrão](https://supabase.com/docs/guides/auth/testing-auth-flows)
+
 ## Autorização e dados
 
 A API valida o bearer token no Supabase Auth. As consultas de perfil próprio e leitura do chat usam o token do usuário e as políticas de linha do PostgreSQL. O chat exige participação no pedido e estado aceito, em andamento ou concluído. A API mantém o cliente administrativo no backend para as demais operações. Nessas operações, o controller responde pela autorização porque a chave administrativa ignora RLS.

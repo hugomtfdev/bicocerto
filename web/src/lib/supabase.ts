@@ -14,5 +14,23 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 export const supabase = createClient(
   supabaseUrl ?? "https://placeholder.supabase.co",
-  supabaseAnonKey ?? "placeholder-anon-key"
+  supabaseAnonKey ?? "placeholder-anon-key",
+  { auth: {
+    detectSessionInUrl: (_url, params) => params.type !== "recovery" && Boolean(
+      params.access_token || params.error || params.error_description || params.error_code
+    ),
+  } }
 );
+
+export function criarAuthRecuperacao() {
+  return createClient(
+    supabaseUrl ?? "https://placeholder.supabase.co",
+    supabaseAnonKey ?? "placeholder-anon-key",
+    { auth: {
+      storageKey: "bicocerto-recuperacao",
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    } }
+  ).auth;
+}

@@ -91,6 +91,10 @@ function Formulario() {
           />
         </div>
 
+        <Link href="/redefinir-senha" className="self-end font-semibold text-floresta underline">
+          Esqueci minha senha
+        </Link>
+
         {erro && (
           <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
             {erro}

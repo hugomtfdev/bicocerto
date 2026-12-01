@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
 import EtiquetaStatus from "@/components/etiqueta-status";
 import { apiFetch } from "@/lib/api";
 import { nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
+import { usePedidosTempoReal } from "@/lib/realtime";
 import { useExigirLogin } from "@/lib/use-exigir-login";
 import type { ServiceRequest, ServiceRequestStatus } from "@/lib/types";
 
@@ -24,35 +25,67 @@ export default function PainelTrabalhadorPage() {
   const [atualizandoId, setAtualizandoId] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
 
-  async function carregar() {
+  const requisicaoSeqRef = useRef(0);
+
+  const carregar = useCallback(async (opcoes?: { silencioso?: boolean }) => {
+    const seq = ++requisicaoSeqRef.current;
     try {
       const data = await apiFetch<ServiceRequest[]>("/api/service-requests/worker-panel");
+      if (seq !== requisicaoSeqRef.current) return;
       setPedidos(data);
+      if (opcoes?.silencioso) setErro(null);
     } catch (err) {
-      setErro(err instanceof Error ? err.message : "Erro ao carregar seus pedidos.");
+      if (seq !== requisicaoSeqRef.current) return;
+      if (!opcoes?.silencioso) {
+        setErro(err instanceof Error ? err.message : "Erro ao carregar seus pedidos.");
+      }
     } finally {
-      setCarregando(false);
+      if (seq === requisicaoSeqRef.current) setCarregando(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
+    const seq = ++requisicaoSeqRef.current;
     apiFetch<ServiceRequest[]>("/api/service-requests/worker-panel")
-      .then((data) => setPedidos(data))
-      .catch((err) =>
-        setErro(err instanceof Error ? err.message : "Erro ao carregar seus pedidos.")
-      )
-      .finally(() => setCarregando(false));
+      .then((data) => {
+        if (seq === requisicaoSeqRef.current) setPedidos(data);
+      })
+      .catch((err) => {
+        if (seq === requisicaoSeqRef.current) {
+          setErro(err instanceof Error ? err.message : "Erro ao carregar seus pedidos.");
+        }
+      })
+      .finally(() => {
+        if (seq === requisicaoSeqRef.current) setCarregando(false);
+      });
   }, []);
+
+  const atualizarSilencioso = useCallback(() => {
+    void carregar({ silencioso: true });
+  }, [carregar]);
+
+  usePedidosTempoReal({ papel: "trabalhador", onAtualizar: atualizarSilencioso });
 
   async function mudarStatus(id: string, novoStatus: ServiceRequestStatus) {
     setErro(null);
     setAtualizandoId(id);
     try {
-      await apiFetch(`/api/service-requests/${id}/status`, {
+      const atualizado = await apiFetch<ServiceRequest>(`/api/service-requests/${id}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status: novoStatus }),
       });
-      await carregar();
+      setPedidos((atuais) => {
+        const atualizados = atuais.map((item) =>
+          item.id === id
+            ? { ...item, status: atualizado.status, atualizado_em: atualizado.atualizado_em }
+            : item
+        );
+        return [
+          ...atualizados.filter((p) => p.status === "pendente"),
+          ...atualizados.filter((p) => p.status !== "pendente"),
+        ];
+      });
+      void carregar({ silencioso: true });
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Erro ao atualizar o pedido.");
     } finally {
@@ -82,7 +115,7 @@ export default function PainelTrabalhadorPage() {
 
         {erro && (
           <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 font-semibold text-red-800">
-            {erro} <button className="acao" onClick={() => { setErro(null); carregar(); }}>Tentar novamente</button>
+            {erro} <button className="acao" onClick={() => { setErro(null); setCarregando(true); void carregar(); }}>Tentar novamente</button>
           </p>
         )}
 

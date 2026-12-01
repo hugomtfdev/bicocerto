@@ -1,12 +1,13 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
 import EtiquetaStatus from "@/components/etiqueta-status";
 import { apiFetch } from "@/lib/api";
 import { nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
+import { usePedidosTempoReal } from "@/lib/realtime";
 import { useExigirLogin } from "@/lib/use-exigir-login";
 import type { ServiceRequest, ServiceRequestStatus } from "@/lib/types";
 
@@ -39,35 +40,63 @@ export default function MinhasSolicitacoesPage() {
   const [comentario, setComentario] = useState("");
   const [enviandoAvaliacao, setEnviandoAvaliacao] = useState(false);
 
-  async function carregar() {
+  const requisicaoSeqRef = useRef(0);
+
+  const carregar = useCallback(async (opcoes?: { silencioso?: boolean }) => {
+    const seq = ++requisicaoSeqRef.current;
     try {
       const data = await apiFetch<ServiceRequest[]>("/api/service-requests/mine");
+      if (seq !== requisicaoSeqRef.current) return;
       setPedidos(data);
+      if (opcoes?.silencioso) setErro(null);
     } catch (err) {
-      setErro(err instanceof Error ? err.message : "Erro ao carregar seus pedidos.");
+      if (seq !== requisicaoSeqRef.current) return;
+      if (!opcoes?.silencioso) {
+        setErro(err instanceof Error ? err.message : "Erro ao carregar seus pedidos.");
+      }
     } finally {
-      setCarregando(false);
+      if (seq === requisicaoSeqRef.current) setCarregando(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
+    const seq = ++requisicaoSeqRef.current;
     apiFetch<ServiceRequest[]>("/api/service-requests/mine")
-      .then((data) => setPedidos(data))
-      .catch((err) =>
-        setErro(err instanceof Error ? err.message : "Erro ao carregar seus pedidos.")
-      )
-      .finally(() => setCarregando(false));
+      .then((data) => {
+        if (seq === requisicaoSeqRef.current) setPedidos(data);
+      })
+      .catch((err) => {
+        if (seq === requisicaoSeqRef.current) {
+          setErro(err instanceof Error ? err.message : "Erro ao carregar seus pedidos.");
+        }
+      })
+      .finally(() => {
+        if (seq === requisicaoSeqRef.current) setCarregando(false);
+      });
   }, []);
+
+  const atualizarSilencioso = useCallback(() => {
+    void carregar({ silencioso: true });
+  }, [carregar]);
+
+  usePedidosTempoReal({ papel: "contratante", onAtualizar: atualizarSilencioso });
 
   async function cancelarPedido(id: string) {
     setErro(null);
     setCancelandoId(id);
     try {
-      await apiFetch(`/api/service-requests/${id}/status`, {
+      const atualizado = await apiFetch<ServiceRequest>(`/api/service-requests/${id}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status: "cancelado" }),
       });
-      await carregar();
+      setPedidos((atuais) =>
+        atuais.map((item) =>
+          item.id === id
+            ? { ...item, status: atualizado.status, atualizado_em: atualizado.atualizado_em }
+            : item
+        )
+      );
+      void carregar({ silencioso: true });
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Não foi possível cancelar o pedido.");
     } finally {
@@ -95,7 +124,7 @@ export default function MinhasSolicitacoesPage() {
         }),
       });
       setAvaliandoId(null);
-      await carregar();
+      await carregar({ silencioso: true });
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Erro ao enviar avaliação.");
     } finally {

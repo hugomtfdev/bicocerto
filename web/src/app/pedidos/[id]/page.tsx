@@ -1,17 +1,27 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import Navbar from "@/components/navbar";
 import { apiFetch } from "@/lib/api";
+import { useChatTempoReal } from "@/lib/realtime";
 import { useExigirLogin } from "@/lib/use-exigir-login";
 import type { Message } from "@/lib/types";
 
 // RF04 — Chat da solicitação
-// Usa HTTP polling simples: busca as mensagens ao abrir a tela e, a cada
-// 3 segundos, pergunta ao backend se chegou alguma mensagem nova usando o
-// parâmetro ?depois_de=<criado_em da última mensagem>.
+// Recebe novas mensagens instantaneamente via Supabase Realtime (postgres_changes),
+// com sincronização delta (?depois_de=...) apenas na reconexão ou retorno da aba.
+
+function mesclarMensagens(atuais: Message[], novas: Message[]): Message[] {
+  if (novas.length === 0) return atuais;
+  const ids = new Set(atuais.map((m) => m.id));
+  const semRepetidas = novas.filter((n) => !ids.has(n.id));
+  if (semRepetidas.length === 0) return atuais;
+  return [...atuais, ...semRepetidas].sort(
+    (a, b) => a.criado_em.localeCompare(b.criado_em) || a.id.localeCompare(b.id)
+  );
+}
 
 export default function ChatPedidoPage() {
   useExigirLogin();
@@ -23,15 +33,18 @@ export default function ChatPedidoPage() {
   const [mensagens, setMensagens] = useState<Message[]>([]);
   const [texto, setTexto] = useState("");
   const [carregando, setCarregando] = useState(true);
+  const [pronto, setPronto] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  // Guarda o criado_em da última mensagem para o setInterval consultar só novidades.
+  // Guarda o criado_em da última mensagem para sincronizar só novidades na reconexão.
   const ultimaDataRef = useRef<string | null>(null);
+  const fimListaRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (mensagens.length > 0) {
       ultimaDataRef.current = mensagens[mensagens.length - 1].criado_em;
+      fimListaRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     }
   }, [mensagens]);
 
@@ -40,6 +53,7 @@ export default function ChatPedidoPage() {
 
     async function carregarInicial() {
       setCarregando(true);
+      setPronto(false);
       setErro(null);
       try {
         const [eu, listaInicial] = await Promise.all([
@@ -50,6 +64,7 @@ export default function ChatPedidoPage() {
         setMeuId(eu.id);
         setMeuRole(eu.role);
         setMensagens(listaInicial);
+        setPronto(true);
       } catch (err) {
         if (!ativo) return;
         setErro(err instanceof Error ? err.message : "Erro ao abrir a conversa.");
@@ -58,33 +73,40 @@ export default function ChatPedidoPage() {
       }
     }
 
-    carregarInicial();
-
-    // A cada 3 segundos busca apenas as mensagens mais novas que a última recebida.
-    const intervalo = setInterval(async () => {
-      try {
-        const depoisDe = ultimaDataRef.current;
-        const url = depoisDe
-          ? `/api/service-requests/${id}/messages?depois_de=${encodeURIComponent(depoisDe)}`
-          : `/api/service-requests/${id}/messages`;
-
-        const novas = await apiFetch<Message[]>(url);
-        if (!ativo || novas.length === 0) return;
-
-        setMensagens((atuais) => {
-          const semRepetidas = novas.filter((n) => !atuais.some((a) => a.id === n.id));
-          return semRepetidas.length > 0 ? [...atuais, ...semRepetidas] : atuais;
-        });
-      } catch {
-        // Ignora falhas momentâneas de rede durante a busca automática.
-      }
-    }, 3000);
+    void carregarInicial();
 
     return () => {
       ativo = false;
-      clearInterval(intervalo);
     };
   }, [id]);
+
+  const aoReceberMensagem = useCallback((nova: Message) => {
+    setMensagens((atuais) => mesclarMensagens(atuais, [nova]));
+  }, []);
+
+  const sincronizarDelta = useCallback(async () => {
+    if (!id) return;
+    try {
+      const depoisDe = ultimaDataRef.current;
+      const url = depoisDe
+        ? `/api/service-requests/${id}/messages?depois_de=${encodeURIComponent(depoisDe)}`
+        : `/api/service-requests/${id}/messages`;
+
+      const novas = await apiFetch<Message[]>(url);
+      if (novas.length > 0) {
+        setMensagens((atuais) => mesclarMensagens(atuais, novas));
+      }
+    } catch {
+      // Ignora falhas momentâneas de rede durante a sincronização automática.
+    }
+  }, [id]);
+
+  useChatTempoReal({
+    solicitacaoId: id,
+    ativo: pronto,
+    onNovaMensagem: aoReceberMensagem,
+    onReconectar: sincronizarDelta,
+  });
 
   async function enviarMensagem(e: FormEvent) {
     e.preventDefault();
@@ -98,9 +120,7 @@ export default function ChatPedidoPage() {
         body: JSON.stringify({ texto: texto.trim() }),
       });
 
-      setMensagens((atuais) =>
-        atuais.some((m) => m.id === criada.id) ? atuais : [...atuais, criada]
-      );
+      setMensagens((atuais) => mesclarMensagens(atuais, [criada]));
       setTexto("");
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Erro ao enviar mensagem.");
@@ -174,6 +194,7 @@ export default function ChatPedidoPage() {
               </div>
             );
           })}
+          <div ref={fimListaRef} />
         </section>
 
         {/* Formulário de envio */}

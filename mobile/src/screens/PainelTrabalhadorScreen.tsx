@@ -1,11 +1,12 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Alert, View, Text, FlatList, Pressable, StyleSheet, RefreshControl } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { CATEGORIAS, nomeTipo } from "../lib/categorias";
 import { ROTULO_STATUS, podeAbrirConversa, type ServiceRequest, type ServiceRequestStatus } from "../lib/types";
 import { apiFetch } from "../lib/api";
+import { usePedidosTempoReal } from "../lib/realtime";
 import Acao from "../components/Acao";
 import BottomMenu from "../components/BottomMenu";
 
@@ -23,41 +24,76 @@ const PROXIMO_STATUS: Partial<Record<ServiceRequestStatus, { next: ServiceReques
 };
 
 export default function PainelTrabalhadorScreen({ navigation }: Props) {
+  const isFocused = useIsFocused();
   const [pedidos, setPedidos] = useState<ServiceRequest[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [atualizandoLista, setAtualizandoLista] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [atualizando, setAtualizando] = useState<string | null>(null);
+  const jaCarregouRef = useRef(false);
+  const requisicaoSeqRef = useRef(0);
 
-  async function carregar() {
-    setCarregando(true);
+  const carregar = useCallback(async (modo: "inicial" | "manual" | "silencioso" = "inicial") => {
+    const seq = ++requisicaoSeqRef.current;
+    if (modo === "inicial") setCarregando(true);
+    if (modo === "manual") setAtualizandoLista(true);
     try {
       const data = await apiFetch<ServiceRequest[]>("/api/service-requests/worker-panel");
+      if (seq !== requisicaoSeqRef.current) return;
       setPedidos(data);
       setErro(null);
+      jaCarregouRef.current = true;
     } catch (err) {
-      setErro(err instanceof Error ? err.message : "Erro ao carregar solicitações.");
+      if (seq !== requisicaoSeqRef.current) return;
+      if (modo !== "silencioso") {
+        setErro(err instanceof Error ? err.message : "Erro ao carregar solicitações.");
+      }
     } finally {
-      setCarregando(false);
+      if (seq === requisicaoSeqRef.current) {
+        setCarregando(false);
+        setAtualizandoLista(false);
+      }
     }
-  }
+  }, []);
 
   // Recarrega toda vez que a tela ganha foco (ex.: voltando de outra tela),
-  // não só na primeira montagem.
+  // sem piscar o estado de carregamento quando já existem dados em tela.
   useFocusEffect(
     useCallback(() => {
-      carregar();
-    }, [])
+      void carregar(jaCarregouRef.current ? "silencioso" : "inicial");
+    }, [carregar])
   );
+
+  const atualizarSilencioso = useCallback(() => {
+    void carregar("silencioso");
+  }, [carregar]);
+
+  usePedidosTempoReal({
+    papel: "trabalhador",
+    ativo: isFocused,
+    onAtualizar: atualizarSilencioso,
+  });
 
   async function avancarStatus(id: string, next: ServiceRequestStatus) {
     if (atualizando) return;
     setAtualizando(id); setErro(null);
     try {
-      await apiFetch(`/api/service-requests/${id}/status`, {
+      const atualizado = await apiFetch<ServiceRequest>(`/api/service-requests/${id}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status: next }),
       });
-      await carregar();
+      setPedidos((atuais) => {
+        const atualizados = atuais.map((item) =>
+          item.id === id
+            ? { ...item, status: atualizado.status, atualizado_em: atualizado.atualizado_em }
+            : item
+        );
+        return [
+          ...atualizados.filter((p) => p.status === "pendente"),
+          ...atualizados.filter((p) => p.status !== "pendente"),
+        ];
+      });
+      void carregar("silencioso");
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Erro ao atualizar status.");
     } finally {
@@ -83,14 +119,14 @@ export default function PainelTrabalhadorScreen({ navigation }: Props) {
           <Text accessibilityRole="header" style={styles.title}>Painel do trabalhador</Text>
           <Text style={styles.subtitle}>Aceite o pedido para conversar com o cliente e combinar o serviço.</Text>
           {erro && <><Text accessibilityRole="alert" style={styles.erro}>{erro}</Text>
-            <Acao texto="Tentar novamente" onPress={carregar} /></>}
+            <Acao texto="Tentar novamente" onPress={() => void carregar("inicial")} /></>}
           {carregando && <Text accessibilityLiveRegion="polite">Carregando pedidos…</Text>}
         </View>}
         data={pedidos}
         style={{ flex: 1 }}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
-        refreshControl={<RefreshControl refreshing={carregando} onRefresh={carregar} />}
+        refreshControl={<RefreshControl refreshing={atualizandoLista} onRefresh={() => void carregar("manual")} />}
         ListEmptyComponent={
           !carregando && !erro ? <View><Text style={styles.vazio}>Seus pedidos aparecerão aqui. Comece publicando um serviço que você faz.</Text>
             <Acao texto="Adicionar serviço" onPress={() => navigation.navigate("MeuPerfil")} /></View> : null

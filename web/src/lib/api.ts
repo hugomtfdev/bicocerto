@@ -19,7 +19,7 @@ async function authHeaders(): Promise<Record<string, string>> {
 }
 
 export async function apiFetch<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
-  return requisitar<T>(path, options, await authHeaders());
+  return requisitar<T>(path, { cache: "no-store", ...options }, await authHeaders());
 }
 
 export function lerPublico<T>(path: string, options: RequestInit = {}): Promise<T> {

@@ -1,11 +1,12 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { Alert, Pressable, View, Text, FlatList, StyleSheet, RefreshControl } from "react-native";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import { CATEGORIAS, nomeTipo } from "../lib/categorias";
 import { ROTULO_STATUS, podeAbrirConversa, type ServiceRequest } from "../lib/types";
 import { apiFetch } from "../lib/api";
+import { usePedidosTempoReal } from "../lib/realtime";
 import BottomMenu from "../components/BottomMenu";
 
 type Props = NativeStackScreenProps<RootStackParamList, "MinhasSolicitacoes">;
@@ -17,39 +18,73 @@ const MENU_CONTRATANTE = [
 ];
 
 export default function MinhasSolicitacoesScreen({ navigation }: Props) {
+  const isFocused = useIsFocused();
   const [pedidos, setPedidos] = useState<ServiceRequest[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [atualizandoLista, setAtualizandoLista] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [atualizando, setAtualizando] = useState<string | null>(null);
+  const jaCarregouRef = useRef(false);
+  const requisicaoSeqRef = useRef(0);
 
-  async function carregar() {
-    setCarregando(true);
+  const carregar = useCallback(async (modo: "inicial" | "manual" | "silencioso" = "inicial") => {
+    const seq = ++requisicaoSeqRef.current;
+    if (modo === "inicial") setCarregando(true);
+    if (modo === "manual") setAtualizandoLista(true);
     try {
       const data = await apiFetch<ServiceRequest[]>("/api/service-requests/mine");
+      if (seq !== requisicaoSeqRef.current) return;
       setPedidos(data);
       setErro(null);
+      jaCarregouRef.current = true;
     } catch (err) {
-      setErro(err instanceof Error ? err.message : "Erro ao carregar solicitações.");
+      if (seq !== requisicaoSeqRef.current) return;
+      if (modo !== "silencioso") {
+        setErro(err instanceof Error ? err.message : "Erro ao carregar solicitações.");
+      }
     } finally {
-      setCarregando(false);
+      if (seq === requisicaoSeqRef.current) {
+        setCarregando(false);
+        setAtualizandoLista(false);
+      }
     }
-  }
+  }, []);
 
   async function cancelar(id: string) {
     if (atualizando) return;
     setAtualizando(id); setErro(null);
     try {
-      await apiFetch(`/api/service-requests/${id}/status`, { method: "PATCH", body: JSON.stringify({ status: "cancelado" }) });
-      await carregar();
+      const atualizado = await apiFetch<ServiceRequest>(`/api/service-requests/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "cancelado" }),
+      });
+      setPedidos((atuais) =>
+        atuais.map((item) =>
+          item.id === id
+            ? { ...item, status: atualizado.status, atualizado_em: atualizado.atualizado_em }
+            : item
+        )
+      );
+      void carregar("silencioso");
     } catch (err) { setErro(err instanceof Error ? err.message : "Erro ao cancelar."); }
     finally { setAtualizando(null); }
   }
 
   useFocusEffect(
     useCallback(() => {
-      carregar();
-    }, [])
+      void carregar(jaCarregouRef.current ? "silencioso" : "inicial");
+    }, [carregar])
   );
+
+  const atualizarSilencioso = useCallback(() => {
+    void carregar("silencioso");
+  }, [carregar]);
+
+  usePedidosTempoReal({
+    papel: "contratante",
+    ativo: isFocused,
+    onAtualizar: atualizarSilencioso,
+  });
 
   return (
     <View style={styles.wrapper}>
@@ -66,7 +101,7 @@ export default function MinhasSolicitacoesScreen({ navigation }: Props) {
           keyExtractor={(item) => item.id}
           style={styles.flatList}
           contentContainerStyle={styles.listContent}
-          refreshControl={<RefreshControl refreshing={carregando} onRefresh={carregar} />}
+          refreshControl={<RefreshControl refreshing={atualizandoLista} onRefresh={() => void carregar("manual")} />}
           ListEmptyComponent={
             !carregando ? (
               <Text style={styles.vazio}>

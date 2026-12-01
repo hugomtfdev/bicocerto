@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { requireAuth } from "../middlewares/auth.middleware";
 import {
   createServiceRequest,
@@ -11,16 +11,21 @@ import { createReview } from "../controllers/reviews.controller";
 
 export const serviceRequestsRouter = Router();
 
+function semCache(_req: Request, res: Response, next: NextFunction) {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+}
+
 // RF02 — contratante
 serviceRequestsRouter.post("/", requireAuth, createServiceRequest);
-serviceRequestsRouter.get("/mine", requireAuth, listMyRequestsAsContractor);
+serviceRequestsRouter.get("/mine", requireAuth, semCache, listMyRequestsAsContractor);
 
 // RF03 — trabalhador
-serviceRequestsRouter.get("/worker-panel", requireAuth, listRequestsForWorker);
+serviceRequestsRouter.get("/worker-panel", requireAuth, semCache, listRequestsForWorker);
 serviceRequestsRouter.patch("/:id/status", requireAuth, updateServiceRequestStatus);
 
 // RF04 — chat (os dois participantes)
-serviceRequestsRouter.get("/:id/messages", requireAuth, listMessages);
+serviceRequestsRouter.get("/:id/messages", requireAuth, semCache, listMessages);
 serviceRequestsRouter.post("/:id/messages", requireAuth, createMessage);
 
 // RF05 — avaliação (contratante)

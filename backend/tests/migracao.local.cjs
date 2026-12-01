@@ -54,4 +54,13 @@ test("migraÃ§Ã£o local preserva perfis, preferÃªncia e RLS", async t => {
   await db.exec("reset role");
   await db.exec("create role visitante; grant select on workers to visitante; set role visitante");
   assert.equal((await db.query("select id from workers")).rows.length, 0);
+  await db.exec("reset role");
+
+  const realtime = fs.readFileSync(path.join(raiz, "backend/migrations/20261202_realtime_indices.sql"), "utf8").replace(/^\uFEFF/, "");
+  await db.exec(realtime);
+  await db.exec(realtime);
+  const indices = await db.query(
+    "select indexname from pg_indexes where schemaname = 'public' and indexname in ('idx_service_requests_contratante_criado','idx_service_requests_trabalhador_criado','idx_messages_solicitacao_criado') order by indexname"
+  );
+  assert.equal(indices.rows.length, 3);
 });

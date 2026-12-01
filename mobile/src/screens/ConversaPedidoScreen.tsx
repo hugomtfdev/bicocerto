@@ -1,9 +1,10 @@
-import { useCallback, useRef, useState } from "react";
-import { useFocusEffect } from "@react-navigation/native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ApiError, apiFetch } from "../lib/api";
+import { useChatTempoReal, type MensagemRealtime } from "../lib/realtime";
 import { ui } from "../lib/ui";
 import type { RootStackParamList } from "../navigation/types";
 
@@ -26,6 +27,7 @@ function mesclarMensagens(atuais: Mensagem[], novas: Mensagem[]): Mensagem[] {
 
 export default function ConversaPedidoScreen({ route }: Props) {
   const { pedidoId, meuId } = route.params;
+  const isFocused = useIsFocused();
   const caminho = `/api/service-requests/${pedidoId}/messages`;
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
   const [texto, setTexto] = useState("");
@@ -34,42 +36,63 @@ export default function ConversaPedidoScreen({ route }: Props) {
   const [erroConsulta, setErroConsulta] = useState<string | null>(null);
   const [erroEnvio, setErroEnvio] = useState<string | null>(null);
   const envioEmCurso = useRef(false);
+  const cursorRef = useRef<string | undefined>(undefined);
+
+  // Como a FlatList é invertida e `mensagens` fica em ordem decrescente,
+  // a mensagem mais recente está no índice 0.
+  useEffect(() => {
+    if (mensagens.length > 0) {
+      cursorRef.current = mensagens[0].criado_em;
+    }
+  }, [mensagens]);
+
+  const consultarMensagens = useCallback(async (signal?: AbortSignal) => {
+    const cursor = cursorRef.current;
+    const url = cursor ? `${caminho}?depois_de=${encodeURIComponent(cursor)}` : caminho;
+    try {
+      const novas = await apiFetch<Mensagem[]>(url, signal ? { signal } : undefined);
+      if (signal?.aborted) return;
+      if (novas.length > 0) {
+        cursorRef.current = novas[novas.length - 1].criado_em;
+      }
+      setMensagens((atuais) => mesclarMensagens(atuais, novas));
+      setErroConsulta(null);
+      setPronto(true);
+    } catch (erro) {
+      if (signal?.aborted) return;
+      const indisponivel = erro instanceof ApiError && erro.status === 409;
+      setErroConsulta(indisponivel
+        ? "A conversa está indisponível para o status atual do pedido."
+        : erro instanceof Error ? erro.message : "Erro ao carregar mensagens.");
+      setPronto(false);
+      if (erro instanceof ApiError && [401, 403, 404, 409].includes(erro.status)) {
+        setMensagens([]);
+      }
+    }
+  }, [caminho]);
 
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout>;
-    let cursor: string | undefined;
-
-    async function atualizar() {
-      const url = cursor ? `${caminho}?depois_de=${encodeURIComponent(cursor)}` : caminho;
-      try {
-        const novas = await apiFetch<Mensagem[]>(url, { signal: controller.signal });
-        if (controller.signal.aborted) return;
-        cursor = novas.at(-1)?.criado_em ?? cursor;
-        setMensagens((atuais) => mesclarMensagens(atuais, novas));
-        setErroConsulta(null);
-        setPronto(true);
-      } catch (erro) {
-        if (controller.signal.aborted) return;
-        const indisponivel = erro instanceof ApiError && erro.status === 409;
-        setErroConsulta(indisponivel
-          ? "A conversa está indisponível para o status atual do pedido."
-          : erro instanceof Error ? erro.message : "Erro ao carregar mensagens.");
-        setPronto(false);
-        if (erro instanceof ApiError && [401, 403, 404, 409].includes(erro.status)) {
-          setMensagens([]);
-          return;
-        }
-      }
-      timer = setTimeout(atualizar, 4000);
-    }
-
-    void atualizar();
+    void consultarMensagens(controller.signal);
     return () => {
       controller.abort();
-      clearTimeout(timer);
     };
-  }, [caminho]));
+  }, [consultarMensagens]));
+
+  const aoReceberMensagem = useCallback((nova: MensagemRealtime) => {
+    setMensagens((atuais) => mesclarMensagens(atuais, [nova]));
+  }, []);
+
+  const sincronizarDelta = useCallback(() => {
+    void consultarMensagens();
+  }, [consultarMensagens]);
+
+  useChatTempoReal({
+    solicitacaoId: pedidoId,
+    ativo: isFocused && pronto,
+    onNovaMensagem: aoReceberMensagem,
+    onReconectar: sincronizarDelta,
+  });
 
   async function enviar() {
     const mensagem = texto.trim();

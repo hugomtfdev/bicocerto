@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
-import { supabase } from "../config/supabase";
-import { HttpError } from "../middlewares/error.middleware";
+import { clienteDoUsuario, supabase } from "../config/supabase";
+import { erroBanco, HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
 import { validarDadosCadastroCompleto, validarDadosPerfil } from "../validators/cadastro.validator";
 
@@ -64,7 +64,7 @@ export async function createProfile(req: Request, res: Response, next: NextFunct
       .select()
       .single();
 
-    if (error) throw new HttpError(400, error.message);
+    if (error) throw erroBanco(error);
 
     return res.status(201).json({ ...data, role });
   } catch (err) {
@@ -76,9 +76,10 @@ export async function getMyProfile(req: Request, res: Response, next: NextFuncti
   try {
     const user = (req as AuthenticatedRequest).user;
 
+    const privado = clienteDoUsuario(req.headers.authorization!);
     const [worker, contractor] = await Promise.all([
-      supabase.from("workers").select("*").eq("id", user.id).maybeSingle(),
-      supabase.from("contractors").select("*").eq("id", user.id).maybeSingle(),
+      privado.from("workers").select("*").eq("id", user.id).maybeSingle(),
+      privado.from("contractors").select("*").eq("id", user.id).maybeSingle(),
     ]);
 
     if (worker.error || contractor.error) throw new HttpError(503, "Não foi possível consultar seu perfil. Tente novamente.");

@@ -1,6 +1,7 @@
 {
   "expo": {
     "name": "BicoCerto",
+    "plugins": ["expo-secure-store"],
     "slug": "bicocerto",
     "version": "1.0.0",
     "orientation": "portrait",

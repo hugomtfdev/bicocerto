@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { supabase } from "../config/supabase";
-import { HttpError } from "../middlewares/error.middleware";
+import { erroBanco, HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
 
 // RF05 — Avaliação
@@ -59,7 +59,7 @@ export async function createReview(req: Request, res: Response, next: NextFuncti
       .select()
       .single();
 
-    if (error) throw new HttpError(400, error.message);
+    if (error) throw erroBanco(error);
     return res.status(201).json(data);
   } catch (err) {
     next(err);

@@ -43,12 +43,7 @@ export function validarAreasTrabalhador(
   return { erros, categorias, subcategorias };
 }
 
-export interface RequisitosSenha {
-  minimo6: boolean;
-  maiuscula: boolean;
-  minuscula: boolean;
-  numeroOuSimbolo: boolean;
-}
+import { limparTelefone, avaliarRequisitosSenha } from "@bicocerto/cadastro";
 
 export type ResultadoValidacao = {
   errors: Record<string, string>;
@@ -57,9 +52,6 @@ export type ResultadoValidacao = {
   subcategorias: string[];
 };
 
-export function limparTelefone(valor: string): string {
-  return valor.replace(/[^0-9]/g, "");
-}
 
 export function validarTelefone(valor: unknown): { valido: true; telefone: string } | { valido: false; erro: string } {
   if (typeof valor !== "string" || limparTelefone(valor).length === 0) {
@@ -75,22 +67,14 @@ export function validarTelefone(valor: unknown): { valido: true; telefone: strin
   return { valido: true, telefone: limpo };
 }
 
-export function avaliarRequisitosSenha(senha: string): RequisitosSenha {
-  return {
-    minimo6: senha.length >= 6,
-    maiuscula: /[A-Z]/.test(senha),
-    minuscula: /[a-z]/.test(senha),
-    numeroOuSimbolo: /[0-9]|[^\p{L}\p{N}\s]/u.test(senha),
-  };
-}
 
 export function validarSenha(valor: unknown): string | null {
   if (typeof valor !== "string" || valor.length === 0) {
     return "Informe uma senha.";
   }
   const req = avaliarRequisitosSenha(valor);
-  if (!req.minimo6 || !req.maiuscula || !req.minuscula || !req.numeroOuSimbolo) {
-    return "A senha precisa ter no mínimo 6 caracteres, com letra maiúscula, minúscula e número ou símbolo.";
+  if (!req.minimo6 || !req.maiuscula || !req.minuscula || !req.numero) {
+    return "A senha precisa ter no mínimo 6 caracteres, com letra maiúscula, minúscula e número.";
   }
   return null;
 }
@@ -150,7 +134,7 @@ export function validarDadosCadastroCompleto(body: Record<string, unknown>): Res
     errors.email = erroEmail;
   }
 
-  const erroSenha = validarSenha(body.senha);
+  const erroSenha = body.senha === undefined ? null : validarSenha(body.senha);
   if (erroSenha) {
     errors.senha = erroSenha;
   }

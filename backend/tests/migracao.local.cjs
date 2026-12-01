@@ -4,18 +4,17 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { PGlite } = require("@electric-sql/pglite");
 
-test("migração local preserva perfis, preferência e RLS", async t => {
+test("migraÃ§Ã£o local preserva perfis, preferÃªncia e RLS", async t => {
   const db = new PGlite();
   t.after(() => db.close());
   const raiz = path.resolve(__dirname, "../..");
-  const der = fs.readFileSync(path.join(raiz, "docs/DER.md"), "utf8");
-  const esquema = der.split("```sql")[1].split("```")[0];
+  const esquema = fs.readFileSync(path.join(raiz, "backend/migrations/20261101_inicial.sql"), "utf8");
   const migracao = fs.readFileSync(path.join(raiz, "backend/migrations/20261128_preferencia_whatsapp.sql"), "utf8");
   await db.exec("create schema auth; create table auth.users (id uuid primary key)");
   await db.exec(esquema);
   const criar = `with u as (insert into auth.users values (gen_random_uuid()) returning id)
     insert into workers (id, nome, email, telefone, categorias)
-    select id, 'Pessoa fictícia', 'teste@example.invalid', '16000000000', array['manutencao_residencial'] from u
+    select id, 'Pessoa fictÃ­cia', 'teste@example.invalid', '16000000000', array['manutencao_residencial'] from u
     returning id`;
   const antigo = (await db.query(criar)).rows[0].id;
   await db.exec(migracao);
@@ -40,6 +39,19 @@ test("migração local preserva perfis, preferência e RLS", async t => {
   await db.query("update workers set subcategorias = array['eletrica'] where id = $1", [antigo]);
   await db.exec(areas);
   assert.deepEqual((await db.query("select subcategorias from workers where id = $1", [antigo])).rows[0].subcategorias, ["eletrica"]);
+  await db.exec("create role service_role; create role anon; create role authenticated; create function auth.uid() returns uuid language sql as $$select nullif(current_setting('app.test_uid', true),'')::uuid$$");
+  await db.exec(fs.readFileSync(path.join(raiz, "backend/migrations/20261201_seguranca.sql"), "utf8").replace(/^\uFEFF/, ""));
+  await assert.rejects(db.query("insert into contractors (id,nome,email,telefone) values ($1,'Teste','a@b.c','0')", [antigo]), { code: "23505" });
+  await db.exec("set role anon");
+  const mural = await db.query("select * from mural('','eletrica','tomada',0)");
+  assert.equal(mural.rows.length, 1);
+  assert.equal(mural.rows[0].telefone, undefined);
+  assert.equal(mural.rows[0].email, undefined);
+  await db.exec("reset role");
+  await db.query("select set_config('app.test_uid',$1,false)", [antigo]);
+  await db.exec("set role authenticated");
+  assert.deepEqual((await db.query("select id from workers")).rows, [{ id: antigo }]);
+  await db.exec("reset role");
   await db.exec("create role visitante; grant select on workers to visitante; set role visitante");
   assert.equal((await db.query("select id from workers")).rows.length, 0);
 });

@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { supabase } from "../config/supabase";
-import { HttpError } from "../middlewares/error.middleware";
+import { erroBanco, HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
 import { SUBCATEGORIAS_POR_CATEGORIA, type ServiceCategory, type ServiceRequestStatus } from "../types";
 
@@ -94,7 +94,7 @@ export async function createServiceRequest(req: Request, res: Response, next: Ne
       .select()
       .single();
 
-    if (error) throw new HttpError(400, error.message);
+    if (error) throw erroBanco(error);
     return res.status(201).json(data);
   } catch (err) {
     next(err);
@@ -114,7 +114,7 @@ export async function listMyRequestsAsContractor(req: Request, res: Response, ne
       .eq("contratante_id", user.id)
       .order("criado_em", { ascending: false });
 
-    if (error) throw new HttpError(400, error.message);
+    if (error) throw erroBanco(error);
     return res.json(data ?? []);
   } catch (err) {
     next(err);
@@ -144,7 +144,7 @@ export async function listRequestsForWorker(req: Request, res: Response, next: N
       .eq("trabalhador_id", worker.id)
       .order("criado_em", { ascending: false });
 
-    if (error) throw new HttpError(400, error.message);
+    if (error) throw erroBanco(error);
     const pedidos = data ?? [];
     return res.json([...pedidos.filter(p => p.status === "pendente"), ...pedidos.filter(p => p.status !== "pendente")]);
   } catch (err) {
@@ -220,7 +220,7 @@ export async function updateServiceRequestStatus(req: Request, res: Response, ne
       .select()
       .maybeSingle();
 
-    if (error) throw new HttpError(400, error.message);
+    if (error) throw erroBanco(error);
     if (!data) throw new HttpError(409, "O pedido foi atualizado por outra pessoa. Atualize a lista e tente novamente.");
     return res.json(data);
   } catch (err) {

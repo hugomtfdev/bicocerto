@@ -68,7 +68,21 @@ async function apiLocal() {
     return consulta;
   }
   const config = require.resolve("../../dist/config/supabase");
-  require.cache[config] = { id: config, loaded: true, exports: { supabase: {
+  require.cache[config] = { id: config, loaded: true, exports: {
+    clienteDoUsuario: () => ({ from }),
+    publico: { async rpc(_nome, { categoria, area, busca, inicio }) {
+      const linhas = tabelas.workers.map(w => {
+        const servicos = tabelas.worker_services.filter(s => s.trabalhador_id === w.id);
+        const notas = tabelas.reviews.filter(r => r.trabalhador_id === w.id);
+        return { id: w.id, nome: w.nome, cidade: w.cidade, categorias: w.categorias, subcategorias: w.subcategorias,
+          servicos: servicos.map(({ titulo, subcategoria }) => ({ titulo, subcategoria })),
+          nota_media: notas.length ? notas.reduce((s,r) => s+r.nota,0)/notas.length : null, total_avaliacoes: notas.length };
+      }).filter(w => (!categoria || w.categorias.includes(categoria)) &&
+        (!area || w.subcategorias.includes(area) || w.servicos.some(s => s.subcategoria === area)) &&
+        [w.nome, ...w.subcategorias, ...w.servicos.map(s => s.titulo)].some(s => s.toLowerCase().includes(busca)));
+      return { data: linhas.slice(inicio, inicio + 30) };
+    } },
+    supabase: {
     from, auth: { async getUser(token) { return { data: { user: usuarios.get(token) } }; } },
   } } };
   const app = express();

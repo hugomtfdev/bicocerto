@@ -1,39 +1,10 @@
 import { CATEGORIAS, IDS_CATEGORIAS } from "./categorias";
 
-export interface RequisitosSenha {
-  minimo6: boolean;
-  maiuscula: boolean;
-  minuscula: boolean;
-  numeroOuSimbolo: boolean;
-}
+import { limparTelefone, senhaAtendePolitica } from "@bicocerto/cadastro";
+export { limparTelefone, formatarTelefone, avaliarRequisitosSenha, senhaAtendePolitica } from "@bicocerto/cadastro";
+export type { RequisitosSenha } from "@bicocerto/cadastro";
 
 export type CamposErroCadastro = Partial<Record<"nome" | "telefone" | "email" | "senha" | "categorias" | "subcategorias", string>>;
-
-export function limparTelefone(valor: string): string {
-  return valor.replace(/[^0-9]/g, "");
-}
-
-export function formatarTelefone(valor: string): string {
-  const digitos = limparTelefone(valor).slice(0, 11);
-  if (digitos.length === 0) return "";
-  if (digitos.length <= 2) return `(${digitos}`;
-  if (digitos.length <= 7) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
-  return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
-}
-
-export function avaliarRequisitosSenha(senha: string): RequisitosSenha {
-  return {
-    minimo6: senha.length >= 6,
-    maiuscula: /[A-Z]/.test(senha),
-    minuscula: /[a-z]/.test(senha),
-    numeroOuSimbolo: /[0-9]|[^\p{L}\p{N}\s]/u.test(senha),
-  };
-}
-
-export function senhaAtendePolitica(senha: string): boolean {
-  const req = avaliarRequisitosSenha(senha);
-  return req.minimo6 && req.maiuscula && req.minuscula && req.numeroOuSimbolo;
-}
 
 export function validarCamposCadastro(params: {
   role: "trabalhador" | "contratante";
@@ -70,7 +41,7 @@ export function validarCamposCadastro(params: {
       erros.senha = "Informe uma senha.";
     } else if (!senhaAtendePolitica(senha)) {
       erros.senha =
-        "A senha precisa ter no mínimo 6 caracteres, com letra maiúscula, minúscula e número ou símbolo.";
+        "A senha precisa ter no mínimo 6 caracteres, com letra maiúscula, minúscula e número.";
     }
   }
 

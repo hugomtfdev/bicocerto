@@ -12,8 +12,10 @@ type Filtro = { busca: string; categoria: ServiceCategory | ""; subcategoria: st
 const SEM_FILTRO: Filtro = { busca: "", categoria: "", subcategoria: "" };
 
 export default function MuralScreen({ navigation }: NativeStackScreenProps<RootStackParamList, "Mural">) {
+  const [pagina, setPagina] = useState(1);
+  function setFiltro(valor: Filtro) { setPagina(1); definirFiltro(valor); }
   const [texto, setTexto] = useState("");
-  const [filtro, setFiltro] = useState<Filtro>(SEM_FILTRO);
+  const [filtro, definirFiltro] = useState<Filtro>(SEM_FILTRO);
   const [lista, setLista] = useState<WorkerSummary[]>([]);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(true);
@@ -22,12 +24,12 @@ export default function MuralScreen({ navigation }: NativeStackScreenProps<RootS
     const controller = new AbortController();
     setCarregando(true);
     setErro("");
-    lerPublico<WorkerSummary[]>("/api/workers?" + new URLSearchParams(filtro), { signal: controller.signal })
+    lerPublico<WorkerSummary[]>("/api/workers?" + new URLSearchParams({ ...filtro, pagina: String(pagina) }), { signal: controller.signal })
       .then(itens => { if (!controller.signal.aborted) setLista(itens); })
       .catch(e => { if (!controller.signal.aborted) setErro(e.message); })
       .finally(() => { if (!controller.signal.aborted) setCarregando(false); });
     return () => controller.abort();
-  }, [filtro]);
+  }, [filtro, pagina]);
   const buscar = () => setFiltro({ ...filtro, busca: texto.trim() });
   const trilha = [
     filtro.categoria && CATEGORIAS[filtro.categoria].nome,
@@ -78,6 +80,8 @@ export default function MuralScreen({ navigation }: NativeStackScreenProps<RootS
       {p.servicos.length > 0 && <Text>{p.servicos.map(s => s.titulo).join(" · ")}</Text>}
       <Acao texto="Ver perfil" onPress={() => navigation.navigate("PerfilPublico", { id: p.id })} />
     </View>)}
+    {pagina > 1 && <Acao texto="Página anterior" onPress={() => setPagina(pagina - 1)} />}
+    {lista.length === 30 && !carregando && <Acao texto="Próxima página" onPress={() => setPagina(pagina + 1)} />}
     <Acao texto="Acompanhar meus pedidos" onPress={() => navigation.navigate("Login")} />
   </ScrollView>;
 }

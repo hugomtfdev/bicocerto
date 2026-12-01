@@ -4,7 +4,7 @@ Plataforma que conecta trabalhadores informais a moradores de Morro Agudo
 (SP) que precisam de manutenção residencial ou serviços domésticos. TCC —
 Universidade de Franca, Ciência da Computação.
 
-Modelo de dados e SQL do banco: `docs/DER.md`.
+[Modelo de dados](docs/DER.md) e [registro de segurança](docs/seguranca.md).
 
 ## Estrutura
 
@@ -30,7 +30,7 @@ bicocerto/
 ### 1. Supabase
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. Se o banco ainda não existir, em **SQL Editor**, rode o script de `docs/DER.md` (cria seis tabelas). Em uma base já configurada, preserve as tabelas existentes. Para esta versão, aplique a [migração da preferência por WhatsApp](backend/migrations/20261128_preferencia_whatsapp.sql) depois do esquema inicial.
+2. Aplique as migrações e configure o Auth conforme o [registro de segurança](docs/seguranca.md).
 3. Em **Settings**, anote:
    - **API Keys → Publishable and secret API keys**: `Publishable key`
      (`sb_publishable_...`) e `Secret key` (`sb_secret_...`)

@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
-import { supabase } from "../config/supabase";
-import { HttpError } from "../middlewares/error.middleware";
+import { clienteDoUsuario, supabase } from "../config/supabase";
+import { erroBanco, HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
 
 // RF04 — Chat da solicitação
@@ -39,7 +39,7 @@ export async function listMessages(req: Request, res: Response, next: NextFuncti
 
     await conferirAcessoAoChat(id, user.id);
 
-    let consulta = supabase
+    let consulta = clienteDoUsuario(req.headers.authorization!)
       .from("messages")
       .select("*")
       .eq("solicitacao_id", id)
@@ -51,7 +51,7 @@ export async function listMessages(req: Request, res: Response, next: NextFuncti
     }
 
     const { data, error } = await consulta;
-    if (error) throw new HttpError(400, error.message);
+    if (error) throw erroBanco(error);
 
     return res.json(data ?? []);
   } catch (err) {
@@ -81,7 +81,7 @@ export async function createMessage(req: Request, res: Response, next: NextFunct
       .select()
       .single();
 
-    if (error) throw new HttpError(400, error.message);
+    if (error) throw erroBanco(error);
     return res.status(201).json(data);
   } catch (err) {
     next(err);

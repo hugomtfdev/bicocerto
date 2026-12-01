@@ -63,9 +63,9 @@ function Formulario() {
     { chave: "maiuscula", texto: "Pelo menos 1 letra maiúscula (A-Z)", atendido: requisitosSenha.maiuscula },
     { chave: "minuscula", texto: "Pelo menos 1 letra minúscula (a-z)", atendido: requisitosSenha.minuscula },
     {
-      chave: "numeroOuSimbolo",
-      texto: "Pelo menos 1 número (0-9) ou símbolo (ex.: !@#$%&*)",
-      atendido: requisitosSenha.numeroOuSimbolo,
+      chave: "numero",
+      texto: "Pelo menos 1 número (0-9)",
+      atendido: requisitosSenha.numero,
     },
   ] as const;
 
@@ -133,7 +133,6 @@ function Formulario() {
           body: JSON.stringify({
             ...corpoPerfil,
             email: emailLimpo,
-            senha,
           }),
         });
 

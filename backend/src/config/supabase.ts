@@ -11,3 +11,14 @@ export const supabase = createClient(env.supabaseUrl, env.supabaseServiceRoleKey
     persistSession: false,
   },
 });
+
+export const publico = createClient(env.supabaseUrl, env.supabaseAnonKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+export function clienteDoUsuario(authorization: string) {
+  return createClient(env.supabaseUrl, env.supabaseAnonKey, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}

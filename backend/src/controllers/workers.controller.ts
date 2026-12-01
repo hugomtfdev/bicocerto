@@ -1,8 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
-import { supabase } from "../config/supabase";
-import { HttpError } from "../middlewares/error.middleware";
+import { publico, supabase } from "../config/supabase";
+import { erroBanco, HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
-import { ROTULOS_SUBCATEGORIAS, SUBCATEGORIAS_POR_CATEGORIA, type ServiceCategory } from "../types";
+import { SUBCATEGORIAS_POR_CATEGORIA, type ServiceCategory } from "../types";
 import { validarAreasTrabalhador } from "../validators/cadastro.validator";
 
 const COLUNAS_PUBLICAS = "id, nome, cidade, categorias, subcategorias, bio, criado_em";
@@ -26,14 +26,12 @@ export async function listWorkers(req: Request, res: Response, next: NextFunctio
     const categoria = req.query.categoria;
     const subcategoria = req.query.subcategoria;
 
-    let consulta = supabase.from("workers").select("id, nome, cidade, categorias, subcategorias, bio, criado_em, servicos:worker_services(titulo, subcategoria)").order("criado_em", { ascending: false });
-
     if (typeof categoria === "string" && categoria !== "") {
       if (!Object.keys(SUBCATEGORIAS_POR_CATEGORIA).includes(categoria)) {
         throw new HttpError(400, "Categoria inválida.");
       }
       // "contains" no array: trabalhadores cujo array `categorias` inclui essa categoria
-      consulta = consulta.contains("categorias", [categoria]);
+
     }
     if (typeof subcategoria === "string" && subcategoria !== "") {
       const todas = Object.values(SUBCATEGORIAS_POR_CATEGORIA).flat();
@@ -44,31 +42,16 @@ export async function listWorkers(req: Request, res: Response, next: NextFunctio
       }
     }
 
-    const { data: workers, error } = await consulta;
+    const pagina = Number(req.query.pagina ?? 1);
+    if (!Number.isInteger(pagina) || pagina < 1 || pagina > 1000000) throw new HttpError(400, "Página inválida.");
+    const { data, error } = await publico.rpc("mural", {
+      categoria: typeof categoria === "string" ? categoria : "",
+      area: typeof subcategoria === "string" ? subcategoria : "",
+      busca: typeof req.query.busca === "string" ? paraBusca(req.query.busca) : "",
+      inicio: (pagina - 1) * 30,
+    });
     if (error) throw new HttpError(503, "Não foi possível carregar o mural.");
-
-    const busca = typeof req.query.busca === "string" ? paraBusca(req.query.busca) : "";
-    const tipo = typeof subcategoria === "string" ? subcategoria : "";
-    const encontrados = (workers ?? []).filter(w => {
-      const ofertas = w.servicos.filter(s => !tipo || s.subcategoria === tipo);
-      const temArea = !tipo || w.subcategorias.includes(tipo) || ofertas.length > 0;
-      const nomesAreas = (w.subcategorias as string[]).map((a) => paraBusca(ROTULOS_SUBCATEGORIAS[a] ?? a));
-      return temArea &&
-        (paraBusca(w.nome).includes(busca) || ofertas.some(s => paraBusca(s.titulo).includes(busca)) ||
-          nomesAreas.some((n) => n.includes(busca)));
-    });
-    const ids = encontrados.map((w) => w.id);
-    const { data: avaliacoes, error: erroNotas } = ids.length
-      ? await supabase.from("reviews").select("trabalhador_id, nota").in("trabalhador_id", ids)
-      : { data: [], error: null };
-
-    if (erroNotas) throw new HttpError(503, "Não foi possível carregar as avaliações.");
-    const resultado = encontrados.map((w) => {
-      const notas = (avaliacoes ?? []).filter((a) => a.trabalhador_id === w.id).map((a) => a.nota);
-      return { ...w, nota_media: calcularMedia(notas), total_avaliacoes: notas.length };
-    });
-
-    return res.json(resultado);
+    return res.json(data);
   } catch (err) {
     next(err);
   }
@@ -167,7 +150,7 @@ export async function updateMyWorkerProfile(req: Request, res: Response, next: N
       .select(COLUNAS_PUBLICAS)
       .single();
 
-    if (error) throw new HttpError(400, error.message);
+    if (error) throw erroBanco(error);
     return res.json(data);
   } catch (err) {
     next(err);
@@ -208,7 +191,7 @@ export async function addMyService(req: Request, res: Response, next: NextFuncti
       .select()
       .single();
 
-    if (error) throw new HttpError(400, error.message);
+    if (error) throw erroBanco(error);
     return res.status(201).json(data);
   } catch (err) {
     next(err);
@@ -233,7 +216,7 @@ export async function deleteMyService(req: Request, res: Response, next: NextFun
       .select()
       .maybeSingle();
 
-    if (error) throw new HttpError(400, error.message);
+    if (error) throw erroBanco(error);
     if (!data) throw new HttpError(404, "Serviço não encontrado.");
 
     return res.status(204).send();

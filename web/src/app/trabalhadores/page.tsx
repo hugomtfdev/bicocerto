@@ -14,20 +14,22 @@ type Filtro = { busca: string; categoria: ServiceCategory | ""; subcategoria: st
 const SEM_FILTRO: Filtro = { busca: "", categoria: "", subcategoria: "" };
 
 export default function BuscarTrabalhadoresPage() {
+  const [pagina, setPagina] = useState(1);
+  function setFiltro(valor: Filtro) { setPagina(1); definirFiltro(valor); }
   const [texto, setTexto] = useState("");
-  const [filtro, setFiltro] = useState<Filtro>(SEM_FILTRO);
+  const [filtro, definirFiltro] = useState<Filtro>(SEM_FILTRO);
   const [trabalhadores, setTrabalhadores] = useState<WorkerResumo[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    lerPublico<WorkerResumo[]>("/api/workers?" + new URLSearchParams(filtro), { signal: controller.signal })
+    lerPublico<WorkerResumo[]>("/api/workers?" + new URLSearchParams({ ...filtro, pagina: String(pagina) }), { signal: controller.signal })
       .then(data => { if (!controller.signal.aborted) setTrabalhadores(data); })
       .catch(err => { if (!controller.signal.aborted) setErro(err.message); })
       .finally(() => { if (!controller.signal.aborted) setCarregando(false); });
     return () => controller.abort();
-  }, [filtro]);
+  }, [filtro, pagina]);
 
   function buscar(proximo: Filtro) {
     setErro(null);
@@ -150,6 +152,8 @@ export default function BuscarTrabalhadoresPage() {
             <button className="acao mt-3 block" onClick={limpar}>Ver todos os profissionais</button>
           </p>
         )}
+        {pagina > 1 && <button onClick={() => setPagina(pagina - 1)}>Página anterior</button>}
+        {trabalhadores.length === 30 && !carregando && <button onClick={() => setPagina(pagina + 1)}>Próxima página</button>}
       </main>
     </>
   );

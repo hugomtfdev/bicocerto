@@ -11,11 +11,16 @@ test("validação de telefone e senha no cadastro pela API", async (t) => {
     nome: "Maria Silva",
     telefone: "(16) 99999-9999",
     email: "maria@example.com",
-    senha: "Password1",
+
   };
 
-  await t.test("aceita cadastro válido com número ou símbolo na senha e sanitiza telefone", async () => {
-    for (const senhaValida of ["Abcdef1", "Abcdef!", "A1b2c3", "Senha@123"]) {
+  await t.test("clientes atuais validam o cadastro sem transmitir senha", async () => {
+    const res = await api.chamar("users/validate-signup", { method: "POST", body: basePayload });
+    assert.equal(res.status, 200);
+  });
+
+  await t.test("aceita cadastro válido com número na senha e sanitiza telefone", async () => {
+    for (const senhaValida of ["Abcdef1", "A1b2c3", "Senha@123"]) {
       const res = await api.chamar("users/validate-signup", {
         method: "POST",
         body: { ...basePayload, senha: senhaValida },
@@ -72,7 +77,7 @@ test("validação de telefone e senha no cadastro pela API", async (t) => {
   });
 
   await t.test("rejeita senhas fora da política obrigatória", async () => {
-    for (const senhaInvalida of ["", "Ab1!", "abcdef1", "ABCDEF1", "Abcdef", "Abcdef "]) {
+    for (const senhaInvalida of ["", "Ab1!", "Abcdef!", "abcdef1", "ABCDEF1", "Abcdef", "Abcdef "]) {
       const res = await api.chamar("users/validate-signup", {
         method: "POST",
         body: { ...basePayload, senha: senhaInvalida },

@@ -13,6 +13,7 @@ function required(name: string): string {
 export const env = {
   port: Number(process.env.PORT ?? 3333),
   webOrigin: process.env.WEB_ORIGIN ?? "http://localhost:3000",
+  supabaseAnonKey: required("SUPABASE_ANON_KEY"),
   supabaseUrl: required("SUPABASE_URL"),
   supabaseServiceRoleKey: required("SUPABASE_SERVICE_ROLE_KEY"),
 };

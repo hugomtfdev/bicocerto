@@ -1,3 +1,4 @@
+import { cores } from "../lib/ui";
 import { useState, useCallback, useRef } from "react";
 import { Alert, Pressable, View, Text, FlatList, StyleSheet, RefreshControl } from "react-native";
 import { useFocusEffect, useIsFocused } from "@react-navigation/native";
@@ -165,7 +166,7 @@ export default function MinhasSolicitacoesScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#faf7f2" },
+  wrapper: { flex: 1, backgroundColor: cores.fundo },
   content: { flex: 1, paddingTop: 16, paddingHorizontal: 20 },
   title: { fontSize: 26, fontWeight: "600" },
   subtitle: { color: "#71717a", marginTop: 2, marginBottom: 12 },
@@ -185,10 +186,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  status: { fontSize: 15, fontWeight: "700", color: "#0f4c5c", flexShrink: 1 },
+  status: { fontSize: 15, fontWeight: "700", color: cores.acao, flexShrink: 1 },
   data: { fontSize: 14, color: "#52525b" },
   categoria: { fontSize: 14, fontWeight: "600", marginTop: 6 },
   descricao: { fontSize: 16, color: "#27272a", marginTop: 2 },
   conversa: { minHeight: 48, justifyContent: "center", alignSelf: "flex-start" },
-  conversaTexto: { color: "#0f4c5c", fontWeight: "600" },
+  conversaTexto: { color: cores.acao, fontWeight: "600" },
 });

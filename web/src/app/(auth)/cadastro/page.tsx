@@ -164,14 +164,15 @@ function Formulario() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
-      <h1 className="text-3xl font-bold text-petroleo">{completar ? "Completar perfil" : "Criar conta"}</h1>
+    <main className={`mx-auto w-full flex-1 px-6 py-10 ${role === "trabalhador" ? "max-w-6xl" : "max-w-2xl"}`}>
+      <Link href="/" className="mb-5 inline-block font-semibold text-floresta">BicoCerto</Link>
+      <h1 className="text-3xl font-bold text-floresta">{completar ? "Completar perfil" : "Criar conta"}</h1>
       <p className="mt-2 text-zinc-700">Escolha como você quer usar o BicoCerto.</p>
 
       <div
         role="group"
         aria-label="Tipo de conta"
-        className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-white p-2 shadow-sm"
+        className="mt-6 grid max-w-md grid-cols-2 gap-2 rounded-2xl bg-white p-2 shadow-sm"
       >
         {(["contratante", "trabalhador"] as const).map((r) => {
           const ativo = role === r;
@@ -187,7 +188,7 @@ function Formulario() {
               }}
               className={`min-h-12 rounded-xl px-3 font-bold transition ${
                 ativo
-                  ? "bg-petroleo text-white"
+                  ? "bg-floresta text-white"
                   : "bg-transparent text-zinc-700 hover:bg-zinc-100"
               }`}
             >
@@ -200,8 +201,11 @@ function Formulario() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="mt-6 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm"
+        className="mt-7 space-y-6"
       >
+        <div className={`grid items-start gap-8 ${role === "trabalhador" ? "lg:grid-cols-[0.85fr_1.15fr]" : ""}`}>
+        <section className="form-section">
+          <h2>Dados da conta</h2>
         <div className="flex flex-col gap-2">
           <label htmlFor="nome" className="font-semibold">
             Nome completo
@@ -209,7 +213,7 @@ function Formulario() {
           <input
             id="nome"
             autoComplete="name"
-            className={`min-h-12 rounded-xl border-2 px-4 focus:border-petroleo ${
+            className={`min-h-12 rounded-xl border-2 px-4 focus:border-floresta ${
               errosCampos.nome ? "border-red-600" : "border-zinc-300"
             }`}
             value={nome}
@@ -239,7 +243,7 @@ function Formulario() {
             autoComplete="tel-national"
             placeholder="Ex.: (16) 99999-9999"
             maxLength={15}
-            className={`min-h-12 rounded-xl border-2 px-4 focus:border-petroleo ${
+            className={`min-h-12 rounded-xl border-2 px-4 focus:border-floresta ${
               errosCampos.telefone ? "border-red-600" : "border-zinc-300"
             }`}
             value={telefone}
@@ -267,7 +271,7 @@ function Formulario() {
             id="email"
             type="email"
             autoComplete="email"
-            className={`min-h-12 rounded-xl border-2 px-4 focus:border-petroleo disabled:bg-zinc-100 ${
+            className={`min-h-12 rounded-xl border-2 px-4 focus:border-floresta disabled:bg-zinc-100 ${
               errosCampos.email ? "border-red-600" : "border-zinc-300"
             }`}
             value={email}
@@ -296,7 +300,7 @@ function Formulario() {
               id="senha"
               type={mostrarSenha ? "text" : "password"}
               autoComplete="new-password"
-              className={`min-h-12 w-full rounded-xl border-2 pl-4 pr-12 focus:border-petroleo disabled:bg-zinc-100 ${
+              className={`min-h-12 w-full rounded-xl border-2 pl-4 pr-12 focus:border-floresta disabled:bg-zinc-100 ${
                 errosCampos.senha ? "border-red-600" : "border-zinc-300"
               }`}
               value={senha}
@@ -319,7 +323,7 @@ function Formulario() {
               onClick={() => setMostrarSenha((prev) => !prev)}
               aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
               aria-pressed={mostrarSenha}
-              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-zinc-600 hover:text-petroleo disabled:opacity-50"
+              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-zinc-600 hover:text-floresta disabled:opacity-50"
             >
               {mostrarSenha ? (
                 <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -384,8 +388,10 @@ function Formulario() {
           )}
         </div>
 
+        </section>
         {role === "trabalhador" && (
-          <>
+          <section className="form-section">
+            <h2>Seu trabalho</h2>
             <SeletorAreasServico
               categorias={categorias}
               subcategorias={subcategorias}
@@ -407,7 +413,7 @@ function Formulario() {
                 id="bio"
                 rows={3}
                 placeholder="Ex.: Faço serviços elétricos e reparos em geral há 5 anos."
-                className={`rounded-xl border-2 px-4 py-3 focus:border-petroleo ${
+                className={`rounded-xl border-2 px-4 py-3 focus:border-floresta ${
                   errosCampos.bio ? "border-red-600" : "border-zinc-300"
                 }`}
                 value={bio}
@@ -424,8 +430,9 @@ function Formulario() {
                 </p>
               )}
             </div>
-          </>
+          </section>
         )}
+        </div>
 
         {aguardaEmail && <p role="status">Confirme o e-mail e use o botão Entrar abaixo para completar seu perfil.</p>}
         {erro && (
@@ -437,15 +444,15 @@ function Formulario() {
         <button
           type="submit"
           disabled={carregando || aguardaEmail}
-          className="min-h-12 rounded-full bg-ambar text-lg font-bold text-zinc-900 hover:bg-ambar-escuro disabled:opacity-50"
+          className="acao"
         >
           {carregando ? "Salvando…" : completar ? "Salvar perfil" : "Criar conta"}
         </button>
       </form>
 
-      <p className="mt-6 text-center">
+      <p className="mt-6">
         Já tem conta?{" "}
-        <Link href={id ? "/login?profissional=" + id : "/login"} className="font-bold text-petroleo underline">
+        <Link href={id ? "/login?profissional=" + id : "/login"} className="font-bold text-floresta underline">
           Entrar
         </Link>
       </p>

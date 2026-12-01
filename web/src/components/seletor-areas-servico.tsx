@@ -31,21 +31,20 @@ export default function SeletorAreasServico({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="@container flex flex-col gap-5">
       <fieldset className="flex flex-col gap-2" disabled={desabilitado}>
-        <legend className="mb-1 text-lg font-bold text-petroleo">1. Qual tipo de trabalho você faz?</legend>
-        <p className="text-sm text-zinc-600">Toque para marcar. Você pode marcar os dois.</p>
+        <legend className="mb-1 text-lg font-bold text-floresta">Tipos de trabalho</legend>
+        <p className="text-sm text-zinc-600">Você pode selecionar as duas categorias.</p>
         {IDS_CATEGORIAS.map((id) => {
           const marcada = categorias.includes(id);
           return (
             <label
               key={id}
-              className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border-2 p-3 transition ${
-                marcada ? "border-petroleo bg-petroleo/5" : erroCategorias ? "border-red-600 bg-white" : "border-zinc-300 bg-white hover:border-zinc-400"
+              className={`flex min-h-16 cursor-pointer flex-col items-start gap-2 @min-[13rem]:flex-row @min-[13rem]:items-center rounded-xl border-2 p-3 transition ${
+                marcada ? "border-floresta bg-folha" : erroCategorias ? "border-red-600 bg-white" : "border-zinc-300 bg-white hover:border-zinc-400"
               }`}
             >
-              <input type="checkbox" checked={marcada} onChange={() => alternarCategoria(id)} className="h-6 w-6 shrink-0 accent-petroleo" />
-              <span aria-hidden="true" className="text-3xl">{CATEGORIAS[id].icone}</span>
+              <input type="checkbox" checked={marcada} onChange={() => alternarCategoria(id)} className="h-6 w-6 shrink-0 accent-floresta" />
               <span>
                 <span className="block font-semibold text-zinc-900">{CATEGORIAS[id].label}</span>
                 <span className="text-sm text-zinc-600">{CATEGORIAS[id].descricao}</span>
@@ -58,24 +57,23 @@ export default function SeletorAreasServico({
 
       {categorias.length > 0 && (
         <fieldset className="flex flex-col gap-4" disabled={desabilitado}>
-          <legend className="mb-1 text-lg font-bold text-petroleo">2. O que você faz?</legend>
+          <legend className="mb-1 text-lg font-bold text-floresta">Áreas de serviço</legend>
           {IDS_CATEGORIAS.filter((id) => categorias.includes(id)).map((id) => (
             <div key={id} role="group" aria-label={`Áreas de ${CATEGORIAS[id].label}`} className="flex flex-col gap-2">
               <p className="font-semibold text-zinc-800">
-                <span aria-hidden="true">{CATEGORIAS[id].icone}</span> {CATEGORIAS[id].label}
+                {CATEGORIAS[id].label}
               </p>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid gap-2 @min-[29rem]:grid-cols-2">
                 {CATEGORIAS[id].subcategorias.map((area) => {
                   const marcada = subcategorias.includes(area.value);
                   return (
                     <label
                       key={area.value}
-                      className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border-2 p-3 transition ${
-                        marcada ? "border-petroleo bg-petroleo/5" : "border-zinc-300 bg-white hover:border-zinc-400"
+                      className={`flex min-h-16 cursor-pointer flex-col items-start gap-2 @min-[13rem]:flex-row @min-[13rem]:items-center rounded-xl border-2 p-3 transition ${
+                        marcada ? "border-floresta bg-folha" : "border-zinc-300 bg-white hover:border-zinc-400"
                       }`}
                     >
-                      <input type="checkbox" checked={marcada} onChange={() => alternarArea(area.value)} className="h-5 w-5 shrink-0 accent-petroleo" />
-                      <span aria-hidden="true" className="text-2xl">{area.icone}</span>
+                      <input type="checkbox" checked={marcada} onChange={() => alternarArea(area.value)} className="h-5 w-5 shrink-0 accent-floresta" />
                       <span>
                         <span className="block font-semibold text-zinc-900">{area.label}</span>
                         <span className="text-sm text-zinc-600">{area.exemplos}</span>

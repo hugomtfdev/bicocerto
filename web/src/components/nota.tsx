@@ -9,7 +9,7 @@ export default function Nota({ nota, total }: { nota: number | null; total: numb
 
   return (
     <span className="text-zinc-800">
-      <span aria-hidden="true" className="text-ambar">
+      <span aria-hidden="true" className="text-floresta">
         ★
       </span>{" "}
       <strong>{notaTexto} de 5</strong> · {total} {total === 1 ? "avaliação" : "avaliações"}

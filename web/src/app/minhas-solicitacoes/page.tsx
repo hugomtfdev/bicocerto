@@ -136,17 +136,17 @@ export default function MinhasSolicitacoesPage() {
     <div className="min-h-screen">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-2xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-3xl font-bold text-petroleo">Meus pedidos</h1>
+            <h1 className="text-3xl font-bold text-floresta">Meus pedidos</h1>
             <p className="mt-1 text-zinc-700">
               Acompanhe seus pedidos, converse com o trabalhador e avalie o atendimento.
             </p>
           </div>
           <Link
             href="/trabalhadores"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-ambar px-5 py-2 font-bold text-zinc-900 hover:bg-ambar-escuro"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-floresta px-5 py-2 font-bold text-white hover:bg-bosque"
           >
             + Novo pedido
           </Link>
@@ -162,20 +162,20 @@ export default function MinhasSolicitacoesPage() {
 
         {!carregando && pedidos.length === 0 && (
           <div className="mt-8 rounded-2xl border-2 border-dashed border-zinc-300 bg-white p-8 text-center">
-            <p className="text-xl font-bold text-petroleo">Você ainda não fez nenhum pedido</p>
+            <p className="text-xl font-bold text-floresta">Você ainda não fez nenhum pedido</p>
             <p className="mt-2 text-zinc-700">
               Escolha um trabalhador da nossa cidade e envie seu primeiro pedido de serviço.
             </p>
             <Link
               href="/trabalhadores"
-              className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-ambar px-6 font-bold text-zinc-900 hover:bg-ambar-escuro"
+              className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-floresta px-6 font-bold text-white hover:bg-bosque"
             >
               Buscar trabalhadores
             </Link>
           </div>
         )}
 
-        <ul className="mt-6 space-y-4">
+        <ul className="mt-6 grid items-start gap-5 lg:grid-cols-2">
           {pedidos.map((p) => {
             const nomeTrabalhador = p.trabalhador?.nome ?? "Trabalhador";
             const primeiroNome = nomeTrabalhador.split(" ")[0];
@@ -202,17 +202,17 @@ export default function MinhasSolicitacoesPage() {
                     {p.trabalhador_id ? (
                       <Link
                         href={`/trabalhadores/${p.trabalhador_id}`}
-                        className="text-xl font-bold text-petroleo hover:underline"
+                        className="text-xl font-bold text-floresta hover:underline"
                       >
                         {nomeTrabalhador}
                       </Link>
                     ) : (
-                      <h2 className="text-xl font-bold text-petroleo">{nomeTrabalhador}</h2>
+                      <h2 className="text-xl font-bold text-floresta">{nomeTrabalhador}</h2>
                     )}
                   </div>
                 </div>
 
-                <p className="mt-4 inline-block rounded-full bg-creme px-3 py-1 text-sm font-semibold text-petroleo">
+                <p className="mt-4 inline-block rounded-full bg-creme px-3 py-1 text-sm font-semibold text-floresta">
                   {nomeCategoria(p.categoria)} • {nomeSubcategoria(p.subcategoria)}
                 </p>
 
@@ -222,7 +222,7 @@ export default function MinhasSolicitacoesPage() {
                   {temChat && (
                     <Link
                       href={`/pedidos/${p.id}`}
-                      className="inline-flex min-h-12 items-center justify-center rounded-xl bg-petroleo px-5 py-3 font-bold text-white hover:bg-petroleo-escuro"
+                      className="inline-flex min-h-12 items-center justify-center rounded-xl bg-floresta px-5 py-3 font-bold text-white hover:bg-bosque"
                     >
                       Abrir conversa
                     </Link>
@@ -232,7 +232,7 @@ export default function MinhasSolicitacoesPage() {
                     <button
                       type="button"
                       onClick={() => abrirAvaliacao(p.id)}
-                      className="min-h-12 rounded-xl bg-ambar px-5 py-3 font-bold text-zinc-950 hover:bg-ambar-escuro"
+                      className="min-h-12 rounded-xl bg-floresta px-5 py-3 font-bold text-white hover:bg-bosque"
                     >
                       ⭐ Avaliar atendimento
                     </button>
@@ -254,7 +254,7 @@ export default function MinhasSolicitacoesPage() {
                 {avaliacao && (
                   <div className="mt-5 rounded-xl border-2 border-amber-200 bg-amber-50/60 p-4">
                     <p className="font-bold text-zinc-900">
-                      <span aria-hidden="true" className="text-ambar">
+                      <span aria-hidden="true" className="text-floresta">
                         {"★".repeat(avaliacao.nota)}
                       </span>{" "}
                       Sua avaliação: nota {avaliacao.nota} de 5
@@ -269,9 +269,9 @@ export default function MinhasSolicitacoesPage() {
                 {avaliandoId === p.id && (
                   <form
                     onSubmit={(e) => enviarAvaliacao(e, p.id)}
-                    className="mt-5 space-y-4 rounded-xl border-2 border-petroleo bg-creme p-5"
+                    className="mt-5 space-y-4 rounded-xl border-2 border-floresta bg-creme p-5"
                   >
-                    <h3 className="text-lg font-bold text-petroleo">
+                    <h3 className="text-lg font-bold text-floresta">
                       Como foi o atendimento de {primeiroNome}?
                     </h3>
 
@@ -290,8 +290,8 @@ export default function MinhasSolicitacoesPage() {
                               onClick={() => setNota(valor)}
                               className={`min-h-12 rounded-xl border-2 px-4 py-2 font-bold transition ${
                                 escolhida
-                                  ? "border-petroleo bg-petroleo text-white"
-                                  : "border-zinc-300 bg-white text-zinc-900 hover:border-petroleo"
+                                  ? "border-floresta bg-floresta text-white"
+                                  : "border-zinc-300 bg-white text-zinc-900 hover:border-floresta"
                               }`}
                             >
                               {"★".repeat(valor)} ({valor})
@@ -323,7 +323,7 @@ export default function MinhasSolicitacoesPage() {
                       <button
                         type="submit"
                         disabled={enviandoAvaliacao}
-                        className="min-h-12 rounded-xl bg-ambar px-6 py-2 font-bold text-zinc-950 hover:bg-ambar-escuro disabled:opacity-50"
+                        className="min-h-12 rounded-xl bg-floresta px-6 py-2 font-bold text-white hover:bg-bosque disabled:opacity-50"
                       >
                         {enviandoAvaliacao ? "Enviando..." : "Confirmar avaliação"}
                       </button>

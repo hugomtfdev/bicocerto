@@ -15,8 +15,8 @@ export default function BadgesAreasServico({
       {areas.map((valor) => {
         const area = areaPorValor(valor);
         return (
-          <li key={valor} className="rounded-full bg-petroleo/10 px-3 py-1 font-semibold text-petroleo">
-            <span aria-hidden="true">{area?.icone ?? "•"}</span> {area?.label ?? valor}
+          <li key={valor} className="rounded-full bg-floresta/10 px-3 py-1 font-semibold text-floresta">
+            {area?.label ?? valor}
           </li>
         );
       })}

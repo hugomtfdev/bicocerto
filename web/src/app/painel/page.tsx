@@ -97,17 +97,17 @@ export default function PainelTrabalhadorPage() {
     <div className="min-h-screen">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-2xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-10">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-3xl font-bold text-petroleo">Pedidos recebidos</h1>
+            <h1 className="text-3xl font-bold text-floresta">Pedidos recebidos</h1>
             <p className="mt-1 text-zinc-700">
               Veja quem pediu seus serviços, responda e combine os detalhes pelo chat.
             </p>
           </div>
           <Link
             href="/meu-perfil"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl border-2 border-petroleo px-4 py-2 font-semibold text-petroleo hover:bg-petroleo hover:text-white"
+            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl border-2 border-floresta px-4 py-2 font-semibold text-floresta hover:bg-floresta hover:text-white"
           >
             Editar meu perfil
           </Link>
@@ -123,20 +123,20 @@ export default function PainelTrabalhadorPage() {
 
         {!erro && !carregando && pedidos.length === 0 && (
           <div className="mt-8 rounded-2xl border-2 border-dashed border-zinc-300 bg-white p-8 text-center">
-            <p className="text-xl font-bold text-petroleo">Nenhum pedido por enquanto</p>
+            <p className="text-xl font-bold text-floresta">Nenhum pedido por enquanto</p>
             <p className="mt-2 text-zinc-700">
               Comece publicando um serviço que você faz. Depois, compartilhe seu perfil.
             </p>
             <Link
               href="/meu-perfil#adicionar-servico"
-              className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-ambar px-6 font-bold text-zinc-900 hover:bg-ambar-escuro"
+              className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-floresta px-6 font-bold text-white hover:bg-bosque"
             >
               Adicionar serviço
             </Link>
           </div>
         )}
 
-        <ul className="mt-6 space-y-4">
+        <ul className="mt-6 grid items-start gap-5 lg:grid-cols-2">
           {pedidos.map((p) => {
             const nomeMorador = p.contratante?.nome ?? "Morador";
             const temChat = STATUS_COM_CHAT.includes(p.status);
@@ -158,11 +158,11 @@ export default function PainelTrabalhadorPage() {
                   <Avatar nome={nomeMorador} />
                   <div>
                     <p className="text-sm text-zinc-600">Cliente</p>
-                    <h2 className="text-xl font-bold text-petroleo">{nomeMorador}</h2>
+                    <h2 className="text-xl font-bold text-floresta">{nomeMorador}</h2>
                   </div>
                 </div>
 
-                <p className="mt-4 inline-block rounded-full bg-creme px-3 py-1 text-sm font-semibold text-petroleo">
+                <p className="mt-4 inline-block rounded-full bg-creme px-3 py-1 text-sm font-semibold text-floresta">
                   {p.servico?.titulo ?? nomeSubcategoria(p.subcategoria)} · {nomeCategoria(p.categoria)}
                 </p>
 
@@ -176,7 +176,7 @@ export default function PainelTrabalhadorPage() {
                         type="button"
                         disabled={ocupado}
                         onClick={() => mudarStatus(p.id, "aceito")}
-                        className="min-h-12 flex-1 rounded-xl bg-ambar px-5 py-3 font-bold text-zinc-950 hover:bg-ambar-escuro disabled:opacity-50"
+                        className="min-h-12 flex-1 rounded-xl bg-floresta px-5 py-3 font-bold text-white hover:bg-bosque disabled:opacity-50"
                       >
                         {ocupado ? "Salvando..." : "Aceitar pedido"}
                       </button>
@@ -196,7 +196,7 @@ export default function PainelTrabalhadorPage() {
                       type="button"
                       disabled={ocupado}
                       onClick={() => mudarStatus(p.id, "em_andamento")}
-                      className="min-h-12 rounded-xl bg-petroleo px-5 py-3 font-bold text-white hover:bg-petroleo-escuro disabled:opacity-50"
+                      className="min-h-12 rounded-xl bg-floresta px-5 py-3 font-bold text-white hover:bg-bosque disabled:opacity-50"
                     >
                       {ocupado ? "Salvando..." : "Iniciar serviço"}
                     </button>
@@ -216,7 +216,7 @@ export default function PainelTrabalhadorPage() {
                   {temChat && (
                     <Link
                       href={`/pedidos/${p.id}`}
-                      className="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-petroleo px-5 py-3 font-bold text-petroleo hover:bg-petroleo hover:text-white"
+                      className="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-floresta px-5 py-3 font-bold text-floresta hover:bg-floresta hover:text-white"
                     >
                       Abrir conversa
                     </Link>

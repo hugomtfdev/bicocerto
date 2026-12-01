@@ -1,6 +1,6 @@
 // Círculo com as iniciais do nome (no lugar da foto de perfil).
 // As cores são escuras o bastante para o texto branco ficar bem legível.
-const CORES = ["#0f4c5c", "#9a3412", "#115e59", "#1e3a8a", "#6b21a8", "#9f1239"];
+const CORES = ["#305943", "#635443", "#505e52", "#485964"];
 
 function iniciais(nome: string): string {
   const partes = nome.trim().split(/\s+/);

@@ -32,7 +32,7 @@ export default function SeletorAreasServico({
 
   return (
     <View style={{ gap: 10 }}>
-      <Text accessibilityRole="header" style={ui.rotulo}>1. Qual tipo de trabalho você faz?</Text>
+      <Text accessibilityRole="header" style={ui.rotulo}>Tipos de trabalho</Text>
       <Text>Toque para marcar. Você pode marcar os dois.</Text>
       {IDS_CATEGORIAS.map((id) => {
         const marcada = categorias.includes(id);
@@ -41,7 +41,6 @@ export default function SeletorAreasServico({
             disabled={desabilitado} onPress={() => alternarCategoria(id)}
             style={[ui.card, { minHeight: 64, flexDirection: "row", alignItems: "center" }, marcada && ui.selecionado,
               !!erroCategorias && !marcada && { borderColor: "#b91c1c" }]}>
-            <Text style={{ fontSize: 30 }}>{CATEGORIAS[id].icone}</Text>
             <View style={{ flex: 1 }}>
               <Text style={ui.rotulo}>{CATEGORIAS[id].nome}</Text>
               <Text>{CATEGORIAS[id].descricao}</Text>
@@ -53,16 +52,15 @@ export default function SeletorAreasServico({
       {!!erroCategorias && <Text accessibilityLiveRegion="polite" style={ui.erro}>{erroCategorias}</Text>}
 
       {categorias.length > 0 && <>
-        <Text accessibilityRole="header" style={ui.rotulo}>2. O que você faz?</Text>
+        <Text accessibilityRole="header" style={ui.rotulo}>Áreas de serviço</Text>
         {IDS_CATEGORIAS.filter((id) => categorias.includes(id)).map((id) => <View key={id} style={{ gap: 8 }}>
-          <Text style={ui.rotulo}>{CATEGORIAS[id].icone} {CATEGORIAS[id].nome}</Text>
+          <Text style={ui.rotulo}>{CATEGORIAS[id].nome}</Text>
           {CATEGORIAS[id].tipos.map((tipo) => {
             const marcada = subcategorias.includes(tipo.id);
             return (
               <Pressable key={tipo.id} accessibilityRole="checkbox" accessibilityState={{ checked: marcada, disabled: !!desabilitado }}
                 disabled={desabilitado} onPress={() => alternarArea(tipo.id)}
                 style={[ui.card, { minHeight: 64, flexDirection: "row", alignItems: "center" }, marcada && ui.selecionado]}>
-                <Text style={{ fontSize: 26 }}>{tipo.icone}</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={ui.rotulo}>{tipo.nome}</Text>
                   <Text>{tipo.exemplos}</Text>

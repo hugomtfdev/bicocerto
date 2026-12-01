@@ -1,3 +1,4 @@
+import { cores } from "../lib/ui";
 import { Alert, View, Text, Pressable, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -80,7 +81,7 @@ const styles = StyleSheet.create({
   },
   labelActive: {
     fontSize: 13,
-    color: "#18181b",
+    color: cores.texto,
     fontWeight: "700",
   },
   labelLogout: {

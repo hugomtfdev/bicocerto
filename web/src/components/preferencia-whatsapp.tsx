@@ -26,9 +26,9 @@ export default function PreferenciaWhatsApp({ inicial }: { inicial: boolean }) {
   }
 
   return <section className="rounded-2xl border-2 border-zinc-200 bg-white p-6">
-    <label className="flex min-h-12 items-center gap-3 font-semibold text-petroleo">
+    <label className="flex min-h-12 items-center gap-3 font-semibold text-floresta">
       <input type="checkbox" checked={preferencia} disabled={salvando}
-        onChange={e => alterar(e.target.checked)} className="h-5 w-5 shrink-0 accent-petroleo" />
+        onChange={e => alterar(e.target.checked)} className="h-5 w-5 shrink-0 accent-floresta" />
       Mostrar no perfil que prefiro conversar pelo WhatsApp
     </label>
     <p role="status">{salvando ? "Salvando…" : mensagem}</p>

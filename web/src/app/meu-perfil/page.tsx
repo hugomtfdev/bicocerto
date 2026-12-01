@@ -228,7 +228,7 @@ export default function MeuPerfilPage() {
     <div className="min-h-screen">
       <Navbar />
 
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <main className="mx-auto w-full max-w-6xl px-4 py-8">
         {carregando && <p className="text-zinc-700">Carregando seu perfil...</p>}
 
         {erroCarregamento && (
@@ -244,7 +244,7 @@ export default function MeuPerfilPage() {
               <div className="flex items-center gap-4">
                 <Avatar nome={perfil.nome} tamanho="grande" />
                 <div>
-                  <h1 className="text-2xl font-bold text-petroleo">{perfil.nome}</h1>
+                  <h1 className="text-2xl font-bold text-floresta">{perfil.nome}</h1>
                   <p className="text-zinc-600">{perfil.cidade}</p>
                   <div className="mt-1">
                     <Nota nota={perfil.nota_media} total={perfil.total_avaliacoes} />
@@ -254,7 +254,7 @@ export default function MeuPerfilPage() {
 
               <Link
                 href={`/trabalhadores/${perfil.id}`}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-petroleo px-4 py-2 text-center font-semibold text-petroleo hover:bg-petroleo hover:text-white"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border-2 border-floresta px-4 py-2 text-center font-semibold text-floresta hover:bg-floresta hover:text-white"
               >
                 Ver como ficou
               </Link>
@@ -266,9 +266,10 @@ export default function MeuPerfilPage() {
             </div>
             <PreferenciaWhatsApp inicial={perfil.prefere_whatsapp === true} />
 
+            <div className="grid items-start gap-6 lg:grid-cols-2">
             {/* Formulário de Apresentação e Categorias */}
             <section className="rounded-2xl border-2 border-zinc-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-bold text-petroleo">Sua apresentação</h2>
+              <h2 className="text-xl font-bold text-floresta">Sua apresentação</h2>
               <p className="mt-1 text-zinc-600">
                 Escolha os tipos de trabalho que você faz e conte um pouco sobre a sua experiência.
               </p>
@@ -324,7 +325,7 @@ export default function MeuPerfilPage() {
                 <button
                   type="submit"
                   disabled={salvandoPerfil}
-                  className="min-h-12 rounded-xl bg-petroleo px-6 py-3 font-bold text-white hover:bg-petroleo-escuro disabled:opacity-50"
+                  className="min-h-12 rounded-xl bg-floresta px-6 py-3 font-bold text-white hover:bg-bosque disabled:opacity-50"
                 >
                   {salvandoPerfil ? "Salvando..." : "Salvar apresentação"}
                 </button>
@@ -333,7 +334,7 @@ export default function MeuPerfilPage() {
 
             {/* Catálogo de Serviços do Trabalhador */}
             <section className="rounded-2xl border-2 border-zinc-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-bold text-petroleo">Serviços que você oferece</h2>
+              <h2 className="text-xl font-bold text-floresta">Serviços que você oferece</h2>
               <p className="mt-1 text-zinc-600">
                 Cadastre os serviços específicos que você faz (por exemplo: &ldquo;Troca de
                 chuveiro&rdquo; ou &ldquo;Limpeza de quintal&rdquo;). Assim o morador já escolhe
@@ -355,7 +356,7 @@ export default function MeuPerfilPage() {
                         className="flex flex-col justify-between gap-3 rounded-xl border-2 border-zinc-200 p-4 sm:flex-row sm:items-center"
                       >
                         <div>
-                          <span className="inline-block rounded-full bg-creme px-3 py-0.5 text-sm font-medium text-petroleo">
+                          <span className="inline-block rounded-full bg-creme px-3 py-0.5 text-sm font-medium text-floresta">
                             {nomeCategoria(servico.categoria)} •{" "}
                             {nomeSubcategoria(servico.subcategoria)}
                           </span>
@@ -392,7 +393,7 @@ export default function MeuPerfilPage() {
                 onSubmit={adicionarServico}
                 className="mt-6 space-y-4 border-t-2 border-zinc-200 pt-6"
               >
-                <h3 className="text-lg font-bold text-petroleo">Adicionar novo serviço</h3>
+                <h3 className="text-lg font-bold text-floresta">Adicionar novo serviço</h3>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
@@ -482,12 +483,13 @@ export default function MeuPerfilPage() {
                 <button
                   type="submit"
                   disabled={adicionandoServico}
-                  className="min-h-12 rounded-xl bg-ambar px-6 py-3 font-bold text-zinc-950 hover:bg-ambar-escuro disabled:opacity-50"
+                  className="min-h-12 rounded-xl bg-floresta px-6 py-3 font-bold text-white hover:bg-bosque disabled:opacity-50"
                 >
                   {adicionandoServico ? "Adicionando..." : "Publicar serviço"}
                 </button>
               </form>
             </section>
+            </div>
           </div>
         )}
       </main>

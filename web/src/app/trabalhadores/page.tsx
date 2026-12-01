@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import type { ServiceCategory, WorkerResumo } from "@/lib/types";
 import { lerPublico } from "@/lib/api";
@@ -14,10 +15,20 @@ type Filtro = { busca: string; categoria: ServiceCategory | ""; subcategoria: st
 const SEM_FILTRO: Filtro = { busca: "", categoria: "", subcategoria: "" };
 
 export default function BuscarTrabalhadoresPage() {
+  return <Suspense fallback={<p>Carregando busca…</p>}><BuscaPorCategoria /></Suspense>;
+}
+
+function BuscaPorCategoria() {
+  const params = useSearchParams();
+  const categoria = IDS_CATEGORIAS.find(id => id === params.get("categoria")) ?? "";
+  return <Busca key={categoria} inicial={categoria} />;
+}
+
+function Busca({ inicial }: { inicial: ServiceCategory | "" }) {
   const [pagina, setPagina] = useState(1);
   function setFiltro(valor: Filtro) { setPagina(1); definirFiltro(valor); }
   const [texto, setTexto] = useState("");
-  const [filtro, definirFiltro] = useState<Filtro>(SEM_FILTRO);
+  const [filtro, definirFiltro] = useState<Filtro>({ ...SEM_FILTRO, categoria: inicial });
   const [trabalhadores, setTrabalhadores] = useState<WorkerResumo[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
@@ -55,18 +66,20 @@ export default function BuscarTrabalhadoresPage() {
   const botaoFiltro = (ativo: boolean) =>
     `min-h-12 rounded-full border-2 px-5 font-semibold ${
       ativo
-        ? "border-petroleo bg-petroleo text-white"
-        : "border-zinc-300 bg-white text-zinc-800 hover:border-petroleo"
+        ? "border-floresta bg-floresta text-white"
+        : "border-zinc-300 bg-white text-zinc-800 hover:border-floresta"
     }`;
 
   return (
     <>
       <Navbar />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-        <h1 className="text-3xl font-bold text-petroleo">Qual serviço você precisa?</h1>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
+        <h1 className="text-3xl font-bold text-floresta">Qual serviço você precisa?</h1>
         <p className="mt-2 text-zinc-700">Encontre profissionais em Morro Agudo e veja como falar com eles.</p>
 
-        <form className="mt-5 grid gap-2" onSubmit={e => { e.preventDefault(); buscar({ ...filtro, busca: texto }); }}>
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[18rem_1fr]">
+        <aside className="rounded-xl border border-zinc-200 bg-white p-5">
+        <form className="grid gap-2" onSubmit={e => { e.preventDefault(); buscar({ ...filtro, busca: texto }); }}>
           <label htmlFor="busca" className="font-semibold">Nome do profissional ou serviço</label>
           <input id="busca" type="search" value={texto} onChange={e => setTexto(e.target.value)}
             placeholder="Ex.: Troca de torneira" className="min-h-12 rounded-xl border bg-white px-4" />
@@ -80,7 +93,7 @@ export default function BuscarTrabalhadoresPage() {
           {IDS_CATEGORIAS.map((id) => (
             <button key={id} type="button" onClick={() => escolherCategoria(filtro.categoria === id ? "" : id)}
               aria-pressed={filtro.categoria === id} className={botaoFiltro(filtro.categoria === id)}>
-              <span aria-hidden="true">{CATEGORIAS[id].icone}</span> {CATEGORIAS[id].label}
+              {CATEGORIAS[id].label}
             </button>
           ))}
         </div>
@@ -95,19 +108,21 @@ export default function BuscarTrabalhadoresPage() {
               <button key={f.value} type="button"
                 onClick={() => buscar({ ...filtro, busca: texto, subcategoria: filtro.subcategoria === f.value ? "" : f.value })}
                 aria-pressed={filtro.subcategoria === f.value} className={botaoFiltro(filtro.subcategoria === f.value)}>
-                <span aria-hidden="true">{f.icone}</span> {f.label}
+                {f.label}
               </button>
             ))}
           </div>
         )}
 
         {trilha && (
-          <p className="mt-4 flex flex-wrap items-center gap-3 font-semibold text-petroleo">
+          <p className="mt-4 flex flex-wrap items-center gap-3 font-semibold text-floresta">
             Mostrando: {trilha}
             <button type="button" className="underline" onClick={limpar}>Limpar filtros</button>
           </p>
         )}
 
+        </aside>
+        <section aria-label="Resultados da busca">
         {erro && (
           <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-800">
             {erro} <button className="acao" onClick={() => buscar(filtro)}>Tentar novamente</button>
@@ -115,7 +130,7 @@ export default function BuscarTrabalhadoresPage() {
         )}
         {carregando && <p className="mt-6 text-zinc-700">Carregando...</p>}
 
-        <ul className="mt-6 flex flex-col gap-4">
+        <ul className="flex flex-col gap-4">
           {!carregando && !erro && trabalhadores.map((t) => (
             <li key={t.id} className="rounded-2xl bg-white p-5 shadow-sm">
               <div className="flex items-center gap-4">
@@ -138,7 +153,7 @@ export default function BuscarTrabalhadoresPage() {
 
               <Link
                 href={`/trabalhadores/${t.id}`}
-                className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-ambar text-lg font-bold text-zinc-900 hover:bg-ambar-escuro"
+                className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-floresta text-lg font-bold text-white hover:bg-bosque"
               >
                 Ver perfil<span className="sr-only"> de {t.nome}</span>
               </Link>
@@ -154,6 +169,8 @@ export default function BuscarTrabalhadoresPage() {
         )}
         {pagina > 1 && <button onClick={() => setPagina(pagina - 1)}>Página anterior</button>}
         {trabalhadores.length === 30 && !carregando && <button onClick={() => setPagina(pagina + 1)}>Próxima página</button>}
+        </section>
+        </div>
       </main>
     </>
   );

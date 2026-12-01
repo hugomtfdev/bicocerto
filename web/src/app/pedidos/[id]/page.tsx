@@ -7,7 +7,9 @@ import Navbar from "@/components/navbar";
 import { apiFetch } from "@/lib/api";
 import { useChatTempoReal } from "@/lib/realtime";
 import { useExigirLogin } from "@/lib/use-exigir-login";
-import type { Message } from "@/lib/types";
+import EtiquetaStatus from "@/components/etiqueta-status";
+import { nomeSubcategoria } from "@/lib/categorias";
+import type { Message, ServiceRequest } from "@/lib/types";
 
 // RF04 — Chat da solicitação
 // Recebe novas mensagens instantaneamente via Supabase Realtime (postgres_changes),
@@ -31,6 +33,7 @@ export default function ChatPedidoPage() {
   const [meuId, setMeuId] = useState<string | null>(null);
   const [meuRole, setMeuRole] = useState<"trabalhador" | "contratante" | null>(null);
   const [mensagens, setMensagens] = useState<Message[]>([]);
+  const [pedido, setPedido] = useState<ServiceRequest | null>(null);
   const [texto, setTexto] = useState("");
   const [carregando, setCarregando] = useState(true);
   const [pronto, setPronto] = useState(false);
@@ -65,6 +68,10 @@ export default function ChatPedidoPage() {
         setMeuRole(eu.role);
         setMensagens(listaInicial);
         setPronto(true);
+        const lista = eu.role === "trabalhador" ? "worker-panel" : "mine";
+        apiFetch<ServiceRequest[]>(`/api/service-requests/${lista}`)
+          .then(pedidos => { if (ativo) setPedido(pedidos.find(p => p.id === id) ?? null); })
+          .catch(() => { /* O resumo é opcional ao abrir a conversa. */ });
       } catch (err) {
         if (!ativo) return;
         setErro(err instanceof Error ? err.message : "Erro ao abrir a conversa.");
@@ -137,17 +144,24 @@ export default function ChatPedidoPage() {
     <div className="flex min-h-screen flex-col">
       <Navbar />
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 gap-5 px-4 py-6 lg:grid-cols-[17rem_1fr]">
         <div className="mb-4">
-          <Link href={linkVoltar} className="font-semibold text-petroleo underline">
+          <Link href={linkVoltar} className="font-semibold text-floresta underline">
             {textoVoltar}
           </Link>
-          <h1 className="mt-2 text-2xl font-bold text-petroleo">Conversa do pedido</h1>
+          <h1 className="mt-2 text-2xl font-bold text-floresta">Conversa do pedido</h1>
           <p className="text-zinc-600">
             Combine aqui o endereço, o horário e o valor do serviço.
           </p>
+          {pedido?.id === id && <details className="mt-4 rounded-xl bg-folha p-4">
+            <summary className="cursor-pointer font-semibold">Resumo do pedido</summary>
+            <h2 className="mt-3 font-semibold">{pedido.servico?.titulo || nomeSubcategoria(pedido.subcategoria)}</h2>
+            <p>{pedido.contratante?.nome || pedido.trabalhador?.nome}</p>
+            <p className="my-2">{pedido.descricao}</p>
+            <EtiquetaStatus status={pedido.status} />
+          </details>}
         </div>
-
+        <div className="flex flex-col">
         {erro && (
           <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 font-semibold text-red-800">
             {erro}
@@ -182,8 +196,8 @@ export default function ChatPedidoPage() {
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                     minha
-                      ? "bg-petroleo text-white"
-                      : "border-2 border-zinc-200 bg-creme text-zinc-900"
+                      ? "bg-floresta text-white"
+                      : "border-2 border-zinc-200 bg-folha text-zinc-900"
                   }`}
                 >
                   <p className="text-xs font-bold opacity-85">
@@ -198,8 +212,8 @@ export default function ChatPedidoPage() {
         </section>
 
         {/* Formulário de envio */}
-        <form onSubmit={enviarMensagem} className="mt-4 grid gap-3">
-          <label htmlFor="campo-mensagem" className="font-semibold">
+        <form onSubmit={enviarMensagem} className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
+          <label htmlFor="campo-mensagem" className="font-semibold sm:col-span-2">
             Digite sua mensagem
           </label>
           <input
@@ -209,16 +223,17 @@ export default function ChatPedidoPage() {
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
             placeholder="Escreva sua mensagem aqui..."
-            className="min-h-14 flex-1 rounded-xl border-2 border-zinc-300 bg-white px-4 text-lg focus:border-petroleo"
+            className="min-h-14 flex-1 rounded-xl border-2 border-zinc-300 bg-white px-4 text-lg focus:border-floresta"
           />
           <button
             type="submit"
             disabled={enviando || texto.trim().length === 0}
-            className="min-h-14 shrink-0 rounded-xl bg-ambar px-6 font-bold text-zinc-950 hover:bg-ambar-escuro disabled:opacity-50"
+            className="min-h-14 shrink-0 rounded-xl bg-floresta px-6 font-bold text-white hover:bg-bosque disabled:opacity-50"
           >
             {enviando ? "Enviando..." : "Enviar"}
           </button>
         </form>
+        </div>
       </main>
     </div>
   );

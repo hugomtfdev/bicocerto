@@ -107,7 +107,7 @@ export default function EnviarPedidoPage() {
       <Navbar />
 
       <main className="mx-auto w-full max-w-2xl px-6 py-10">
-        <Link href={`/trabalhadores/${id}`} className="font-semibold text-petroleo underline">
+        <Link href={`/trabalhadores/${id}`} className="font-semibold text-floresta underline">
           ← Voltar para o perfil
         </Link>
 
@@ -126,7 +126,7 @@ export default function EnviarPedidoPage() {
               <Avatar nome={perfil.nome} />
               <div>
                 <p className="text-sm font-medium text-zinc-600">Novo pedido para</p>
-                <h1 className="text-2xl font-bold text-petroleo">{perfil.nome}</h1>
+                <h1 className="text-2xl font-bold text-floresta">{perfil.nome}</h1>
                 <p className="text-zinc-600">
                   {areasDoTrabalhador(perfil).map(nomeSubcategoria).join(" · ") || perfil.categorias.map(nomeCategoria).join(" · ")}
                 </p>
@@ -140,7 +140,7 @@ export default function EnviarPedidoPage() {
               {/* Se o trabalhador cadastrou serviços no cardápio, deixa escolher um deles */}
               {perfil.servicos.length > 0 && (
                 <fieldset className="space-y-3">
-                  <legend className="text-xl font-bold text-petroleo">
+                  <legend className="text-xl font-bold text-floresta">
                     1. Qual serviço você precisa?
                   </legend>
 
@@ -151,7 +151,7 @@ export default function EnviarPedidoPage() {
                         key={s.id}
                         className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition ${
                           selecionado
-                            ? "border-petroleo bg-petroleo/5"
+                            ? "border-floresta bg-floresta/5"
                             : "border-zinc-300 bg-white hover:border-zinc-400"
                         }`}
                       >
@@ -160,7 +160,7 @@ export default function EnviarPedidoPage() {
                           name="servico"
                           checked={selecionado}
                           onChange={() => setServicoId(s.id)}
-                          className="mt-1.5 h-5 w-5 accent-petroleo"
+                          className="mt-1.5 h-5 w-5 accent-floresta"
                         />
                         <div>
                           <span className="block font-bold text-zinc-900">{s.titulo}</span>
@@ -176,7 +176,7 @@ export default function EnviarPedidoPage() {
                   <label
                     className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition ${
                       servicoId === ""
-                        ? "border-petroleo bg-petroleo/5"
+                        ? "border-floresta bg-floresta/5"
                         : "border-zinc-300 bg-white hover:border-zinc-400"
                     }`}
                   >
@@ -185,7 +185,7 @@ export default function EnviarPedidoPage() {
                       name="servico"
                       checked={servicoId === ""}
                       onChange={() => setServicoId("")}
-                      className="h-5 w-5 accent-petroleo"
+                      className="h-5 w-5 accent-floresta"
                     />
                     <span className="font-semibold text-zinc-900">
                       Outro serviço (escolher categoria)
@@ -239,7 +239,7 @@ export default function EnviarPedidoPage() {
               )}
 
               <div>
-                <label htmlFor="descricao" className="mb-1 block text-xl font-bold text-petroleo">
+                <label htmlFor="descricao" className="mb-1 block text-xl font-bold text-floresta">
                   {perfil.servicos.length > 0
                     ? "2. Explique o que precisa ser feito"
                     : "Explique o que precisa ser feito"}
@@ -268,7 +268,7 @@ export default function EnviarPedidoPage() {
               <button
                 type="submit"
                 disabled={enviando}
-                className="flex min-h-14 w-full items-center justify-center rounded-full bg-ambar px-6 text-xl font-bold text-zinc-900 hover:bg-ambar-escuro disabled:opacity-50"
+                className="flex min-h-14 w-full items-center justify-center rounded-full bg-floresta px-6 text-xl font-bold text-white hover:bg-bosque disabled:opacity-50"
               >
                 {enviando ? "Enviando pedido..." : `Enviar pedido para ${primeiroNome}`}
               </button>

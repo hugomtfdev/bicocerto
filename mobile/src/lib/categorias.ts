@@ -4,31 +4,28 @@ export interface TipoServico {
   id: string;
   nome: string;
   exemplos: string;
-  icone: string;
 }
 
 // Taxonomia em 2 níveis: Categoria -> Área de serviço (tipo).
 export const CATEGORIAS: Record<
   ServiceCategory,
-  { nome: string; descricao: string; icone: string; tipos: TipoServico[] }
+  { nome: string; descricao: string; tipos: TipoServico[] }
 > = {
   manutencao_residencial: {
     nome: "Manutenção residencial",
     descricao: "Consertos e reparos na casa",
-    icone: "🛠️",
     tipos: [
-      { id: "eletrica", nome: "Eletricidade", exemplos: "Chuveiro, tomadas, lâmpadas", icone: "⚡" },
-      { id: "hidraulica", nome: "Encanamento", exemplos: "Torneira, vazamento, canos", icone: "🚰" },
-      { id: "pequenos_reparos", nome: "Pequenos reparos", exemplos: "Portas, móveis, prateleiras", icone: "🔧" },
+      { id: "eletrica", nome: "Eletricidade", exemplos: "Chuveiro, tomadas, lâmpadas" },
+      { id: "hidraulica", nome: "Encanamento", exemplos: "Torneira, vazamento, canos" },
+      { id: "pequenos_reparos", nome: "Pequenos reparos", exemplos: "Portas, móveis, prateleiras" },
     ],
   },
   servicos_domesticos: {
     nome: "Serviços domésticos",
     descricao: "Limpeza e cuidado da casa",
-    icone: "🏠",
     tipos: [
-      { id: "faxina", nome: "Faxina", exemplos: "Limpeza da casa", icone: "🧹" },
-      { id: "jardinagem", nome: "Jardinagem", exemplos: "Cortar grama, podar plantas", icone: "🌱" },
+      { id: "faxina", nome: "Faxina", exemplos: "Limpeza da casa" },
+      { id: "jardinagem", nome: "Jardinagem", exemplos: "Cortar grama, podar plantas" },
     ],
   },
 };
@@ -66,5 +63,5 @@ export function resumoAreas(perfil: {
 }): string {
   const areas = areasDoTrabalhador(perfil);
   if (areas.length === 0) return perfil.categorias.map((c) => CATEGORIAS[c].nome).join(" · ");
-  return areas.map((a) => `${tipoPorId(a)?.icone ?? "•"} ${tipoPorId(a)?.nome ?? a}`).join("  ·  ");
+  return areas.map((a) => tipoPorId(a)?.nome ?? a).join("  ·  ");
 }

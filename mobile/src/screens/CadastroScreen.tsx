@@ -1,3 +1,4 @@
+import { cores } from "../lib/ui";
 import { useEffect, useState } from "react";
 import { Alert, View, Text, TextInput, Pressable, StyleSheet, ScrollView } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -162,7 +163,7 @@ export default function CadastroScreen({ navigation, route }: Props) {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>{completar ? "Completar perfil" : "Criar conta"}</Text>
       {completar && <Text>Sua conta já existe. Complete os dados abaixo para continuar.</Text>}
       {completar && (
@@ -206,6 +207,7 @@ export default function CadastroScreen({ navigation, route }: Props) {
       </View>
 
       <View style={styles.fieldGroup}>
+        <Text accessibilityRole="header" style={{ fontSize: 20, fontWeight: "600" }}>Dados da conta</Text>
         <Text style={styles.legend}>Nome completo</Text>
         <TextInput
           style={[styles.input, errosCampos.nome && styles.inputError]}
@@ -393,7 +395,7 @@ export default function CadastroScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 24, gap: 14, backgroundColor: "#faf7f2" },
+  container: { flexGrow: 1, padding: 24, gap: 14, backgroundColor: cores.fundo },
   title: { fontSize: 28, fontWeight: "600", marginBottom: 4 },
   roleSwitch: { flexDirection: "row", backgroundColor: "#f4f4f5", borderRadius: 999, padding: 4 },
   roleOption: {
@@ -404,7 +406,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     alignItems: "center",
   },
-  roleOptionActive: { backgroundColor: "#0f4c5c" },
+  roleOptionActive: { backgroundColor: cores.acao },
   roleText: { textAlign: "center", color: "#374151", fontSize: 16 },
   roleTextActive: { textAlign: "center", color: "#fff", fontSize: 16, fontWeight: "600" },
   fieldGroup: { gap: 4 },
@@ -458,9 +460,9 @@ const styles = StyleSheet.create({
   legend: { fontSize: 13, color: "#52525b", marginBottom: 2 },
   checkboxRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   checkbox: { width: 18, height: 18, borderRadius: 4, borderWidth: 1, borderColor: "#a1a1aa" },
-  checkboxChecked: { backgroundColor: "#18181b", borderColor: "#18181b" },
+  checkboxChecked: { backgroundColor: cores.acao, borderColor: cores.texto },
   fieldError: { color: "#dc2626", fontSize: 13, fontWeight: "500", marginTop: 2 },
-  button: { backgroundColor: "#18181b", borderRadius: 999, padding: 14, alignItems: "center", marginTop: 8 },
+  button: { backgroundColor: cores.acao, borderRadius: 999, padding: 14, alignItems: "center", marginTop: 8 },
   buttonText: { color: "#fff", fontWeight: "600" },
   erro: { color: "#dc2626", fontSize: 13, fontWeight: "500" },
 });

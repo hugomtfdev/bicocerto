@@ -14,6 +14,7 @@ const SEM_FILTRO: Filtro = { busca: "", categoria: "", subcategoria: "" };
 export default function MuralScreen({ navigation }: NativeStackScreenProps<RootStackParamList, "Mural">) {
   const [pagina, setPagina] = useState(1);
   function setFiltro(valor: Filtro) { setPagina(1); definirFiltro(valor); }
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [texto, setTexto] = useState("");
   const [filtro, definirFiltro] = useState<Filtro>(SEM_FILTRO);
   const [lista, setLista] = useState<WorkerSummary[]>([]);
@@ -44,26 +45,31 @@ export default function MuralScreen({ navigation }: NativeStackScreenProps<RootS
       onChangeText={setTexto} onSubmitEditing={buscar} placeholder="Ex.: Troca de torneira" returnKeyType="search" />
     <Acao texto="Buscar" onPress={buscar} />
 
+    <Pressable accessibilityRole="button" accessibilityState={{ expanded: filtrosAbertos }} onPress={() => setFiltrosAbertos(!filtrosAbertos)} style={ui.card}>
+      <Text style={ui.rotulo}>{filtrosAbertos ? "Recolher filtros" : "Filtrar por serviço"}</Text>
+    </Pressable>
+    {filtrosAbertos && <View style={{ gap: 8 }}>
     <Text style={ui.rotulo}>Tipo de trabalho</Text>
-    {[{ id: "" as const, nome: "Todos", icone: "" }, ...IDS_CATEGORIAS.map(id => ({ id, nome: CATEGORIAS[id].nome, icone: CATEGORIAS[id].icone }))].map(cat => {
+    {[{ id: "" as const, nome: "Todos" }, ...IDS_CATEGORIAS.map(id => ({ id, nome: CATEGORIAS[id].nome }))].map(cat => {
       const ativo = filtro.categoria === cat.id;
       return <Pressable key={cat.id || "todos"} accessibilityRole="button" accessibilityState={{ selected: ativo }}
         style={[ui.card, ativo && ui.selecionado]}
         onPress={() => setFiltro({ busca: texto.trim(), categoria: ativo && cat.id ? "" : cat.id, subcategoria: "" })}>
-        <Text>{cat.icone} {cat.nome}</Text>
+        <Text>{cat.nome}</Text>
       </Pressable>;
     })}
     {!!filtro.categoria && <>
       <Text style={ui.rotulo}>Área de serviço</Text>
-      {[{ id: "", nome: "Todas", icone: "" }, ...CATEGORIAS[filtro.categoria].tipos].map(tipo => {
+      {[{ id: "", nome: "Todas" }, ...CATEGORIAS[filtro.categoria].tipos].map(tipo => {
         const ativo = filtro.subcategoria === tipo.id;
         return <Pressable key={tipo.id || "todas"} accessibilityRole="button" accessibilityState={{ selected: ativo }}
           style={[ui.card, ativo && ui.selecionado]}
           onPress={() => setFiltro({ ...filtro, busca: texto.trim(), subcategoria: ativo ? "" : tipo.id })}>
-          <Text>{tipo.icone} {tipo.nome}</Text>
+          <Text>{tipo.nome}</Text>
         </Pressable>;
       })}
     </>}
+    </View>}
     {!!trilha && <>
       <Text style={ui.rotulo}>Mostrando: {trilha}</Text>
       <Acao texto="Limpar filtros" onPress={limpar} />

@@ -1,3 +1,4 @@
+import { cores } from "../lib/ui";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -21,7 +22,7 @@ export default function RootNavigation() {
   return (
     <SafeAreaProvider>
       <NavigationContainer>
-        <Stack.Navigator initialRouteName="Login" screenOptions={{ headerTitleAlign: "center" }}>
+        <Stack.Navigator initialRouteName="Login" screenOptions={{ headerTitleAlign: "left", headerTintColor: cores.acao, contentStyle: { backgroundColor: cores.fundo } }}>
           <Stack.Screen name="Mural" component={MuralScreen} options={{ title: "Encontrar profissional" }} />
           <Stack.Screen name="PerfilPublico" component={PerfilPublicoScreen} options={{ title: "Perfil público" }} />
           <Stack.Screen name="Login" component={LoginScreen} options={{ title: "Entrar" }} />

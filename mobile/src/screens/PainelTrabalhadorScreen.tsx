@@ -1,3 +1,4 @@
+import { cores } from "../lib/ui";
 import { useCallback, useRef, useState } from "react";
 import { Alert, View, Text, FlatList, Pressable, StyleSheet, RefreshControl } from "react-native";
 import { useFocusEffect, useIsFocused } from "@react-navigation/native";
@@ -173,7 +174,7 @@ export default function PainelTrabalhadorScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#faf7f2" },
+  wrapper: { flex: 1, backgroundColor: cores.fundo },
   content: { flex: 1, paddingTop: 16, paddingHorizontal: 20 },
   title: { fontSize: 26, fontWeight: "600" },
   subtitle: { color: "#71717a", marginTop: 2, marginBottom: 12 },
@@ -182,18 +183,18 @@ const styles = StyleSheet.create({
   vazio: { color: "#71717a", fontSize: 13, textAlign: "center", marginTop: 32 },
   card: { borderWidth: 1, borderColor: "#e4e4e7", borderRadius: 12, padding: 14, backgroundColor: "#fff" },
   cardHeader: { flexDirection: "row", flexWrap: "wrap", gap: 4, justifyContent: "space-between", alignItems: "center" },
-  status: { fontSize: 15, fontWeight: "700", color: "#0f4c5c", flexShrink: 1 },
+  status: { fontSize: 15, fontWeight: "700", color: cores.acao, flexShrink: 1 },
   data: { fontSize: 14, color: "#52525b" },
   categoria: { fontSize: 14, fontWeight: "600", marginTop: 6 },
   descricao: { fontSize: 16, color: "#27272a", marginTop: 2 },
   conversa: { minHeight: 48, justifyContent: "center", alignSelf: "flex-start" },
-  conversaTexto: { color: "#0f4c5c", fontWeight: "600" },
+  conversaTexto: { color: cores.acao, fontWeight: "600" },
   button: {
     marginTop: 10,
     alignSelf: "flex-start",
     minHeight: 48,
     justifyContent: "center",
-    backgroundColor: "#0f4c5c",
+    backgroundColor: cores.acao,
     borderRadius: 999,
     paddingVertical: 8,
     paddingHorizontal: 16,

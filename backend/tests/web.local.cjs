@@ -86,6 +86,41 @@ test("duas sessões web do primeiro serviço ao histórico", { timeout: 120000 }
   const botao = (page, name) => page.getByRole("button", { name });
   const link = (page, name) => page.getByRole("link", { name });
 
+  const cadastro = await abrir(api.identidade("cadastro"));
+  await cadastro.setViewportSize({ width: 1440, height: 900 });
+  await cadastro.goto(origem);
+  await link(cadastro, /Serviços domésticos/).click();
+  await cadastro.locator('button[aria-pressed="true"]').filter({ hasText: "Serviços domésticos" }).waitFor();
+  await cadastro.goto(origem + "/cadastro?oferecer=1");
+  const conta = cadastro.getByRole("heading", { name: "Dados da conta" });
+  const trabalho = cadastro.getByRole("heading", { name: "Seu trabalho" });
+  await trabalho.waitFor();
+  assert.ok((await trabalho.boundingBox()).x > (await conta.boundingBox()).x);
+  await cadastro.setViewportSize({ width: 360, height: 800 });
+  await cadastro.getByRole("checkbox", { name: /Manutenção residencial/ }).check();
+  await cadastro.getByRole("checkbox", { name: /Serviços domésticos/ }).check();
+  await cadastro.getByRole("checkbox", { name: /Eletricidade/ }).check();
+  await ampliar(cadastro, "Cadastro com as duas categorias");
+  const linhasDoNome = await cadastro.getByText("Eletricidade", { exact: true }).evaluate(el => {
+    const nome = document.createRange();
+    nome.selectNodeContents(el);
+    return nome.getClientRects().length;
+  });
+  assert.equal(linhasDoNome, 1, "Eletricidade deve caber inteira com texto ampliado");
+  await botao(cadastro, "Criar conta").click();
+  assert.equal(await cadastro.locator("#nome").getAttribute("aria-invalid"), "true");
+  await cadastro.getByLabel("Nome completo").fill("Luana Demonstração");
+  await cadastro.getByLabel("Telefone").fill("16912345678");
+  await cadastro.getByLabel("E-mail", { exact: true }).fill("cadastro@example.invalid");
+  await cadastro.locator("#senha").fill("Exemplo123");
+  await cadastro.getByRole("checkbox", { name: /Faxina/ }).check();
+  await cadastro.route("**/auth/v1/signup*", route => route.fulfill({ json: {
+    id: randomUUID(), email: "cadastro@example.invalid", identities: [],
+  } }));
+  await botao(cadastro, "Criar conta").click();
+  await cadastro.getByText(/Confirme o e-mail/).waitFor();
+  await cadastro.context().close();
+
   await w.goto(origem + "/login");
   await entrar(w, worker);
   await link(w, "Adicionar serviço").waitFor();

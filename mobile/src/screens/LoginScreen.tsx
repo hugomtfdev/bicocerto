@@ -3,7 +3,7 @@ import { ScrollView, Text, TextInput, Pressable, StyleSheet } from "react-native
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
 import Acao from "../components/Acao";
-import { ui } from "../lib/ui";
+import { cores, ui } from "../lib/ui";
 import { supabase } from "../lib/supabase";
 import { apiFetch, ApiError } from "../lib/api";
 
@@ -108,5 +108,5 @@ const styles = StyleSheet.create({
   container: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 10 },
   intro: { fontSize: 17, color: "#374151", marginBottom: 12 },
   criar: { minHeight: 48, justifyContent: "center" },
-  link: { textAlign: "center", color: "#0f4c5c", fontSize: 16, fontWeight: "600" },
+  link: { textAlign: "center", color: cores.acao, fontSize: 16, fontWeight: "600" },
 });

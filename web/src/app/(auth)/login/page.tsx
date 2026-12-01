@@ -56,7 +56,8 @@ function Formulario() {
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12">
-      <h1 className="text-3xl font-bold text-petroleo">Entrar</h1>
+      <Link href="/" className="mb-5 font-semibold text-floresta">BicoCerto</Link>
+      <h1 className="text-3xl font-bold text-floresta">Entrar</h1>
       <p className="mt-2 text-zinc-700">Use o e-mail e a senha que você cadastrou.</p>
 
       <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm">
@@ -66,7 +67,7 @@ function Formulario() {
           </label>
           <input
             id="email"
-            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-floresta"
             type="email"
             autoComplete="email"
             value={email}
@@ -81,7 +82,7 @@ function Formulario() {
           </label>
           <input
             id="senha"
-            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-petroleo"
+            className="min-h-12 rounded-xl border-2 border-zinc-300 px-4 focus:border-floresta"
             type="password"
             autoComplete="current-password"
             value={senha}
@@ -99,7 +100,7 @@ function Formulario() {
         <button
           type="submit"
           disabled={carregando}
-          className="min-h-12 rounded-full bg-ambar text-lg font-bold text-zinc-900 hover:bg-ambar-escuro disabled:opacity-50"
+          className="min-h-12 rounded-full bg-floresta text-lg font-bold text-white hover:bg-bosque disabled:opacity-50"
         >
           {carregando ? "Entrando..." : "Entrar"}
         </button>
@@ -107,7 +108,7 @@ function Formulario() {
 
       <p className="mt-6 text-center">
         Ainda não tem conta?{" "}
-        <Link href={id ? "/cadastro?profissional=" + id : "/cadastro"} className="font-bold text-petroleo underline">
+        <Link href={id ? "/cadastro?profissional=" + id : "/cadastro"} className="font-bold text-floresta underline">
           Criar conta
         </Link>
       </p>

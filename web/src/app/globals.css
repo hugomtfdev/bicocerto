@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf7f2;
-  --foreground: #1f2937;
+  --background: #f7f8f5;
+  --foreground: #252b28;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* Cores do BicoCerto: usadas como bg-petroleo, text-ambar etc. */
-  --color-petroleo: #0f4c5c;
-  --color-petroleo-escuro: #0b3844;
-  --color-ambar: #f59e0b;
-  --color-ambar-escuro: #d97706;
+  /* Paleta do guia de serviços. */
+  --color-floresta: #305943;
+  --color-bosque: #203f30;
+  --color-folha: #e8f0e9;
+
 }
 
 /* Acessibilidade: letra base maior (18px). Como o Tailwind usa "rem",
@@ -24,7 +24,7 @@ html {
 
 /* Acessibilidade: quem navega pelo teclado (Tab) precisa ver onde está. */
 :focus-visible {
-  outline: 3px solid var(--color-ambar);
+  outline: 3px solid var(--color-floresta);
   outline-offset: 2px;
 }
 
@@ -36,13 +36,13 @@ body { overflow-wrap: anywhere; }
   min-height: 3rem;
   border-radius: .75rem;
   padding: .65rem 1.15rem;
-  background: var(--color-petroleo);
+  background: var(--color-floresta);
   color: white;
   font-weight: 650;
   text-align: center;
 }
 .acao:disabled { opacity: .65; }
-:focus-visible { box-shadow: 0 0 0 5px var(--color-petroleo-escuro); }
+:focus-visible { box-shadow: 0 0 0 5px white; }
 
 /* Campos e cartões precisam conseguir encolher quando o usuário aumenta a letra. */
 main :where(div, section, form, fieldset, label, input, textarea, select, li) {
@@ -54,5 +54,16 @@ main :where(input, textarea, select, button, a) { max-inline-size: 100%; }
   main :where(section, li, form, div)[class*="rounded-2xl"] {
     padding-inline: min(4vw, 1.25rem);
   }
-  main :where(.flex.items-center) { flex-wrap: wrap; }
+
 }
+
+.form-section {
+  display: grid;
+  gap: 1rem;
+  background: white;
+  border: 1px solid #d6ddd7;
+  border-radius: .85rem;
+  padding: clamp(14px, 3vw, 32px);
+}
+.form-section h2 { font-size: 1.35rem; font-weight: 650; }
+.acao:hover:enabled, a.acao:hover { background: var(--color-bosque); }

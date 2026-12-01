@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ApiError, apiFetch } from "../lib/api";
 import { useChatTempoReal, type MensagemRealtime } from "../lib/realtime";
@@ -119,6 +119,7 @@ export default function ConversaPedidoScreen({ route }: Props) {
 
   return (
     <SafeAreaView edges={["left", "right", "bottom"]} style={[ui.tela, styles.container]}>
+      <KeyboardAvoidingView style={{ flex: 1, gap: 10 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Text>Combine valor, horário e endereço com a outra pessoa.</Text>
       {erroConsulta && <Text accessibilityRole="alert" style={ui.erro}>{erroConsulta}</Text>}
       <FlatList
@@ -132,7 +133,7 @@ export default function ConversaPedidoScreen({ route }: Props) {
           <Text>{pronto ? "Nenhuma mensagem ainda." : "Carregando mensagens…"}</Text>
         ) : null}
         renderItem={({ item }) => (
-          <View style={[ui.card, item.autor_id === meuId && ui.selecionado]}>
+          <View style={[ui.card, { maxWidth: "88%", alignSelf: item.autor_id === meuId ? "flex-end" : "flex-start" }, item.autor_id === meuId && ui.selecionado]}>
             <Text style={ui.rotulo}>{item.autor_id === meuId ? "Você" : "Outra pessoa"}</Text>
             <Text>{item.texto}</Text>
           </View>
@@ -158,6 +159,7 @@ export default function ConversaPedidoScreen({ route }: Props) {
       >
         <Text style={ui.textoBotao}>{enviando ? "Enviando…" : "Enviar mensagem"}</Text>
       </Pressable>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

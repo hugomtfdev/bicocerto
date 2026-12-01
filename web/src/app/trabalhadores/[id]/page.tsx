@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import type { WorkerProfile } from "@/lib/types";
 import { lerPublico } from "@/lib/api";
-import { areasDoTrabalhador, nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
+import { areasDoTrabalhador, nomeSubcategoria } from "@/lib/categorias";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
 import BadgesAreasServico from "@/components/badges-areas-servico";
@@ -35,8 +35,8 @@ export default function PerfilTrabalhadorPage() {
   return (
     <>
       <Navbar />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-        <Link href="/trabalhadores" className="font-semibold text-petroleo underline">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
+        <Link href="/trabalhadores" className="font-semibold text-floresta underline">
           ← Voltar para a busca
         </Link>
 
@@ -48,35 +48,34 @@ export default function PerfilTrabalhadorPage() {
         {carregando && <p className="mt-6 text-zinc-700">Carregando...</p>}
 
         {perfil && perfil.id === id && (
-          <>
-            <section className="mt-6 flex flex-col items-center rounded-2xl bg-white p-6 text-center shadow-sm">
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[.85fr_1.15fr]">
+            <section className="flex flex-col items-start rounded-2xl bg-white p-6 shadow-sm lg:row-span-2">
               <Avatar nome={perfil.nome} tamanho="grande" />
-              <h1 className="mt-4 text-3xl font-bold text-petroleo">{perfil.nome}</h1>
+              <h1 className="mt-4 text-3xl font-bold text-floresta">{perfil.nome}</h1>
               <div className="mt-2">
-                <BadgesAreasServico areas={areasDoTrabalhador(perfil)} categorias={perfil.categorias} centralizado />
+                <BadgesAreasServico areas={areasDoTrabalhador(perfil)} categorias={perfil.categorias} />
               </div>
-              <p className="mt-2 text-sm text-zinc-600">{perfil.categorias.map(nomeCategoria).join(" · ")}</p>
               <p className="mt-2 text-lg">
                 <Nota nota={perfil.nota_media} total={perfil.total_avaliacoes} />
               </p>
               <p className="mt-1 text-zinc-700">
-                <span aria-hidden="true">📍</span> {perfil.cidade}
+                {perfil.cidade}
               </p>
               {perfil.bio && <p className="mt-4 text-lg text-zinc-800">{perfil.bio}</p>}
 
               {perfil.prefere_whatsapp && (
-                <p className="mt-4 font-semibold text-petroleo">Prefere conversar pelo WhatsApp</p>
+                <p className="mt-4 font-semibold text-floresta">Prefere conversar pelo WhatsApp</p>
               )}
               <Link
                 href={`/trabalhadores/${perfil.id}/pedido`}
-                className="mt-6 flex min-h-14 w-full items-center justify-center rounded-full bg-ambar px-6 text-xl font-bold text-zinc-900 hover:bg-ambar-escuro"
+                className="mt-6 flex min-h-14 w-full items-center justify-center rounded-full bg-floresta px-6 text-xl font-bold text-white hover:bg-bosque"
               >
                 Fazer pedido pelo BicoCerto
               </Link>
             </section>
 
-            <section className="mt-8" aria-labelledby="titulo-servicos">
-              <h2 id="titulo-servicos" className="text-2xl font-bold text-petroleo">
+            <section aria-labelledby="titulo-servicos">
+              <h2 id="titulo-servicos" className="text-2xl font-bold text-floresta">
                 O que {primeiroNome} faz
               </h2>
               {perfil.servicos.length === 0 ? (
@@ -96,8 +95,8 @@ export default function PerfilTrabalhadorPage() {
               )}
             </section>
 
-            <section className="mt-8" aria-labelledby="titulo-avaliacoes">
-              <h2 id="titulo-avaliacoes" className="text-2xl font-bold text-petroleo">
+            <section aria-labelledby="titulo-avaliacoes">
+              <h2 id="titulo-avaliacoes" className="text-2xl font-bold text-floresta">
                 O que dizem os clientes
               </h2>
               {perfil.avaliacoes.length === 0 ? (
@@ -109,7 +108,7 @@ export default function PerfilTrabalhadorPage() {
                   {perfil.avaliacoes.map((a, i) => (
                     <li key={i} className="rounded-2xl bg-white p-5 shadow-sm">
                       <p className="font-bold">
-                        <span aria-hidden="true" className="text-ambar">
+                        <span aria-hidden="true" className="text-floresta">
                           {"★".repeat(a.nota)}
                         </span>{" "}
                         Nota {a.nota} de 5
@@ -121,7 +120,7 @@ export default function PerfilTrabalhadorPage() {
                 </ul>
               )}
             </section>
-          </>
+          </div>
         )}
       </main>
     </>

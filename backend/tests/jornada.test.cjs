@@ -115,6 +115,25 @@ test("jornada de Morro Agudo pela API HTTP com dados fictícios", async t => {
     assert.deepEqual((await chamar(200, "users/me", "GET", worker)).contato_whatsapp, { valor: null, publico: false });
   });
 
+  await t.test("esconder contatos em uma aba desatualizada preserva edições feitas em outra", async () => {
+    const ler = () => chamar(200, "users/me", "GET", worker);
+    const revisao = ({ contato_whatsapp, contato_instagram, contato_facebook }) => ({
+      whatsapp: contato_whatsapp, instagram: contato_instagram, facebook: contato_facebook,
+    });
+    const anterior = revisao(await ler());
+    const novoFacebook = { valor: "https://www.facebook.com/bicocerto.teste", publico: true };
+    await chamar(200, "workers/me", "PUT", worker, { contatos: { facebook: novoFacebook }, revisao_contatos: anterior });
+    await chamar(409, "workers/me", "PUT", worker, {
+      contatos: { facebook: { ...anterior.facebook, publico: false } }, revisao_contatos: anterior,
+    });
+    assert.equal((await chamar(200, perfil)).contatos.facebook, novoFacebook.valor);
+    await chamar(200, "workers/me", "PUT", worker, {
+      contatos: { facebook: { ...novoFacebook, publico: false } }, revisao_contatos: revisao(await ler()),
+    });
+    assert.equal((await chamar(200, perfil)).contatos, undefined);
+    assert.deepEqual((await ler()).contato_facebook, { ...novoFacebook, publico: false });
+  });
+
   await t.test("publicar, localizar por título e tipo e completar a descrição", async () => {
     servico = await chamar(201, "workers/me/services", "POST", worker, { categoria, subcategoria: "hidraulica", titulo: "Troca de torneira" });
     assert.equal(servico.descricao, null);

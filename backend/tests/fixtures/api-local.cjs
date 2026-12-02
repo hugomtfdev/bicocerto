@@ -2,6 +2,7 @@
 const express = require("express");
 const { randomUUID } = require("node:crypto");
 const { once } = require("node:events");
+const { isDeepStrictEqual } = require("node:util");
 
 async function apiLocal() {
   const tabelas = Object.fromEntries(
@@ -53,7 +54,13 @@ async function apiLocal() {
     }
     const consulta = {
       select(c = "*") { campos = c; return consulta; },
-      eq(k, v) { filtros.push(l => l[k] === v); return consulta; },
+      eq(k, v) {
+        const ehContato = k.startsWith("contato_");
+        const esperado = ehContato ? JSON.parse(v) : v;
+        filtros.push(l => ehContato ? isDeepStrictEqual(l[k], esperado) : l[k] === esperado);
+        return consulta;
+      },
+      is(k, v) { filtros.push(l => (l[k] ?? null) === v); return consulta; },
       gt(k, v) { filtros.push(l => l[k] > v); return consulta; },
       in(k, valores) { filtros.push(l => valores.includes(l[k])); return consulta; },
       contains(k, valores) { filtros.push(l => valores.every(v => l[k].includes(v))); return consulta; },

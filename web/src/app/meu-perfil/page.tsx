@@ -268,6 +268,7 @@ export default function MeuPerfilPage() {
               <span role="status">{compartilhamento}</span>
             </div>
             <PreferenciaWhatsApp inicial={perfil.prefere_whatsapp === true} />
+            {contatosIniciais && <ContatosPerfil key={perfil.id} iniciais={contatosIniciais} />}
 
             <div className="grid items-start gap-6 lg:grid-cols-2">
             {/* Formulário de Apresentação e Categorias */}
@@ -333,7 +334,6 @@ export default function MeuPerfilPage() {
                   {salvandoPerfil ? "Salvando..." : "Salvar apresentação"}
                 </button>
               </form>
-              {contatosIniciais && <ContatosPerfil key={perfil.id} iniciais={contatosIniciais} />}
             </section>
 
             {/* Catálogo de Serviços do Trabalhador */}

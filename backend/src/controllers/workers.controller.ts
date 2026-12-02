@@ -4,7 +4,7 @@ import { erroBanco, HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
 import { SUBCATEGORIAS_POR_CATEGORIA, type ServiceCategory } from "../types";
 import { validarAreasTrabalhador } from "../validators/cadastro.validator";
-import { COLUNAS_CONTATO, contatosPublicos, validarContatos } from "../validators/contatos.validator";
+import { COLUNAS_CONTATO, contatosPublicos, validarContatos, validarRevisaoContatos } from "../validators/contatos.validator";
 
 const COLUNAS_PUBLICAS = "id, nome, cidade, categorias, subcategorias, bio, criado_em";
 
@@ -112,8 +112,9 @@ export async function updateMyWorkerProfile(req: Request, res: Response, next: N
     const user = (req as AuthenticatedRequest).user;
     await exigirTrabalhador(user.id);
 
-    const { bio, categorias, subcategorias, prefere_whatsapp, contatos } = req.body ?? {};
+    const { bio, categorias, subcategorias, prefere_whatsapp, contatos, revisao_contatos } = req.body ?? {};
     const mudancasContato = contatos === undefined ? {} : validarContatos(contatos);
+    const revisao = contatos !== undefined && revisao_contatos !== undefined ? validarRevisaoContatos(revisao_contatos) : [];
 
     // Só mexemos no que foi enviado
     const mudancas: {
@@ -147,14 +148,22 @@ export async function updateMyWorkerProfile(req: Request, res: Response, next: N
       throw new HttpError(400, "Escolha o que deseja atualizar no seu perfil.");
     }
 
-    const { data, error } = await supabase
+    const consulta = supabase
       .from("workers")
       .update({ ...mudancas, ...mudancasContato })
-      .eq("id", user.id)
+      .eq("id", user.id);
+    for (const { coluna, contato } of revisao) {
+      if (contato === null) consulta.is(coluna, null);
+      else consulta.eq(coluna, JSON.stringify(contato));
+    }
+
+    const { data, error } = await consulta
       .select(contatos === undefined ? COLUNAS_PUBLICAS : `${COLUNAS_PUBLICAS}, ${COLUNAS_CONTATO}`)
-      .single();
+      .maybeSingle();
 
     if (error) throw erroBanco(error);
+    if (!data && revisao.length > 0) throw new HttpError(409, "Seus contatos mudaram em outra aba. Recarregue a página antes de tentar de novo.");
+    if (!data) throw new HttpError(404, "Seu perfil não foi encontrado.");
     if (contatos !== undefined) res.set("Cache-Control", "no-store");
     return res.json(data);
   } catch (err) {

@@ -12,6 +12,22 @@ function ehRegistro(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor);
 }
 
+function ehContato(contato: unknown): contato is Contato {
+  return ehRegistro(contato) && typeof contato.publico === "boolean" &&
+    (contato.valor === null || (typeof contato.valor === "string" && contato.valor.length <= 300));
+}
+
+export function validarRevisaoContatos(revisao: unknown) {
+  if (!ehRegistro(revisao)) throw new HttpError(400, "Não foi possível conferir os contatos salvos.");
+  return TIPOS_CONTATO.map((tipo) => {
+    const contato = revisao[tipo];
+    if (contato !== null && !ehContato(contato)) {
+      throw new HttpError(400, "Não foi possível conferir os contatos salvos.");
+    }
+    return { coluna: `contato_${tipo}` as const, contato };
+  });
+}
+
 function normalizarNumero(valor: string): string | null {
   if (!/^\+?[\d() .-]+$/.test(valor)) return null;
   const digitos = limparTelefone(valor);
@@ -52,8 +68,7 @@ export function validarContatos(contatos: unknown): ColunasContato {
   for (const tipo of TIPOS_CONTATO) {
     if (!Object.prototype.hasOwnProperty.call(contatos, tipo)) continue;
     const contato = contatos[tipo];
-    if (!ehRegistro(contato) || typeof contato.publico !== "boolean" ||
-      (contato.valor !== null && (typeof contato.valor !== "string" || contato.valor.length > 300))) {
+    if (!ehContato(contato)) {
       erros[tipo] = "Informe um contato válido e escolha sua visibilidade.";
       continue;
     }

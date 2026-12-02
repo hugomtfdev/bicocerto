@@ -27,12 +27,12 @@ export default function PreferenciaWhatsApp({ inicial }: { inicial: boolean }) {
   }
 
   const rotulo = "Mostrar no perfil que prefiro conversar pelo WhatsApp";
-  return <View style={ui.card}>
+  return <View>
     <Pressable accessibilityRole="checkbox" accessibilityLabel={rotulo}
       accessibilityState={{ checked: preferencia, disabled: salvando }} disabled={salvando}
       onPress={alterar} style={[ui.card, preferencia && ui.selecionado]}>
       <Text style={ui.rotulo}>{preferencia ? "☑" : "☐"} {rotulo}</Text>
     </Pressable>
-    <Text accessibilityLiveRegion="polite">{salvando ? "Salvando…" : mensagem}</Text>
+    {(salvando || !!mensagem) && <Text accessibilityLiveRegion="polite">{salvando ? "Salvando…" : mensagem}</Text>}
   </View>;
 }

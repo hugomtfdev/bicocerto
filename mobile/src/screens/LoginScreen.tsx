@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, Text, TextInput, Pressable, StyleSheet } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/types";
-import Acao from "../components/Acao";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { cores, ui } from "../lib/ui";
 import { supabase } from "../lib/supabase";
 import { apiFetch, ApiError } from "../lib/api";
@@ -62,12 +62,8 @@ export default function LoginScreen({ navigation, route }: Props) {
   }
 
   return (
-    <ScrollView style={ui.tela} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text accessibilityRole="header" style={ui.titulo}>BicoCerto</Text>
-      {!route.params?.profissional && <>
-        <Acao texto="Encontrar profissional" onPress={() => navigation.navigate("Mural")} />
-        <Acao texto="Oferecer meu trabalho" onPress={() => navigation.navigate("Cadastro", { oferecer: true })} />
-      </>}
+    <SafeAreaView edges={["left", "right", "bottom"]} style={ui.tela}>
+    <ScrollView automaticallyAdjustKeyboardInsets style={ui.tela} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.intro}>{route.params?.profissional ? "Entre para fazer o pedido ao profissional escolhido." : "Entre para acompanhar seus pedidos."}</Text>
       <Text style={ui.rotulo}>E-mail</Text>
 
@@ -89,6 +85,8 @@ export default function LoginScreen({ navigation, route }: Props) {
         secureTextEntry
         value={senha}
         onChangeText={setSenha}
+        returnKeyType="go"
+        onSubmitEditing={() => { if (!carregando) void handleLogin(); }}
       />
 
       {erro && <Text accessibilityLiveRegion="polite" style={ui.erro}>{erro}</Text>}
@@ -101,11 +99,12 @@ export default function LoginScreen({ navigation, route }: Props) {
         <Text style={styles.link}>Não tem conta? Criar conta</Text>
       </Pressable>
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 10 },
+  container: { flexGrow: 1, padding: 24, gap: 10 },
   intro: { fontSize: 17, color: "#374151", marginBottom: 12 },
   criar: { minHeight: 48, justifyContent: "center" },
   link: { textAlign: "center", color: cores.acao, fontSize: 16, fontWeight: "600" },

@@ -7,6 +7,7 @@ import { lerPublico } from "../lib/api";
 import { resumoAreas } from "../lib/categorias";
 import type { WorkerProfile } from "../lib/types";
 import { ui } from "../lib/ui";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Acao from "../components/Acao";
 
 export default function PerfilPublicoScreen({ route, navigation }: NativeStackScreenProps<RootStackParamList, "PerfilPublico">) {
@@ -24,7 +25,8 @@ export default function PerfilPublicoScreen({ route, navigation }: NativeStackSc
     return () => controller.abort();
   }, [id, tentativa]));
 
-  return <ScrollView style={ui.tela} contentContainerStyle={ui.conteudo}>
+  return <SafeAreaView edges={["left", "right", "bottom"]} style={ui.tela}>
+    <ScrollView style={ui.tela} contentContainerStyle={ui.conteudo}>
     {erro ? <><Text accessibilityRole="alert">{erro}</Text><Acao texto="Tentar novamente" onPress={() => setTentativa(n => n + 1)} /></>
       : !perfil ? <ActivityIndicator accessibilityLabel="Carregando perfil" /> : <>
       <Text accessibilityRole="header" style={ui.titulo}>{perfil.nome}</Text>
@@ -36,11 +38,16 @@ export default function PerfilPublicoScreen({ route, navigation }: NativeStackSc
       {perfil.servicos.map(s => <View key={s.id} style={ui.card}><Text style={ui.rotulo}>{s.titulo}</Text>
         {!!s.descricao && <Text>{s.descricao}</Text>}</View>)}
       {perfil.prefere_whatsapp && <Text style={ui.rotulo}>Prefere conversar pelo WhatsApp</Text>}
-      <Acao texto="Fazer pedido pelo BicoCerto" onPress={() => navigation.push("Login", { profissional: id })} />
       <Text accessibilityRole="header" style={ui.rotulo}>Avaliações</Text>
       {!perfil.avaliacoes.length && <Text>Ainda sem avaliações.</Text>}
       {perfil.avaliacoes.map((a, i) => <View key={i} style={ui.card}><Text>Nota {a.nota} de 5</Text>
         {!!a.comentario && <Text>{a.comentario}</Text>}</View>)}
     </>}
-  </ScrollView>;
+    </ScrollView>
+    {perfil && route.params.origem !== "previa" && <View style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
+      <Acao texto="Fazer pedido" onPress={() => route.params.origem === "contratante"
+        ? navigation.navigate("SolicitarServico", { profissional: id })
+        : navigation.push("Login", { profissional: id })} />
+    </View>}
+  </SafeAreaView>;
 }

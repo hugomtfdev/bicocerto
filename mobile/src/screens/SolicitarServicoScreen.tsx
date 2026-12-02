@@ -5,7 +5,7 @@ import type { RootStackParamList } from "../navigation/types";
 import type { ServiceCategory, WorkerProfile } from "../lib/types";
 import { apiFetch } from "../lib/api";
 import { CATEGORIAS, areasDoTrabalhador, nomeTipo, resumoAreas } from "../lib/categorias";
-import BottomMenu from "../components/BottomMenu";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { ui } from "../lib/ui";
 
 export default function SolicitarServicoScreen({ navigation, route }: NativeStackScreenProps<RootStackParamList, "SolicitarServico">) {
@@ -69,9 +69,8 @@ export default function SolicitarServicoScreen({ navigation, route }: NativeStac
     finally { envioEmCurso.current = false; setEnviando(false); }
   }
 
-  return <View style={ui.tela}>
+  return <SafeAreaView edges={["bottom", "left", "right"]} style={ui.tela}>
     <ScrollView contentContainerStyle={ui.conteudo} keyboardShouldPersistTaps="handled">
-      <Text style={ui.titulo}>Solicitar serviço</Text>
       {selecionado && !perfilSelecionado && (erroPerfil ? <>
         <Text accessibilityRole="alert" style={ui.erro}>{erroPerfil}</Text>
         <Pressable accessibilityRole="button" style={ui.card} onPress={() => setTentativaPerfil((n) => n + 1)}>
@@ -83,7 +82,6 @@ export default function SolicitarServicoScreen({ navigation, route }: NativeStac
           <Text style={ui.rotulo}>{perfilSelecionado.nome}</Text>
           <Text>{perfilSelecionado.cidade}</Text>
           <Text>{resumoAreas(perfilSelecionado)}</Text>
-          {!!perfilSelecionado.bio && <Text>{perfilSelecionado.bio}</Text>}
         </View>
         <Text style={ui.rotulo}>Catálogo de {perfilSelecionado.nome}</Text>
         {perfilSelecionado.servicos.length === 0 && <Text>Nenhuma oferta cadastrada.</Text>}
@@ -123,18 +121,8 @@ export default function SolicitarServicoScreen({ navigation, route }: NativeStac
         <Pressable accessibilityRole="button" style={ui.botao} disabled={enviando} onPress={enviar}>
           <Text style={ui.textoBotao}>{enviando ? "Enviando…" : "Enviar pedido"}</Text>
         </Pressable>
-        <Text style={ui.rotulo}>Avaliações do profissional</Text>
-        {perfilSelecionado.avaliacoes.length === 0 && <Text>Ainda sem avaliações.</Text>}
-        {perfilSelecionado.avaliacoes.map((avaliacao, indice) => <View key={`${avaliacao.criado_em}-${indice}`} style={ui.card}>
-          <Text style={ui.rotulo}>Nota {avaliacao.nota} de 5</Text>
-          {!!avaliacao.comentario && <Text>{avaliacao.comentario}</Text>}
-          <Text>{new Date(avaliacao.criado_em).toLocaleDateString("pt-BR")}</Text>
-        </View>)}
       </>}
       {!perfilSelecionado && erro && <Text accessibilityRole="alert" style={ui.erro}>{erro}</Text>}
     </ScrollView>
-    <BottomMenu activeScreen="SolicitarServico" items={[
-      { screen: "Mural", label: "Encontrar profissional" }, { screen: "MinhasSolicitacoes", label: "Meus pedidos" },
-    ]} />
-  </View>;
+  </SafeAreaView>;
 }

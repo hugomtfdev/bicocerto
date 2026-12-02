@@ -1,6 +1,25 @@
 import { StyleSheet } from "react-native";
 
-export const cores = { fundo: "#f7f8f5", texto: "#252b28", acao: "#305943", selecao: "#e8f0e9", borda: "#d6ddd7" };
+export const cores = {
+  fundo: "#f7f8f5",
+  superficie: "#ffffff",
+  texto: "#252b28",
+  textoSecundario: "#4e6056",
+  textoApoio: "#5e6d64",
+  textoVerde: "#234936",
+  acao: "#305943",
+  marcaClara: "#dcefd9",
+  selecao: "#e8f0e9",
+  fundoSeletor: "#eef1eb",
+  fundoContexto: "#f0f4ec",
+  fundoMensagem: "#dfeee2",
+  fundoDesabilitado: "#e2e8e2",
+  borda: "#d6ddd7",
+  bordaCampo: "#89978e",
+  online: "#387b48",
+  fundoCritico: "#fae8e7",
+  textoCritico: "#842f35",
+};
 
 export const ui = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },

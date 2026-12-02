@@ -1,6 +1,8 @@
 import { cores } from "../lib/ui";
 import { useEffect, useState } from "react";
-import { Alert, View, Text, TextInput, Pressable, StyleSheet, ScrollView } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { usePreventRemove } from "@react-navigation/native";
+import { Keyboard, Alert, View, Text, TextInput, Pressable, StyleSheet, ScrollView } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { ServiceCategory } from "../lib/types";
 import type { RootStackParamList } from "../navigation/types";
@@ -34,6 +36,7 @@ function IconeOlho({ visivel }: { visivel: boolean }) {
 }
 
 export default function CadastroScreen({ navigation, route }: Props) {
+  const [escolhendoAreas, setEscolhendoAreas] = useState(false);
   const [role, setRole] = useState<Role>(route.params?.oferecer ? "trabalhador" : "contratante");
   const [nome, setNome] = useState("");
   const [telefone, setTelefone] = useState("");
@@ -47,6 +50,8 @@ export default function CadastroScreen({ navigation, route }: Props) {
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [completar, setCompletar] = useState(false);
+
+  usePreventRemove(escolhendoAreas && !carregando, () => setEscolhendoAreas(false));
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -93,6 +98,17 @@ export default function CadastroScreen({ navigation, route }: Props) {
       completar,
     });
 
+    if (role === "trabalhador" && !escolhendoAreas) {
+      delete errosValidacao.categorias;
+      delete errosValidacao.subcategorias;
+      if (Object.keys(errosValidacao).length === 0) {
+        Keyboard.dismiss();
+        setErrosCampos({});
+        setTentouEnviar(false);
+        setEscolhendoAreas(true);
+        return;
+      }
+    }
     if (Object.keys(errosValidacao).length > 0) {
       setErrosCampos(errosValidacao);
       return;
@@ -153,7 +169,9 @@ export default function CadastroScreen({ navigation, route }: Props) {
       }
     } catch (err) {
       if (err instanceof ApiError && err.fields) {
-        setErrosCampos(err.fields as CamposErroCadastro);
+        const campos = err.fields as CamposErroCadastro;
+        setErrosCampos(campos);
+        if (campos.nome || campos.telefone || campos.email || campos.senha) setEscolhendoAreas(false);
       } else {
         setErro(traduzirErroAuth(err));
       }
@@ -163,8 +181,10 @@ export default function CadastroScreen({ navigation, route }: Props) {
   }
 
   return (
-    <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={styles.title}>{completar ? "Completar perfil" : "Criar conta"}</Text>
+    <SafeAreaView edges={["bottom", "left", "right"]} style={{ flex: 1, backgroundColor: cores.fundo }}>
+    <ScrollView key={escolhendoAreas ? "areas" : "dados"} automaticallyAdjustKeyboardInsets contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+      {role === "trabalhador" && <Text accessibilityLiveRegion="polite">Etapa {escolhendoAreas ? 2 : 1} de 2</Text>}
+      {!escolhendoAreas && <>
       {completar && <Text>Sua conta já existe. Complete os dados abaixo para continuar.</Text>}
       {completar && (
         <Pressable
@@ -366,7 +386,9 @@ export default function CadastroScreen({ navigation, route }: Props) {
         )}
       </View>
 
-      {role === "trabalhador" && (
+      </>}
+      {escolhendoAreas && <>
+        <Text accessibilityRole="header" style={styles.title}>Áreas de atuação</Text>
         <SeletorAreasServico
           categorias={categorias}
           subcategorias={subcategorias}
@@ -379,7 +401,7 @@ export default function CadastroScreen({ navigation, route }: Props) {
           erroCategorias={errosCampos.categorias}
           erroSubcategorias={errosCampos.subcategorias}
         />
-      )}
+      </>}
 
       {erro && (
         <Text accessibilityLiveRegion="polite" style={styles.erro}>
@@ -388,13 +410,18 @@ export default function CadastroScreen({ navigation, route }: Props) {
       )}
 
       <Pressable accessibilityRole="button" style={styles.button} onPress={handleCadastro} disabled={carregando}>
-        <Text style={styles.buttonText}>{carregando ? "Salvando..." : completar ? "Salvar perfil" : "Criar conta"}</Text>
+        <Text style={styles.buttonText}>{carregando ? "Salvando..." : role === "trabalhador" && !escolhendoAreas ? "Continuar para áreas de atuação" : completar ? "Salvar perfil" : "Criar conta"}</Text>
       </Pressable>
+      {escolhendoAreas && <Pressable accessibilityRole="button" disabled={carregando} style={styles.voltar} onPress={() => setEscolhendoAreas(false)}>
+        <Text style={styles.roleText}>Voltar aos dados</Text>
+      </Pressable>}
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  voltar: { minHeight: 48, justifyContent: "center" },
   container: { flexGrow: 1, padding: 24, gap: 14, backgroundColor: cores.fundo },
   title: { fontSize: 28, fontWeight: "600", marginBottom: 4 },
   roleSwitch: { flexDirection: "row", backgroundColor: "#f4f4f5", borderRadius: 999, padding: 4 },

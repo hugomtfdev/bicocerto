@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { acompanharPresenca, manterPresenca, type Presenca } from "../../../shared/presenca";
 import { apiFetch } from "../lib/api";
 import { useAppAtivo } from "../lib/realtime";
 import { supabase } from "../lib/supabase";
-import { ui } from "../lib/ui";
+import { cores } from "../lib/ui";
 
 export function SinalDePresenca() {
   const ativo = useAppAtivo();
@@ -23,10 +23,23 @@ function StatusPresenca({ pedidoId }: { pedidoId: string }) {
   useEffect(() => acompanharPresenca((signal) =>
     apiFetch<Presenca | null>(`/api/service-requests/${pedidoId}/presence`, { signal }), setTexto), [pedidoId]);
 
-  return texto ? <Text style={ui.rotulo}>{texto}</Text> : null;
+  if (!texto) return null;
+
+  return (
+    <View style={styles.presenca}>
+      {texto === "Online" && <View style={styles.marcador} />}
+      <Text style={styles.rotulo}>{texto}</Text>
+    </View>
+  );
 }
 
 export function PresencaDaConversa({ pedidoId }: { pedidoId: string }) {
   const ativo = useAppAtivo();
   return ativo ? <StatusPresenca key={pedidoId} pedidoId={pedidoId} /> : null;
 }
+
+const styles = StyleSheet.create({
+  presenca: { flexDirection: "row", alignItems: "center", gap: 6 },
+  marcador: { width: 7, height: 7, borderRadius: 4, backgroundColor: cores.online },
+  rotulo: { flexShrink: 1, color: cores.textoVerde, fontSize: 12, fontWeight: "500" },
+});

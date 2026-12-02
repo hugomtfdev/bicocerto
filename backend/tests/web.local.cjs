@@ -99,14 +99,14 @@ test("duas sessões web do primeiro serviço ao histórico", { timeout: 120000 }
   await cadastro.setViewportSize({ width: 360, height: 800 });
   await cadastro.getByRole("checkbox", { name: /Manutenção residencial/ }).check();
   await cadastro.getByRole("checkbox", { name: /Serviços domésticos/ }).check();
-  await cadastro.getByRole("checkbox", { name: /Eletricidade/ }).check();
+  await cadastro.getByRole("checkbox", { name: /Elétrica/ }).check();
   await ampliar(cadastro, "Cadastro com as duas categorias");
-  const linhasDoNome = await cadastro.getByText("Eletricidade", { exact: true }).evaluate(el => {
+  const linhasDoNome = await cadastro.getByText("Elétrica", { exact: true }).evaluate(el => {
     const nome = document.createRange();
     nome.selectNodeContents(el);
     return nome.getClientRects().length;
   });
-  assert.equal(linhasDoNome, 1, "Eletricidade deve caber inteira com texto ampliado");
+  assert.equal(linhasDoNome, 1, "Elétrica deve caber inteira com texto ampliado");
   await botao(cadastro, "Criar conta").click();
   assert.equal(await cadastro.locator("#nome").getAttribute("aria-invalid"), "true");
   await cadastro.getByLabel("Nome completo").fill("Luana Demonstração");

@@ -16,7 +16,7 @@ export const CATEGORIAS: Record<
     label: "Manutenção residencial",
     descricao: "Consertos e reparos na casa",
     subcategorias: [
-      { value: "eletrica", label: "Eletricidade", exemplos: "Chuveiro, tomadas, lâmpadas" },
+      { value: "eletrica", label: "Elétrica", exemplos: "Chuveiro, tomadas, lâmpadas" },
       { value: "hidraulica", label: "Encanamento", exemplos: "Torneira, vazamento, canos" },
       { value: "pequenos_reparos", label: "Pequenos reparos", exemplos: "Portas, móveis, prateleiras" },
     ],

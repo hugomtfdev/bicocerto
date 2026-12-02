@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { apiLocal } = require("./fixtures/api-local.cjs");
+const { contatosPublicos } = require("../dist/validators/contatos.validator.js");
 
 test("jornada de Morro Agudo pela API HTTP com dados fictícios", async t => {
   const api = await apiLocal();
@@ -63,6 +64,55 @@ test("jornada de Morro Agudo pela API HTTP com dados fictícios", async t => {
     }
     await preferencia("false", worker, 400);
     assert.deepEqual(await chamar(200, "service-requests/worker-panel", "GET", worker), []);
+  });
+
+  await t.test("contatos do trabalhador exigem consentimento por canal", async () => {
+    const salvar = (contatos, user = worker, status = 200) => chamar(status, "workers/me", "PUT", user, { contatos });
+    const whatsapp = "+55 (16) 98888-7777";
+    const instagram = "https://instagram.com/perfil.teste/?igsh=teste";
+
+    await salvar({ whatsapp: { valor: whatsapp, publico: true } }, morador, 403);
+    await chamar(401, "workers/me", "PUT", undefined, { contatos: { whatsapp: { valor: whatsapp, publico: true } } });
+    const telefoneLegado = { valor: "1633332222", publico: true };
+    await salvar({ telefone: telefoneLegado }, worker, 400);
+    assert.deepEqual(contatosPublicos({ contato_telefone: telefoneLegado }), {});
+    const invalido = await salvar({
+      whatsapp: { valor: "abc", publico: true },
+      instagram: { valor: "https://instagram.com.example.invalid/perfil", publico: true },
+      facebook: { valor: null, publico: true },
+    }, worker, 400);
+    assert.deepEqual(Object.keys(invalido.fields).sort(), ["facebook", "instagram", "whatsapp"]);
+    assert.equal((await chamar(200, perfil)).contatos, undefined);
+
+    await salvar({
+      whatsapp: { valor: whatsapp, publico: false },
+      instagram: { valor: instagram, publico: true },
+      facebook: { valor: "https://m.facebook.com/profile.php?id=1234&source=teste", publico: true },
+    });
+    const privado = await chamar(200, "users/me", "GET", worker);
+    assert.deepEqual(privado.contato_whatsapp, { valor: "16988887777", publico: false });
+    assert.equal(privado.telefone, "16000000000");
+    assert.equal((await chamar(200, "users/me", "GET", morador)).contato_whatsapp, undefined);
+    assert.equal((await api.chamar("users/me", { user: worker })).headers.get("cache-control"), "no-store");
+    const publico = await chamar(200, perfil);
+    assert.deepEqual(publico.contatos, {
+      instagram: "https://www.instagram.com/perfil.teste/",
+      facebook: "https://www.facebook.com/profile.php?id=1234",
+    });
+    assert.equal(publico.telefone, undefined);
+    assert.equal(publico.contato_whatsapp, undefined);
+    assert.equal((await chamar(200, "workers"))[0].contatos, undefined);
+
+    await Promise.all([
+      salvar({ whatsapp: { valor: whatsapp, publico: true } }),
+      salvar({ instagram: { valor: instagram, publico: false } }),
+    ]);
+    assert.deepEqual((await chamar(200, perfil)).contatos, {
+      whatsapp: "16988887777", facebook: "https://www.facebook.com/profile.php?id=1234",
+    });
+    await salvar({ whatsapp: { valor: null, publico: false } });
+    assert.equal((await chamar(200, perfil)).contatos.whatsapp, undefined);
+    assert.deepEqual((await chamar(200, "users/me", "GET", worker)).contato_whatsapp, { valor: null, publico: false });
   });
 
   await t.test("publicar, localizar por título e tipo e completar a descrição", async () => {

@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import ContatosPerfil from "@/components/contatos-perfil";
 import PreferenciaWhatsApp from "@/components/preferencia-whatsapp";
 import Navbar from "@/components/navbar";
 import Avatar from "@/components/avatar";
@@ -11,7 +12,7 @@ import SeletorAreasServico from "@/components/seletor-areas-servico";
 import { apiFetch } from "@/lib/api";
 import { CATEGORIAS, IDS_CATEGORIAS, areasDoTrabalhador, nomeCategoria, nomeSubcategoria } from "@/lib/categorias";
 import { useExigirLogin } from "@/lib/use-exigir-login";
-import type { ServiceCategory, WorkerProfile, WorkerService } from "@/lib/types";
+import type { ContatosSalvos, ServiceCategory, WorkerProfile, WorkerService } from "@/lib/types";
 
 // Tela onde o próprio trabalhador edita sua apresentação (bio, categorias e
 // áreas de serviço) e monta o seu "cardápio" de serviços específicos (sem
@@ -22,6 +23,7 @@ export default function MeuPerfilPage() {
   const router = useRouter();
 
   const [perfil, setPerfil] = useState<WorkerProfile | null>(null);
+  const [contatosIniciais, setContatosIniciais] = useState<(ContatosSalvos & { telefone: string }) | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
 
@@ -54,7 +56,7 @@ export default function MeuPerfilPage() {
       setErroCarregamento(null);
       try {
         // 1. Descobre quem está logado e se realmente é trabalhador.
-        const eu = await apiFetch<{ id: string; role: "trabalhador" | "contratante" }>(
+        const eu = await apiFetch<ContatosSalvos & { id: string; role: "trabalhador" | "contratante"; telefone: string }>(
           "/api/users/me"
         );
         if (eu.role !== "trabalhador") {
@@ -65,6 +67,7 @@ export default function MeuPerfilPage() {
         // 2. Busca o perfil completo (com lista de serviços e avaliações).
         const dados = await apiFetch<WorkerProfile>(`/api/workers/${eu.id}`);
         setPerfil(dados);
+        setContatosIniciais(eu);
         setBio(dados.bio ?? "");
         setCategorias(dados.categorias);
         const areas = areasDoTrabalhador(dados);
@@ -330,6 +333,7 @@ export default function MeuPerfilPage() {
                   {salvandoPerfil ? "Salvando..." : "Salvar apresentação"}
                 </button>
               </form>
+              {contatosIniciais && <ContatosPerfil key={perfil.id} iniciais={contatosIniciais} />}
             </section>
 
             {/* Catálogo de Serviços do Trabalhador */}

@@ -72,9 +72,14 @@ export interface WorkerReview {
   criado_em: string;
 }
 
+export type TipoContato = "whatsapp" | "instagram" | "facebook";
+export type ContatoSalvo = { valor: string | null; publico: boolean };
+export type ContatosSalvos = Partial<Record<`contato_${TipoContato}`, ContatoSalvo | null>>;
+
 // Perfil público completo: resumo + serviços + avaliações.
 export interface WorkerProfile extends WorkerResumo {
   prefere_whatsapp?: true;
+  contatos?: Partial<Record<TipoContato, string>>;
   servicos: WorkerService[];
   avaliacoes: WorkerReview[];
 }

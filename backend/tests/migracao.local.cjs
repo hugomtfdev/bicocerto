@@ -64,6 +64,32 @@ test("migraÃ§Ã£o local preserva perfis, preferÃªncia e RLS", async t => {
   );
   assert.equal(indices.rows.length, 3);
 
+  await t.test("migração de contatos preserva os números de cadastro e a leitura do próprio perfil", async () => {
+    const contatos = fs.readFileSync(path.join(raiz, "backend/migrations/20261204_contatos_trabalhador.sql"), "utf8");
+    await db.exec(contatos);
+    const consulta = "select telefone, contato_telefone, contato_whatsapp, contato_instagram, contato_facebook from workers where id = $1";
+    assert.deepEqual((await db.query(consulta, [antigo])).rows, [{
+      telefone: "16000000000", contato_telefone: null, contato_whatsapp: null, contato_instagram: null, contato_facebook: null,
+    }]);
+    const whatsapp = { valor: "16988887777", publico: false };
+    await db.query("update workers set contato_whatsapp = $2 where id = $1", [antigo, whatsapp]);
+    await db.exec(contatos);
+
+    await db.exec("set role anon");
+    await assert.rejects(db.query(consulta, [antigo]), { code: "42501" });
+    const [resumo] = (await db.query("select * from mural('','eletrica','tomada',0)")).rows;
+    assert.equal(resumo.contato_whatsapp, undefined);
+    await db.exec("reset role");
+
+    const outro = (await db.query("select id from workers where id <> $1", [antigo])).rows[0].id;
+    await db.query("select set_config('app.test_uid',$1,false)", [outro]);
+    await db.exec("set role authenticated");
+    assert.deepEqual((await db.query(consulta, [antigo])).rows, []);
+    await db.query("select set_config('app.test_uid',$1,false)", [antigo]);
+    assert.deepEqual((await db.query(consulta, [antigo])).rows[0].contato_whatsapp, whatsapp);
+    await db.exec("reset role");
+  });
+
   await t.test("presença registra apenas a conta autenticada e limita gravações repetidas", async () => {
     const presenca = fs.readFileSync(path.join(raiz, "backend/migrations/20261203_presenca.sql"), "utf8");
     await db.exec(presenca);

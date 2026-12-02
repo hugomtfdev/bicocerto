@@ -83,6 +83,7 @@ export async function getMyProfile(req: Request, res: Response, next: NextFuncti
     ]);
 
     if (worker.error || contractor.error) throw new HttpError(503, "Não foi possível consultar seu perfil. Tente novamente.");
+    res.set("Cache-Control", "no-store");
     if (worker.data) return res.json({ ...worker.data, role: "trabalhador" });
     if (contractor.data) return res.json({ ...contractor.data, role: "contratante" });
 

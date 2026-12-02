@@ -11,6 +11,10 @@ import Avatar from "@/components/avatar";
 import BadgesAreasServico from "@/components/badges-areas-servico";
 import Nota from "@/components/nota";
 
+function exibirNumero(numero: string) {
+  return `(${numero.slice(0, 2)}) ${numero.slice(2, -4)}-${numero.slice(-4)}`;
+}
+
 export default function PerfilTrabalhadorPage() {
 
 
@@ -31,6 +35,7 @@ export default function PerfilTrabalhadorPage() {
   }, [id]);
 
   const primeiroNome = perfil ? perfil.nome.split(" ")[0] : "";
+  const contatos = perfil?.contatos;
 
   return (
     <>
@@ -65,6 +70,16 @@ export default function PerfilTrabalhadorPage() {
 
               {perfil.prefere_whatsapp && (
                 <p className="mt-4 font-semibold text-floresta">Prefere conversar pelo WhatsApp</p>
+              )}
+              {contatos && (
+                <section aria-labelledby="perfil-contatos" className="mt-4 w-full">
+                  <h2 id="perfil-contatos" className="font-bold text-floresta">Contatos</h2>
+                  <ul className="mt-1 flex flex-col gap-1 font-semibold text-floresta [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_a]:underline">
+                    {contatos.whatsapp && <li><a href={`https://wa.me/55${contatos.whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp {exibirNumero(contatos.whatsapp)}</a></li>}
+                    {contatos.instagram && <li><a href={contatos.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>}
+                    {contatos.facebook && <li><a href={contatos.facebook} target="_blank" rel="noopener noreferrer">Facebook</a></li>}
+                  </ul>
+                </section>
               )}
               <Link
                 href={`/trabalhadores/${perfil.id}/pedido`}

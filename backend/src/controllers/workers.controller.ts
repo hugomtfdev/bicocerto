@@ -4,6 +4,7 @@ import { erroBanco, HttpError } from "../middlewares/error.middleware";
 import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
 import { SUBCATEGORIAS_POR_CATEGORIA, type ServiceCategory } from "../types";
 import { validarAreasTrabalhador } from "../validators/cadastro.validator";
+import { COLUNAS_CONTATO, contatosPublicos, validarContatos } from "../validators/contatos.validator";
 
 const COLUNAS_PUBLICAS = "id, nome, cidade, categorias, subcategorias, bio, criado_em";
 
@@ -67,7 +68,7 @@ export async function getWorker(req: Request, res: Response, next: NextFunction)
       throw new HttpError(404, "Trabalhador não encontrado.");
     }
     const { data: worker, error } = await supabase.from("workers")
-      .select("id, nome, cidade, categorias, subcategorias, bio, criado_em, prefere_whatsapp").eq("id", id).maybeSingle();
+      .select(`${COLUNAS_PUBLICAS}, prefere_whatsapp, ${COLUNAS_CONTATO}`).eq("id", id).maybeSingle();
     if (error) throw new HttpError(503, "Não foi possível carregar o perfil.");
     if (!worker) throw new HttpError(404, "Trabalhador não encontrado.");
 
@@ -79,11 +80,13 @@ export async function getWorker(req: Request, res: Response, next: NextFunction)
     if (servicos.error || avaliacoes.error) throw new HttpError(503, "Não foi possível carregar serviços e avaliações.");
     res.set("Cache-Control", "no-store");
     const listaAvaliacoes = avaliacoes.data ?? [];
+    const contatos = contatosPublicos(worker);
 
     return res.json({
       id: worker.id, nome: worker.nome, cidade: worker.cidade,
       categorias: worker.categorias, subcategorias: worker.subcategorias, bio: worker.bio, criado_em: worker.criado_em,
       ...(worker.prefere_whatsapp === true ? { prefere_whatsapp: true } : {}),
+      ...(Object.keys(contatos).length > 0 ? { contatos } : {}),
       servicos: servicos.data ?? [],
       avaliacoes: listaAvaliacoes,
       nota_media: calcularMedia(listaAvaliacoes.map((a) => a.nota)),
@@ -109,7 +112,8 @@ export async function updateMyWorkerProfile(req: Request, res: Response, next: N
     const user = (req as AuthenticatedRequest).user;
     await exigirTrabalhador(user.id);
 
-    const { bio, categorias, subcategorias, prefere_whatsapp } = req.body ?? {};
+    const { bio, categorias, subcategorias, prefere_whatsapp, contatos } = req.body ?? {};
+    const mudancasContato = contatos === undefined ? {} : validarContatos(contatos);
 
     // Só mexemos no que foi enviado
     const mudancas: {
@@ -139,18 +143,19 @@ export async function updateMyWorkerProfile(req: Request, res: Response, next: N
       mudancas.prefere_whatsapp = prefere_whatsapp;
     }
 
-    if (Object.keys(mudancas).length === 0) {
+    if (Object.keys(mudancas).length === 0 && contatos === undefined) {
       throw new HttpError(400, "Escolha o que deseja atualizar no seu perfil.");
     }
 
     const { data, error } = await supabase
       .from("workers")
-      .update(mudancas)
+      .update({ ...mudancas, ...mudancasContato })
       .eq("id", user.id)
-      .select(COLUNAS_PUBLICAS)
+      .select(contatos === undefined ? COLUNAS_PUBLICAS : `${COLUNAS_PUBLICAS}, ${COLUNAS_CONTATO}`)
       .single();
 
     if (error) throw erroBanco(error);
+    if (contatos !== undefined) res.set("Cache-Control", "no-store");
     return res.json(data);
   } catch (err) {
     next(err);

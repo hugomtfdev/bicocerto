@@ -63,4 +63,41 @@ test("migraÃ§Ã£o local preserva perfis, preferÃªncia e RLS", async t => {
     "select indexname from pg_indexes where schemaname = 'public' and indexname in ('idx_service_requests_contratante_criado','idx_service_requests_trabalhador_criado','idx_messages_solicitacao_criado') order by indexname"
   );
   assert.equal(indices.rows.length, 3);
+
+  await t.test("presença registra apenas a conta autenticada e limita gravações repetidas", async () => {
+    const presenca = fs.readFileSync(path.join(raiz, "backend/migrations/20261203_presenca.sql"), "utf8");
+    await db.exec(presenca);
+    const [morador, semPerfil] = (await db.query("insert into auth.users values (gen_random_uuid()), (gen_random_uuid()) returning id")).rows;
+    await db.query("insert into contractors (id,nome,email,telefone) values ($1,'Morador','morador@example.invalid','0')", [morador.id]);
+    await db.exec("set role anon");
+    await assert.rejects(db.query("select registrar_presenca()"), { code: "42501" });
+    await db.exec("reset role");
+
+    async function registrar(id) {
+      await db.query("select set_config('app.test_uid',$1,false)", [id]);
+      await db.exec("set role authenticated");
+      await db.query("select registrar_presenca()");
+      await db.exec("reset role");
+    }
+
+    await registrar(semPerfil.id);
+    await registrar(morador.id);
+    await registrar(antigo);
+    const obter = () => db.query("select * from user_presence order by user_id").then(({ rows }) => rows);
+    const primeira = await obter();
+    assert.deepEqual(primeira.map(p => p.user_id).sort(), [antigo, morador.id].sort());
+    await registrar(antigo);
+    assert.deepEqual(await obter(), primeira);
+    await db.query("update user_presence set ultimo_sinal_em = now() - interval '30 seconds' where user_id = $1", [antigo]);
+    await registrar(antigo);
+    const renovada = (await obter()).find(r => r.user_id === antigo);
+    assert.ok(Date.parse(renovada.ultimo_sinal_em) >= Date.parse(primeira.find(r => r.user_id === antigo).ultimo_sinal_em));
+
+    await db.exec("set role authenticated");
+    await assert.rejects(db.query("select * from user_presence"), { code: "42501" });
+    await assert.rejects(db.query("update user_presence set ultimo_sinal_em = now()"), { code: "42501" });
+    await db.exec("reset role");
+    await db.query("delete from auth.users where id = $1", [morador.id]);
+    assert.deepEqual((await obter()).map(p => p.user_id), [antigo]);
+  });
 });

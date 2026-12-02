@@ -3,6 +3,7 @@ import { useFocusEffect, useIsFocused } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { PresencaDaConversa } from "../components/Presenca";
 import { ApiError, apiFetch } from "../lib/api";
 import { useChatTempoReal, type MensagemRealtime } from "../lib/realtime";
 import { ui } from "../lib/ui";
@@ -121,6 +122,7 @@ export default function ConversaPedidoScreen({ route }: Props) {
     <SafeAreaView edges={["left", "right", "bottom"]} style={[ui.tela, styles.container]}>
       <KeyboardAvoidingView style={{ flex: 1, gap: 10 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Text>Combine valor, horário e endereço com a outra pessoa.</Text>
+      {isFocused && pronto && <PresencaDaConversa pedidoId={pedidoId} />}
       {erroConsulta && <Text accessibilityRole="alert" style={ui.erro}>{erroConsulta}</Text>}
       <FlatList
         style={styles.lista}

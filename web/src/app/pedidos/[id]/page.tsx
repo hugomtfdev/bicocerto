@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import Navbar from "@/components/navbar";
+import { PresencaDaConversa } from "@/components/presenca";
 import { apiFetch } from "@/lib/api";
 import { useChatTempoReal } from "@/lib/realtime";
 import { useExigirLogin } from "@/lib/use-exigir-login";
@@ -153,6 +154,7 @@ export default function ChatPedidoPage() {
           <p className="text-zinc-600">
             Combine aqui o endereço, o horário e o valor do serviço.
           </p>
+          {pronto && <PresencaDaConversa pedidoId={id} />}
           {pedido?.id === id && <details className="mt-4 rounded-xl bg-folha p-4">
             <summary className="cursor-pointer font-semibold">Resumo do pedido</summary>
             <h2 className="mt-3 font-semibold">{pedido.servico?.titulo || nomeSubcategoria(pedido.subcategoria)}</h2>

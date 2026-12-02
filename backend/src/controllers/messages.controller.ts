@@ -8,16 +8,18 @@ import type { AuthenticatedRequest } from "../middlewares/auth.middleware";
 // daquela solicitação podem ler e escrever, e só depois que o trabalhador
 // aceitar (nos status abaixo).
 const STATUS_COM_CHAT = ["aceito", "em_andamento", "concluido"];
+const PRESENCA_VALIDADE_MS = 75_000;
 
 // Confere se a solicitação existe, se o usuário participa dela e se o chat
 // já está liberado. Se algo estiver errado, lança o erro certo.
 async function conferirAcessoAoChat(solicitacaoId: string, userId: string) {
-  const { data: solicitacao } = await supabase
+  const { data: solicitacao, error } = await supabase
     .from("service_requests")
     .select("id, contratante_id, trabalhador_id, status")
     .eq("id", solicitacaoId)
     .maybeSingle();
 
+  if (error && error.code !== "22P02") throw erroBanco(error);
   if (!solicitacao) throw new HttpError(404, "Solicitação não encontrada.");
 
   const participa = solicitacao.contratante_id === userId || solicitacao.trabalhador_id === userId;
@@ -25,6 +27,29 @@ async function conferirAcessoAoChat(solicitacaoId: string, userId: string) {
 
   if (!STATUS_COM_CHAT.includes(solicitacao.status)) {
     throw new HttpError(409, "A conversa só fica disponível depois que o trabalhador aceitar.");
+  }
+  return solicitacao;
+}
+
+export async function getChatPresence(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { user } = req as AuthenticatedRequest;
+    const pedido = await conferirAcessoAoChat(req.params.id, user.id);
+    const outroId = pedido.contratante_id === user.id ? pedido.trabalhador_id : pedido.contratante_id;
+    const { data, error } = await supabase.from("user_presence")
+      .select("ultimo_sinal_em")
+      .eq("user_id", outroId)
+      .maybeSingle();
+
+    if (error) throw erroBanco(error);
+    if (!data) return res.json(null);
+    const expiraEm = Date.parse(data.ultimo_sinal_em) + PRESENCA_VALIDADE_MS;
+    return res.json({
+      ultimo_sinal_em: data.ultimo_sinal_em,
+      online_por_ms: Math.max(0, Math.min(PRESENCA_VALIDADE_MS, expiraEm - Date.now())),
+    });
+  } catch (err) {
+    next(err);
   }
 }
 

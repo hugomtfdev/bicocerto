@@ -24,6 +24,8 @@ O mural usa chave pública e uma função SQL com projeção explícita, busca n
 
 O banco reserva um único papel por conta em uma tabela com chave primária. A reserva ocorre na transação de criação do perfil. Conflitos retornam 409. As falhas do banco têm mensagens públicas estáveis. O middleware trata JSON inválido com 400, excesso de tamanho com 413 e registra somente o evento e método para falhas inesperadas. Revisar separadamente a retenção e captura de corpos e cabeçalhos no proxy e na hospedagem.
 
+A presença guarda o último sinal por conta com perfil. A função `registrar_presenca` só pode ser executada pelo papel autenticado e usa a identidade e o relógio do banco. A tabela tem RLS e a leitura é restrita ao backend. O endpoint de presença aplica a mesma autorização do chat e devolve apenas a atividade do outro participante.
+
 ## Implantação
 
 1. Em um banco novo, executar os arquivos de [migrações](../backend/migrations) em ordem de nome. Em um banco existente, conferir o histórico e aplicar somente as migrações pendentes. O esquema inicial destina-se a bancos vazios.

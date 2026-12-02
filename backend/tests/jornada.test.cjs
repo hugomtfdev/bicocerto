@@ -87,6 +87,7 @@ test("jornada de Morro Agudo pela API HTTP com dados fictícios", async t => {
     const avaliar = (status, user) => chamar(status, path + "/review", "POST", user, { nota: 5, comentario: "Resolveu o vazamento." });
     await avaliar(409, morador);
     await chamar(409, path + "/messages", "GET", morador);
+    await chamar(409, path + "/presence", "GET", morador);
     assert.deepEqual(await chamar(200, "service-requests/mine", "GET", vizinho), []);
     const [painel] = await chamar(200, "service-requests/worker-panel", "GET", worker);
     assert.equal(painel.servico.titulo, servico.titulo);
@@ -94,6 +95,21 @@ test("jornada de Morro Agudo pela API HTTP com dados fictícios", async t => {
       await chamar(200, path + "/status", "PATCH", worker, { status });
       if (status === "aceito") {
         await chamar(403, path + "/messages", "GET", vizinho);
+        await chamar(401, path + "/presence", "GET");
+        await chamar(403, path + "/presence", "GET", vizinho);
+        assert.equal(await chamar(200, path + "/presence", "GET", worker), null);
+        const agora = new Date().toISOString();
+        const anterior = new Date(Date.now() - 90_000).toISOString();
+        api.definirPresenca(morador, agora);
+        api.definirPresenca(worker, anterior);
+        const presenca = await api.chamar(path + "/presence", { user: worker });
+        assert.equal(presenca.status, 200);
+        assert.equal(presenca.headers.get("cache-control"), "no-store");
+        assert.equal(presenca.body.ultimo_sinal_em, agora);
+        assert.ok(presenca.body.online_por_ms > 0 && presenca.body.online_por_ms <= 75_000);
+        assert.deepEqual(await chamar(200, path + "/presence", "GET", morador), {
+          ultimo_sinal_em: anterior, online_por_ms: 0,
+        });
         for (const user of [worker, morador]) await chamar(201, path + "/messages", "POST", user, { texto: "Combinado para a demonstração." });
       }
     }

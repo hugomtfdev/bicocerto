@@ -5,7 +5,7 @@ const { once } = require("node:events");
 
 async function apiLocal() {
   const tabelas = Object.fromEntries(
-    ["workers", "contractors", "worker_services", "service_requests", "messages", "reviews"].map(t => [t, []])
+    ["workers", "contractors", "worker_services", "service_requests", "messages", "reviews", "user_presence"].map(t => [t, []])
   );
   const usuarios = new Map();
   function identidade(nome) {
@@ -98,7 +98,11 @@ async function apiLocal() {
     }, body: JSON.stringify(body) });
     return { status: res.status, body: res.status === 204 ? null : await res.json(), headers: res.headers };
   }
-  return { identidade, chamar, fechar: () => new Promise(resolve => server.close(resolve)) };
+  function definirPresenca(user, instante) {
+    tabelas.user_presence = tabelas.user_presence.filter(p => p.user_id !== user.id);
+    tabelas.user_presence.push({ user_id: user.id, ultimo_sinal_em: instante });
+  }
+  return { identidade, chamar, definirPresenca, fechar: () => new Promise(resolve => server.close(resolve)) };
 }
 
 module.exports = { apiLocal };

@@ -6,7 +6,7 @@ import {
   listRequestsForWorker,
   updateServiceRequestStatus,
 } from "../controllers/service-requests.controller";
-import { listMessages, createMessage } from "../controllers/messages.controller";
+import { listMessages, createMessage, getChatPresence } from "../controllers/messages.controller";
 import { createReview } from "../controllers/reviews.controller";
 
 export const serviceRequestsRouter = Router();
@@ -27,6 +27,7 @@ serviceRequestsRouter.patch("/:id/status", requireAuth, updateServiceRequestStat
 // RF04 — chat (os dois participantes)
 serviceRequestsRouter.get("/:id/messages", requireAuth, semCache, listMessages);
 serviceRequestsRouter.post("/:id/messages", requireAuth, createMessage);
+serviceRequestsRouter.get("/:id/presence", requireAuth, semCache, getChatPresence);
 
 // RF05 — avaliação (contratante)
 serviceRequestsRouter.post("/:id/review", requireAuth, createReview);

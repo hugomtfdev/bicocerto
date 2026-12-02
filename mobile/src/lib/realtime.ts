@@ -15,7 +15,7 @@ export interface MensagemRealtime {
   criado_em: string;
 }
 
-function useAppAtivo(): boolean {
+export function useAppAtivo(): boolean {
   const [appAtivo, setAppAtivo] = useState<boolean>(AppState.currentState === "active");
 
   useEffect(() => {

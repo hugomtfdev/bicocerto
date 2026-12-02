@@ -12,7 +12,7 @@ const campos = [
 
 type Acao = "salvar" | "esconder" | "mostrar";
 
-export default function ContatosPerfil({ iniciais }: { iniciais: ContatosSalvos & { telefone: string } }) {
+export default function ContatosPerfil({ iniciais }: { iniciais: ContatosSalvos }) {
   const [salvos, setSalvos] = useState<ContatosSalvos>(iniciais);
   const [alteracoes, setAlteracoes] = useState<Partial<Record<TipoContato, string>>>({});
   const [salvando, setSalvando] = useState(false);
@@ -26,16 +26,15 @@ export default function ContatosPerfil({ iniciais }: { iniciais: ContatosSalvos 
     if (acao && !dialogo.current?.open) dialogo.current?.showModal();
   }, [acao]);
 
-  const sugestao = salvos.contato_whatsapp == null ? iniciais.telefone : "";
   const guardados = campos.filter(({ tipo }) => salvos[`contato_${tipo}`]?.valor);
   const escondidos = !guardados.some(({ tipo }) => salvos[`contato_${tipo}`]?.publico);
 
   function valorNoFormulario(tipo: TipoContato) {
-    return alteracoes[tipo] ?? salvos[`contato_${tipo}`]?.valor ?? (tipo === "whatsapp" ? sugestao : "");
+    return alteracoes[tipo] ?? salvos[`contato_${tipo}`]?.valor ?? "";
   }
 
   const temPreenchidos = campos.some(({ tipo }) => valorNoFormulario(tipo).trim());
-  const podeSalvar = Boolean(sugestao) || campos.some(({ tipo }) => valorNoFormulario(tipo).trim() !== (salvos[`contato_${tipo}`]?.valor ?? ""));
+  const podeSalvar = campos.some(({ tipo }) => valorNoFormulario(tipo).trim() !== (salvos[`contato_${tipo}`]?.valor ?? ""));
   const confirmacao = acao === "esconder"
     ? { titulo: "Esconder seus contatos?", texto: "Seus contatos vão sumir do perfil, mas ficarão salvos.", botao: "Esconder contatos" }
     : acao === "salvar" && !temPreenchidos
@@ -99,7 +98,6 @@ export default function ContatosPerfil({ iniciais }: { iniciais: ContatosSalvos 
           {campos.map(({ tipo, rotulo, input, exemplo }) => {
             const id = `contato-${tipo}`;
             const erroCampo = erros[tipo];
-            const mostrarSugestao = tipo === "whatsapp" && sugestao && alteracoes.whatsapp === undefined;
             return (
               <div key={tipo}>
                 <label htmlFor={id} className="mb-1 block font-semibold text-zinc-900">{rotulo}</label>
@@ -112,13 +110,11 @@ export default function ContatosPerfil({ iniciais }: { iniciais: ContatosSalvos 
                   disabled={salvando}
                   onChange={(evento) => alterar(tipo, evento.target.value)}
                   aria-invalid={erroCampo ? true : undefined}
-                  aria-describedby={erroCampo || mostrarSugestao ? `${id}-ajuda` : undefined}
+                  aria-describedby={erroCampo ? `${id}-ajuda` : undefined}
                   className="w-full min-w-0 rounded-xl border-2 border-zinc-300 px-4 py-2"
                 />
-                {erroCampo ? (
+                {erroCampo && (
                   <p id={`${id}-ajuda`} className="mt-1 text-sm text-red-800">{erroCampo}</p>
-                ) : mostrarSugestao && (
-                  <p id={`${id}-ajuda`} className="mt-1 text-sm text-zinc-600">Este é o número do cadastro. Você pode trocar.</p>
                 )}
               </div>
             );

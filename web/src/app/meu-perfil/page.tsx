@@ -23,7 +23,7 @@ export default function MeuPerfilPage() {
   const router = useRouter();
 
   const [perfil, setPerfil] = useState<WorkerProfile | null>(null);
-  const [contatosIniciais, setContatosIniciais] = useState<(ContatosSalvos & { telefone: string }) | null>(null);
+  const [contatosIniciais, setContatosIniciais] = useState<ContatosSalvos | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
 
@@ -56,7 +56,7 @@ export default function MeuPerfilPage() {
       setErroCarregamento(null);
       try {
         // 1. Descobre quem está logado e se realmente é trabalhador.
-        const eu = await apiFetch<ContatosSalvos & { id: string; role: "trabalhador" | "contratante"; telefone: string }>(
+        const eu = await apiFetch<ContatosSalvos & { id: string; role: "trabalhador" | "contratante" }>(
           "/api/users/me"
         );
         if (eu.role !== "trabalhador") {

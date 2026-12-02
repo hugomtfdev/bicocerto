@@ -147,26 +147,26 @@ export default function PainelTrabalhadorPage() {
                 key={p.id}
                 className="rounded-2xl border-2 border-zinc-200 bg-white p-6 shadow-sm"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="whitespace-pre-wrap text-xl font-bold text-floresta">{p.descricao}</h2>
+
+                <div className="mt-4 flex items-center gap-3">
+                  <Avatar nome={nomeMorador} />
+                  <div>
+                    <p className="text-sm text-zinc-600">Cliente</p>
+                    <p className="font-semibold text-floresta">{nomeMorador}</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-3">
                   <EtiquetaStatus status={p.status} />
                   <span className="text-sm text-zinc-600">
                     Pedido em {new Date(p.criado_em).toLocaleDateString("pt-BR")}
                   </span>
                 </div>
 
-                <div className="mt-4 flex items-center gap-3">
-                  <Avatar nome={nomeMorador} />
-                  <div>
-                    <p className="text-sm text-zinc-600">Cliente</p>
-                    <h2 className="text-xl font-bold text-floresta">{nomeMorador}</h2>
-                  </div>
-                </div>
-
                 <p className="mt-4 inline-block rounded-full bg-creme px-3 py-1 text-sm font-semibold text-floresta">
                   {p.servico?.titulo ?? nomeSubcategoria(p.subcategoria)} · {nomeCategoria(p.categoria)}
                 </p>
-
-                <p className="mt-3 text-lg text-zinc-800">{p.descricao}</p>
 
                 {/* Botões de ação conforme o status atual */}
                 <div className="mt-5 flex flex-wrap gap-3">

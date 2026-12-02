@@ -27,10 +27,13 @@ function mesclarMensagens(atuais: Message[], novas: Message[]): Message[] {
 }
 
 export default function ChatPedidoPage() {
-  useExigirLogin();
-
   const { id } = useParams<{ id: string }>();
 
+  return <Conversa key={id} id={id} />;
+}
+
+function Conversa({ id }: { id: string }) {
+  useExigirLogin();
   const [meuId, setMeuId] = useState<string | null>(null);
   const [meuRole, setMeuRole] = useState<"trabalhador" | "contratante" | null>(null);
   const [mensagens, setMensagens] = useState<Message[]>([]);
@@ -43,12 +46,13 @@ export default function ChatPedidoPage() {
 
   // Guarda o criado_em da última mensagem para sincronizar só novidades na reconexão.
   const ultimaDataRef = useRef<string | null>(null);
-  const fimListaRef = useRef<HTMLDivElement | null>(null);
+  const listaMensagensRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (mensagens.length > 0) {
       ultimaDataRef.current = mensagens[mensagens.length - 1].criado_em;
-      fimListaRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      const lista = listaMensagensRef.current;
+      lista?.scrollTo({ top: lista.scrollHeight });
     }
   }, [mensagens]);
 
@@ -60,19 +64,23 @@ export default function ChatPedidoPage() {
       setPronto(false);
       setErro(null);
       try {
-        const [eu, listaInicial] = await Promise.all([
-          apiFetch<{ id: string; role: "trabalhador" | "contratante" }>("/api/users/me"),
+        const conta = apiFetch<{ id: string; role: "trabalhador" | "contratante" }>("/api/users/me");
+        const contexto = conta.then(async ({ role }) => {
+          const lista = role === "trabalhador" ? "worker-panel" : "mine";
+          const pedidos = await apiFetch<ServiceRequest[]>(`/api/service-requests/${lista}`);
+          return pedidos.find(p => p.id === id) ?? null;
+        }).catch(() => null);
+        const [eu, listaInicial, pedidoAtual] = await Promise.all([
+          conta,
           apiFetch<Message[]>(`/api/service-requests/${id}/messages`),
+          contexto,
         ]);
         if (!ativo) return;
         setMeuId(eu.id);
         setMeuRole(eu.role);
+        setPedido(pedidoAtual);
         setMensagens(listaInicial);
         setPronto(true);
-        const lista = eu.role === "trabalhador" ? "worker-panel" : "mine";
-        apiFetch<ServiceRequest[]>(`/api/service-requests/${lista}`)
-          .then(pedidos => { if (ativo) setPedido(pedidos.find(p => p.id === id) ?? null); })
-          .catch(() => { /* O resumo é opcional ao abrir a conversa. */ });
       } catch (err) {
         if (!ativo) return;
         setErro(err instanceof Error ? err.message : "Erro ao abrir a conversa.");
@@ -137,6 +145,9 @@ export default function ChatPedidoPage() {
     }
   }
 
+  const nomeInterlocutor = meuRole === "trabalhador"
+    ? pedido?.contratante?.nome?.trim() || "Cliente"
+    : pedido?.trabalhador?.nome?.trim() || "Profissional";
   const linkVoltar = meuRole === "trabalhador" ? "/painel" : "/minhas-solicitacoes";
   const textoVoltar =
     meuRole === "trabalhador" ? "← Voltar para pedidos recebidos" : "← Voltar para meus pedidos";
@@ -150,7 +161,8 @@ export default function ChatPedidoPage() {
           <Link href={linkVoltar} className="font-semibold text-floresta underline">
             {textoVoltar}
           </Link>
-          <h1 className="mt-2 text-2xl font-bold text-floresta">Conversa do pedido</h1>
+          <h1 className="mt-2 text-2xl font-bold text-floresta">{meuRole ? nomeInterlocutor : "Conversa do pedido"}</h1>
+          {pedido && <p className="my-2 line-clamp-2 font-semibold">{pedido.descricao}</p>}
           <p className="text-zinc-600">
             Combine aqui o endereço, o horário e o valor do serviço.
           </p>
@@ -158,7 +170,6 @@ export default function ChatPedidoPage() {
           {pedido?.id === id && <details className="mt-4 rounded-xl bg-folha p-4">
             <summary className="cursor-pointer font-semibold">Resumo do pedido</summary>
             <h2 className="mt-3 font-semibold">{pedido.servico?.titulo || nomeSubcategoria(pedido.subcategoria)}</h2>
-            <p>{pedido.contratante?.nome || pedido.trabalhador?.nome}</p>
             <p className="my-2">{pedido.descricao}</p>
             <EtiquetaStatus status={pedido.status} />
           </details>}
@@ -172,8 +183,10 @@ export default function ChatPedidoPage() {
 
         {/* Lista de mensagens */}
         <section
+          ref={listaMensagensRef}
           aria-label="Mensagens da conversa"
-          className="flex flex-1 flex-col gap-3 rounded-2xl border-2 border-zinc-200 bg-white p-5 shadow-sm"
+          tabIndex={0}
+          className="flex max-h-[60dvh] min-h-40 flex-1 flex-col gap-3 overflow-y-auto rounded-2xl border-2 border-zinc-200 bg-white p-5 shadow-sm"
         >
           {carregando && <p className="text-zinc-600">Carregando mensagens...</p>}
 
@@ -203,14 +216,13 @@ export default function ChatPedidoPage() {
                   }`}
                 >
                   <p className="text-xs font-bold opacity-85">
-                    {minha ? "Você" : "Outra pessoa"} • {horario}
+                    {minha ? "Você" : nomeInterlocutor} • {horario}
                   </p>
                   <p className="mt-1 whitespace-pre-wrap text-lg">{msg.texto}</p>
                 </div>
               </div>
             );
           })}
-          <div ref={fimListaRef} />
         </section>
 
         {/* Formulário de envio */}
